@@ -1517,6 +1517,16 @@ function TripDetail({
             Une erreur est survenue : {error}
           </p>
         )}
+
+        <p className="mt-4 border-t border-gray-100 pt-3 text-sm">
+          <Link
+            to="/signaler"
+            search={{ trajet: trip.id }}
+            className="text-gray-600 underline hover:text-gray-900"
+          >
+            Signaler un problème sur ce trajet
+          </Link>
+        </p>
       </div>
     </div>
   )

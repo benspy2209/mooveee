@@ -21,6 +21,7 @@ import { Route as AuthedEquilibreRouteImport } from './routes/_authed/equilibre'
 import { Route as AuthedFoyerRouteImport } from './routes/_authed/foyer'
 import { Route as AuthedHubsRouteImport } from './routes/_authed/hubs'
 import { Route as AuthedSemaineRouteImport } from './routes/_authed/semaine'
+import { Route as AuthedSignalerRouteImport } from './routes/_authed/signaler'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -81,6 +82,11 @@ const AuthedSemaineRoute = AuthedSemaineRouteImport.update({
   path: '/semaine',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedSignalerRoute = AuthedSignalerRouteImport.update({
+  id: '/signaler',
+  path: '/signaler',
+  getParentRoute: () => AuthedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/foyer': typeof AuthedFoyerRoute
   '/hubs': typeof AuthedHubsRoute
   '/semaine': typeof AuthedSemaineRoute
+  '/signaler': typeof AuthedSignalerRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/foyer': typeof AuthedFoyerRoute
   '/hubs': typeof AuthedHubsRoute
   '/semaine': typeof AuthedSemaineRoute
+  '/signaler': typeof AuthedSignalerRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/_authed/foyer': typeof AuthedFoyerRoute
   '/_authed/hubs': typeof AuthedHubsRoute
   '/_authed/semaine': typeof AuthedSemaineRoute
+  '/_authed/signaler': typeof AuthedSignalerRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/foyer'
     | '/hubs'
     | '/semaine'
+    | '/signaler'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/foyer'
     | '/hubs'
     | '/semaine'
+    | '/signaler'
   id:
     | '__root__'
     | '/'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/_authed/foyer'
     | '/_authed/hubs'
     | '/_authed/semaine'
+    | '/_authed/signaler'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -259,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedSemaineRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/signaler': {
+      id: '/_authed/signaler'
+      path: '/signaler'
+      fullPath: '/signaler'
+      preLoaderRoute: typeof AuthedSignalerRouteImport
+      parentRoute: typeof AuthedRoute
+    }
   }
 }
 
@@ -271,6 +290,7 @@ interface AuthedRouteChildren {
   AuthedFoyerRoute: typeof AuthedFoyerRoute
   AuthedHubsRoute: typeof AuthedHubsRoute
   AuthedSemaineRoute: typeof AuthedSemaineRoute
+  AuthedSignalerRoute: typeof AuthedSignalerRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
@@ -282,6 +302,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedFoyerRoute: AuthedFoyerRoute,
   AuthedHubsRoute: AuthedHubsRoute,
   AuthedSemaineRoute: AuthedSemaineRoute,
+  AuthedSignalerRoute: AuthedSignalerRoute,
 }
 
 const AuthedRouteWithChildren =
