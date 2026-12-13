@@ -340,7 +340,9 @@ function SemainePage() {
     return (
       <main className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-sm island-shell rounded-3xl p-8">
-          <h1 className="display-title text-2xl font-semibold">La semaine</h1>
+          <h1 className="display-title text-2xl font-semibold">
+            Le calendrier
+          </h1>
           <p className="mt-2 text-sm text-gray-600">
             Vous devez d’abord créer ou rejoindre un foyer.
           </p>
@@ -859,7 +861,11 @@ function WeekScreen({
                 onClick={onGoToNextTrip}
                 className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
               >
-                Afficher cette semaine-là
+                {vue === 'jour'
+                  ? 'Afficher ce jour-là'
+                  : vue === 'mois'
+                    ? 'Afficher ce mois-là'
+                    : 'Afficher cette semaine-là'}
               </button>
             </div>
           )}

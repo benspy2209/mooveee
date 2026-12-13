@@ -29,7 +29,7 @@ export const Route = createFileRoute('/_authed')({
 // Enfants et Activités se rejoignent depuis Mon foyer : la barre reste
 // à cinq entrées, le standard mobile.
 const TAB_ITEMS = [
-  { to: '/semaine', label: 'Semaine', icon: CalendarDays },
+  { to: '/semaine', label: 'Calendrier', icon: CalendarDays },
   { to: '/demandes', label: 'Demandes', icon: Inbox },
   { to: '/hubs', label: 'Hubs', icon: UsersRound },
   { to: '/equilibre', label: 'Équilibre', icon: HeartHandshake },

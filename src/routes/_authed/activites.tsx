@@ -386,7 +386,7 @@ function ActivitiesScreen({
         ? { kind: 'warning', text: generationWarning }
         : {
             kind: 'success',
-            text: 'Activité enregistrée : ses trajets sont prêts jusqu’à trois mois à l’avance. Retrouvez-les dans « La semaine ».',
+            text: 'Activité enregistrée : ses trajets sont prêts jusqu’à trois mois à l’avance. Retrouvez-les dans « Calendrier ».',
           },
     )
     onChanged()
@@ -699,7 +699,7 @@ function ActivityForm({
         generationError instanceof Error
           ? generationError.message
           : 'réponse inattendue du serveur'
-      }. Relancez « Générer les trajets » depuis La semaine.`
+      }. Relancez « Générer les trajets » depuis le calendrier.`
     }
 
     onDone(generationWarning)
