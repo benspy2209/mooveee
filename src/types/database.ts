@@ -263,31 +263,40 @@ export type Database = {
       }
       household_invitations: {
         Row: {
+          accepted_at: string | null
           created_at: string
           email: string
+          expires_at: string
           household_id: string
           id: string
           invited_by: string
           role: Database["public"]["Enums"]["household_role"]
           status: string
+          token: string
         }
         Insert: {
+          accepted_at?: string | null
           created_at?: string
           email: string
+          expires_at?: string
           household_id: string
           id?: string
           invited_by: string
           role?: Database["public"]["Enums"]["household_role"]
           status?: string
+          token?: string
         }
         Update: {
+          accepted_at?: string | null
           created_at?: string
           email?: string
+          expires_at?: string
           household_id?: string
           id?: string
           invited_by?: string
           role?: Database["public"]["Enums"]["household_role"]
           status?: string
+          token?: string
         }
         Relationships: [
           {
@@ -1920,6 +1929,10 @@ export type Database = {
       }
     }
     Functions: {
+      accept_household_invitation: {
+        Args: { p_token: string }
+        Returns: string
+      }
       accept_trip_request: { Args: { p_request: string }; Returns: undefined }
       auth_admin_household_ids: { Args: never; Returns: string[] }
       auth_household_ids: { Args: never; Returns: string[] }
@@ -1938,6 +1951,15 @@ export type Database = {
       }
       detect_opportunities: { Args: never; Returns: number }
       erase_user: { Args: { p_user: string }; Returns: undefined }
+      household_invitation_preview: {
+        Args: { p_token: string }
+        Returns: {
+          already_in_household: boolean
+          expired: boolean
+          household_name: string
+          inviter_first_name: string
+        }[]
+      }
       hub_for_join_code: {
         Args: { p_code: string }
         Returns: {

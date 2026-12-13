@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthedRouteImport } from './routes/_authed'
+import { Route as InvitationFoyerRouteImport } from './routes/invitation-foyer'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RejoindreRouteImport } from './routes/rejoindre'
 import { Route as AuthedActivitesRouteImport } from './routes/_authed/activites'
@@ -31,6 +32,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvitationFoyerRoute = InvitationFoyerRouteImport.update({
+  id: '/invitation-foyer',
+  path: '/invitation-foyer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -96,6 +102,7 @@ const AuthedSignalerRoute = AuthedSignalerRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/invitation-foyer': typeof InvitationFoyerRoute
   '/login': typeof LoginRoute
   '/rejoindre': typeof RejoindreRoute
   '/activites': typeof AuthedActivitesRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/invitation-foyer': typeof InvitationFoyerRoute
   '/login': typeof LoginRoute
   '/rejoindre': typeof RejoindreRoute
   '/activites': typeof AuthedActivitesRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authed': typeof AuthedRouteWithChildren
+  '/invitation-foyer': typeof InvitationFoyerRoute
   '/login': typeof LoginRoute
   '/rejoindre': typeof RejoindreRoute
   '/_authed/activites': typeof AuthedActivitesRoute
@@ -145,6 +154,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/invitation-foyer'
     | '/login'
     | '/rejoindre'
     | '/activites'
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/invitation-foyer'
     | '/login'
     | '/rejoindre'
     | '/activites'
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authed'
+    | '/invitation-foyer'
     | '/login'
     | '/rejoindre'
     | '/_authed/activites'
@@ -193,6 +205,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthedRoute: typeof AuthedRouteWithChildren
+  InvitationFoyerRoute: typeof InvitationFoyerRoute
   LoginRoute: typeof LoginRoute
   RejoindreRoute: typeof RejoindreRoute
 }
@@ -211,6 +224,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invitation-foyer': {
+      id: '/invitation-foyer'
+      path: '/invitation-foyer'
+      fullPath: '/invitation-foyer'
+      preLoaderRoute: typeof InvitationFoyerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -332,6 +352,7 @@ const AuthedRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthedRoute: AuthedRouteWithChildren,
+  InvitationFoyerRoute: InvitationFoyerRoute,
   LoginRoute: LoginRoute,
   RejoindreRoute: RejoindreRoute,
 }

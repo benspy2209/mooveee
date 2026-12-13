@@ -84,6 +84,29 @@ begin
     households_ids := households_ids || h;
   end loop;
 
+  -- --- demo19 : le deuxième adulte de la famille Lambert (foyer 1) -----
+  -- Compte créé, profil rempli, pas encore de foyer : il a reçu un lien
+  -- d'invitation (planche 3). Lien local :
+  --   http://localhost:3000/invitation-foyer?t=demoinvitationfoyer
+  u := gen_random_uuid();
+  insert into auth.users (
+    instance_id, id, aud, role, email, encrypted_password,
+    email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+    created_at, updated_at, confirmation_token, recovery_token,
+    email_change_token_new, email_change)
+  values (
+    '00000000-0000-0000-0000-000000000000', u, 'authenticated',
+    'authenticated', 'demo19@mooveee.test', pw, now(),
+    '{"provider":"email","providers":["email"]}', '{}',
+    now(), now(), '', '', '', '');
+  insert into auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at)
+  values (u::text, u, jsonb_build_object('sub', u::text, 'email', 'demo19@mooveee.test'),
+          'email', now(), now());
+  insert into public.users (id, first_name, last_name, locale)
+  values (u, 'Marc', 'Lambert', 'fr');
+  insert into household_invitations (household_id, email, role, invited_by, token)
+  values (households_ids[1], 'demo19@mooveee.test', 'parent', users_ids[1], 'demoinvitationfoyer');
+
   -- --- Enfants : un ou deux par foyer ----------------------------------
   k := 1;
   for i in 1..18 loop

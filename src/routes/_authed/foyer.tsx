@@ -3,6 +3,13 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { Baby, CalendarHeart, Mail } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
+import { whatsappShareUrl } from '@/lib/invitation'
+import {
+  foyerInvitationLink,
+  foyerInvitationMessage,
+  forgetFoyerInvitation,
+  readFoyerInvitation,
+} from '@/lib/invitation-foyer'
 
 import type { FormEvent } from 'react'
 import type { Database } from '@/types/database'
@@ -28,6 +35,8 @@ interface Invitation {
   id: string
   email: string
   role: HouseholdRole
+  token: string
+  expires_at: string
 }
 
 interface HouseholdData {
@@ -88,7 +97,7 @@ function FoyerPage() {
           .order('joined_at'),
         supabase
           .from('household_invitations')
-          .select('id, email, role')
+          .select('id, email, role, token, expires_at')
           .eq('household_id', householdId)
           .eq('status', 'en_attente')
           .order('created_at'),
@@ -151,7 +160,12 @@ function FoyerPage() {
   }
 
   if (!household) {
-    return <CreateHouseholdScreen onCreated={() => void load()} />
+    return (
+      <>
+        <AcceptInvitationCard onAccepted={() => void load()} />
+        <CreateHouseholdScreen onCreated={() => void load()} />
+      </>
+    )
   }
 
   return (
@@ -298,18 +312,13 @@ function HouseholdScreen({
               </li>
             ))}
             {household.invitations.map((invitation) => (
-              <li
+              <PendingInvitationRow
                 key={invitation.id}
-                className="flex items-center gap-3 opacity-70"
-              >
-                <span className="avatar-dot" style={{ opacity: 0.45 }}>
-                  <Mail size={15} aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1 truncate text-sm">
-                  {invitation.email}
-                </span>
-                <span className="btn-ghost px-3 py-1 text-xs">Invité·e</span>
-              </li>
+                invitation={invitation}
+                householdName={household.name}
+                isAdmin={isAdmin}
+                onChanged={onChanged}
+              />
             ))}
           </ul>
 
@@ -393,6 +402,8 @@ function InviteForm({
       return
     }
 
+    // Le lien de partage apparaît sur la ligne de l'invitation, ouverte
+    // d'office : aucun e-mail ne part tant qu'aucun service n'est choisi.
     setEmail('')
     setRole('parent')
     setOpen(false)
@@ -479,5 +490,254 @@ function InviteForm({
         </button>
       </div>
     </form>
+  )
+}
+
+// Invitation en attente : le lien se partage par WhatsApp ou se copie.
+// Aucun e-mail ne part de Mooveee pour l'instant (service non choisi).
+function PendingInvitationRow({
+  invitation,
+  householdName,
+  isAdmin,
+  onChanged,
+}: {
+  invitation: Invitation
+  householdName: string
+  isAdmin: boolean
+  onChanged: () => void
+}) {
+  // Ouverte d'office si l'invitation vient d'être créée (expiration à
+  // 7 jours, donc création = expiration - 7 j) : le lien est sous les yeux
+  // de l'administrateur au moment où il en a besoin.
+  const creeeIlYa =
+    Date.now() - (new Date(invitation.expires_at).getTime() - 7 * 86_400_000)
+  const [open, setOpen] = useState(creeeIlYa < 2 * 60_000)
+  const [origin, setOrigin] = useState('')
+  const [copied, setCopied] = useState(false)
+  const [removing, setRemoving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    setOrigin(window.location.origin)
+  }, [])
+
+  const expired = new Date(invitation.expires_at).getTime() < Date.now()
+  const link = origin ? foyerInvitationLink(invitation.token, origin) : ''
+  const message = origin ? foyerInvitationMessage(householdName, link) : ''
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(message)
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  async function remove() {
+    setError(null)
+    setRemoving(true)
+    const { error: deleteError } = await supabase
+      .from('household_invitations')
+      .delete()
+      .eq('id', invitation.id)
+    setRemoving(false)
+    if (deleteError) {
+      setError(deleteError.message)
+      return
+    }
+    onChanged()
+  }
+
+  return (
+    <li>
+      <div className="flex items-center gap-3 opacity-80">
+        <span className="avatar-dot" style={{ opacity: 0.45 }}>
+          <Mail size={15} aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1 truncate text-sm">
+          {invitation.email}
+        </span>
+        <span className="btn-ghost px-3 py-1 text-xs">
+          {expired ? 'Lien expiré' : 'Invité·e'}
+        </span>
+      </div>
+      {isAdmin && (
+        <div className="mt-2 pl-11">
+          {open && !expired ? (
+            <div className="rounded-md border border-blue-100 bg-blue-50 p-3 text-sm text-blue-900">
+              <p>
+                Envoyez ce lien à {invitation.email}. Il est valable jusqu’au{' '}
+                {new Date(invitation.expires_at).toLocaleDateString('fr-BE', {
+                  timeZone: 'Europe/Brussels',
+                  day: 'numeric',
+                  month: 'long',
+                })}{' '}
+                et ne fonctionne qu’avec cette adresse : c’est la personne
+                invitée qui accepte.
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {origin && (
+                  <a
+                    href={whatsappShareUrl(message)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
+                  >
+                    Partager par WhatsApp
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void copy()}
+                  className="rounded-md border border-blue-200 bg-white px-3.5 py-1.5 text-sm font-medium text-blue-800"
+                >
+                  {copied ? 'Message copié' : 'Copier le message'}
+                </button>
+              </div>
+              {origin && (
+                <p className="mt-2 break-all font-mono text-xs text-blue-700">
+                  {link}
+                </p>
+              )}
+            </div>
+          ) : (
+            !expired && (
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                className="text-xs font-medium text-teal-800 underline"
+              >
+                Partager le lien d’invitation
+              </button>
+            )
+          )}
+          <button
+            type="button"
+            onClick={() => void remove()}
+            disabled={removing}
+            className="mt-1 block text-xs text-gray-500 underline"
+          >
+            {expired ? 'Retirer et réinviter' : 'Retirer l’invitation'}
+          </button>
+          {error && (
+            <p className="mt-1 text-xs text-red-700">
+              Une erreur est survenue : {error}
+            </p>
+          )}
+        </div>
+      )}
+    </li>
+  )
+}
+
+// L'invité arrive par le lien (/invitation-foyer) sans foyer : il voit
+// qui l'invite et rejoint d'un geste. Rien ne se fait sans ce clic.
+function AcceptInvitationCard({ onAccepted }: { onAccepted: () => void }) {
+  const [token] = useState(() =>
+    typeof window === 'undefined' ? null : readFoyerInvitation(),
+  )
+  const [preview, setPreview] = useState<{
+    household_name: string
+    inviter_first_name: string | null
+    expired: boolean
+  } | null>(null)
+  const [checked, setChecked] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!token) return
+    void supabase
+      .rpc('household_invitation_preview', { p_token: token })
+      .then(({ data }) => {
+        setPreview(data?.[0] ?? null)
+        setChecked(true)
+      })
+  }, [token])
+
+  if (!token || !checked) return null
+
+  async function accept() {
+    if (!token) return
+    setError(null)
+    setSubmitting(true)
+    const { error: rpcError } = await supabase.rpc(
+      'accept_household_invitation',
+      { p_token: token },
+    )
+    setSubmitting(false)
+    if (rpcError) {
+      setError(rpcError.message)
+      return
+    }
+    forgetFoyerInvitation()
+    onAccepted()
+  }
+
+  return (
+    <div className="px-4 pt-8">
+      <div className="mx-auto w-full max-w-sm island-shell rounded-3xl p-6">
+        {!preview ? (
+          <>
+            <p className="text-sm text-gray-800">
+              Ce lien d’invitation ne correspond pas au compte connecté. Il ne
+              fonctionne qu’avec l’adresse e-mail qui a été invitée.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                forgetFoyerInvitation()
+                setChecked(false)
+              }}
+              className="mt-3 btn-ghost px-3.5 py-1.5 text-sm"
+            >
+              Ignorer
+            </button>
+          </>
+        ) : preview.expired ? (
+          <p className="text-sm text-gray-800">
+            Cette invitation a expiré. Demandez un nouveau lien à{' '}
+            {preview.inviter_first_name ?? 'la personne qui vous a invité'}.
+          </p>
+        ) : (
+          <>
+            <h2 className="display-title text-xl font-semibold">
+              Rejoindre {preview.household_name}
+            </h2>
+            <p className="mt-2 text-sm text-gray-700">
+              {preview.inviter_first_name ?? 'Un parent'} vous invite à
+              rejoindre ce foyer. Vous verrez ses enfants, ses activités et ses
+              trajets, et vous pourrez les organiser ensemble.
+            </p>
+            {error && (
+              <p className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">
+                {error}
+              </p>
+            )}
+            <div className="mt-4 flex gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  forgetFoyerInvitation()
+                  setChecked(false)
+                }}
+                className="w-full btn-ghost px-4 py-2 text-sm"
+              >
+                Pas maintenant
+              </button>
+              <button
+                type="button"
+                onClick={() => void accept()}
+                disabled={submitting}
+                className="w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
+              >
+                {submitting ? 'Un instant…' : 'Rejoindre le foyer'}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
   )
 }
