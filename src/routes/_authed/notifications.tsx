@@ -16,15 +16,33 @@ interface Notification {
   body: string
   created_at: string
   seen_at: string | null
+  trip_id: string | null
+  request_id: string | null
 }
 
-const LIEN: Record<string, '/demandes' | '/semaine'> = {
-  demande_recue: '/demandes',
-  demande_acceptee: '/demandes',
-  demande_refusee: '/demandes',
-  demande_annulee: '/demandes',
-  trajet_annule: '/demandes',
-  trajet_bientot: '/semaine',
+// Où mène une notification : le dossier de la demande, la fiche du
+// trajet, sinon la liste.
+function Destination({ n }: { n: Notification }) {
+  const classe = 'font-medium text-teal-800 underline'
+  if (n.request_id && n.kind !== 'trajet_bientot') {
+    return (
+      <Link to="/demande/$id" params={{ id: n.request_id }} className={classe}>
+        Voir
+      </Link>
+    )
+  }
+  if (n.trip_id) {
+    return (
+      <Link to="/trajet/$id" params={{ id: n.trip_id }} className={classe}>
+        Voir le trajet
+      </Link>
+    )
+  }
+  return (
+    <Link to="/demandes" className={classe}>
+      Voir
+    </Link>
+  )
 }
 
 export const Route = createFileRoute('/_authed/notifications')({
@@ -42,7 +60,7 @@ function NotificationsPage() {
     if (!userId) return
     const { data, error: loadError } = await supabase
       .from('notifications')
-      .select('id, kind, title, body, created_at, seen_at')
+      .select('id, kind, title, body, created_at, seen_at, trip_id, request_id')
       .order('created_at', { ascending: false })
       .limit(50)
     if (loadError) {
@@ -120,14 +138,7 @@ function NotificationsPage() {
                         minute: '2-digit',
                       })}
                     </span>
-                    {n.kind in LIEN && (
-                      <Link
-                        to={LIEN[n.kind]}
-                        className="font-medium text-teal-800 underline"
-                      >
-                        Voir
-                      </Link>
-                    )}
+                    <Destination n={n} />
                   </div>
                 </li>
               ))}

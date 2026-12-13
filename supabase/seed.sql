@@ -246,6 +246,30 @@ begin
     end if;
   end loop;
 
+  -- --- Scénario « jour du trajet » (planches 38-52) --------------------
+  -- Un trajet dans une heure : la famille 2 conduit au tennis, l'enfant
+  -- de la famille 5 a une place réservée. De quoi dérouler la fiche du
+  -- jour : rendez-vous, prise en charge, remise, confirmation.
+  t := gen_random_uuid();
+  select id into c from children where household_id = households_ids[2]
+    order by created_at limit 1;
+  insert into trips (id, household_id, hub_id, direction, status, driver_id,
+    scheduled_at, origin_label, destination_label, destination_place_id,
+    meeting_point_id, seats_total, seats_available, published_to_hub, has_children)
+  values (t, households_ids[2], hub_tennis, 'aller', 'couvert_ouvert', users_ids[2],
+    date_trunc('hour', now()) + interval '1 hour', 'Domicile',
+    'Tennis Club des Étangs, entrée principale', place_tennis, mp_tennis,
+    3, 3, true, true);
+  insert into trip_children (trip_id, child_id) values (t, c);
+  select id into c from children where household_id = households_ids[5]
+    order by created_at limit 1;
+  req := gen_random_uuid();
+  insert into trip_requests (id, trip_id, requester_id, requester_household_id, child_id)
+  values (req, t, users_ids[5], households_ids[5], c);
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', users_ids[2], 'role', 'authenticated')::text, true);
+  perform accept_trip_request(req);
+
   -- --- Demandes de place entre familles --------------------------------
   -- Pour chaque trajet publié, une famille du même hub sans conducteur
   -- ce jour-là demande une place. La moitié sont acceptées par un vrai

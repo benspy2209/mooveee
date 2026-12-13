@@ -1555,6 +1555,13 @@ function TripDetail({
 
         <p className="mt-4 border-t border-gray-100 pt-3 text-sm">
           <Link
+            to="/trajet/$id"
+            params={{ id: trip.id }}
+            className="mr-4 font-medium text-teal-800 underline"
+          >
+            Fiche du jour
+          </Link>
+          <Link
             to="/signaler"
             search={{ trajet: trip.id }}
             className="text-gray-600 underline hover:text-gray-900"

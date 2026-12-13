@@ -354,6 +354,16 @@ function DemandePage() {
           )}
         </div>
 
+        {req.status === 'accepte' && (
+          <Link
+            to="/trajet/$id"
+            params={{ id: req.trip_id }}
+            className="block island-shell rounded-3xl p-5 text-center text-sm font-semibold text-teal-800 underline"
+          >
+            Ouvrir la fiche du trajet (jour J)
+          </Link>
+        )}
+
         {(req.status === 'en_discussion' || req.status === 'accepte') && (
           <PanneauProposition
             requestId={req.id}
