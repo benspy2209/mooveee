@@ -17,6 +17,7 @@ import { PlaceField } from '@/components/PlaceField'
 import { Accompagnement } from '@/components/Accompagnement'
 import { LIBELLE_STATUT, statutTrajet } from '@/lib/parcours'
 import { decaler, grilleMois, plageVue } from '@/lib/calendrier'
+import { marquerVisiteVue, visiteDejaVue } from '@/lib/visite'
 
 import type { EtatParcours, StatutTrajet } from '@/lib/parcours'
 import type { Vue } from '@/lib/calendrier'
@@ -452,6 +453,39 @@ function StatutPastille({ statut }: { statut: StatutTrajet }) {
   )
 }
 
+// Proposition de la visite de découverte, une seule fois par navigateur.
+// Lue après montage : localStorage n'existe pas au prérendu.
+function InvitationVisite() {
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    setVisible(!visiteDejaVue())
+  }, [])
+  if (!visible) return null
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">
+      <p>Première visite ? Découvrez Mooveee en sept écrans.</p>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            marquerVisiteVue()
+            setVisible(false)
+          }}
+          className="btn-ghost px-3 py-1.5 text-sm"
+        >
+          Plus tard
+        </button>
+        <Link
+          to="/decouvrir"
+          className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
+        >
+          Faire la visite
+        </Link>
+      </div>
+    </div>
+  )
+}
+
 // Vue Mois : une case par jour, le nombre de trajets et une pastille par
 // statut présent ce jour-là. Toucher un jour ouvre la vue Jour. Aucune
 // donnée nouvelle : la grille relit les trajets déjà chargés pour le mois.
@@ -719,6 +753,7 @@ function WeekScreen({
   return (
     <main className="min-h-screen px-4 py-8">
       <div className="mx-auto w-full max-w-5xl space-y-6">
+        <InvitationVisite />
         <Accompagnement
           etat={etatParcours}
           prenom={prenom}

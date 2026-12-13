@@ -16,6 +16,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RejoindreRouteImport } from './routes/rejoindre'
 import { Route as AuthedActivitesRouteImport } from './routes/_authed/activites'
 import { Route as AuthedBienvenueRouteImport } from './routes/_authed/bienvenue'
+import { Route as AuthedDecouvrirRouteImport } from './routes/_authed/decouvrir'
 import { Route as AuthedDemandesRouteImport } from './routes/_authed/demandes'
 import { Route as AuthedEnfantsRouteImport } from './routes/_authed/enfants'
 import { Route as AuthedEquilibreRouteImport } from './routes/_authed/equilibre'
@@ -57,6 +58,11 @@ const AuthedActivitesRoute = AuthedActivitesRouteImport.update({
 const AuthedBienvenueRoute = AuthedBienvenueRouteImport.update({
   id: '/bienvenue',
   path: '/bienvenue',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedDecouvrirRoute = AuthedDecouvrirRouteImport.update({
+  id: '/decouvrir',
+  path: '/decouvrir',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedDemandesRoute = AuthedDemandesRouteImport.update({
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/rejoindre': typeof RejoindreRoute
   '/activites': typeof AuthedActivitesRoute
   '/bienvenue': typeof AuthedBienvenueRoute
+  '/decouvrir': typeof AuthedDecouvrirRoute
   '/demandes': typeof AuthedDemandesRoute
   '/enfants': typeof AuthedEnfantsRoute
   '/equilibre': typeof AuthedEquilibreRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/rejoindre': typeof RejoindreRoute
   '/activites': typeof AuthedActivitesRoute
   '/bienvenue': typeof AuthedBienvenueRoute
+  '/decouvrir': typeof AuthedDecouvrirRoute
   '/demandes': typeof AuthedDemandesRoute
   '/enfants': typeof AuthedEnfantsRoute
   '/equilibre': typeof AuthedEquilibreRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/rejoindre': typeof RejoindreRoute
   '/_authed/activites': typeof AuthedActivitesRoute
   '/_authed/bienvenue': typeof AuthedBienvenueRoute
+  '/_authed/decouvrir': typeof AuthedDecouvrirRoute
   '/_authed/demandes': typeof AuthedDemandesRoute
   '/_authed/enfants': typeof AuthedEnfantsRoute
   '/_authed/equilibre': typeof AuthedEquilibreRoute
@@ -159,6 +168,7 @@ export interface FileRouteTypes {
     | '/rejoindre'
     | '/activites'
     | '/bienvenue'
+    | '/decouvrir'
     | '/demandes'
     | '/enfants'
     | '/equilibre'
@@ -175,6 +185,7 @@ export interface FileRouteTypes {
     | '/rejoindre'
     | '/activites'
     | '/bienvenue'
+    | '/decouvrir'
     | '/demandes'
     | '/enfants'
     | '/equilibre'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/rejoindre'
     | '/_authed/activites'
     | '/_authed/bienvenue'
+    | '/_authed/decouvrir'
     | '/_authed/demandes'
     | '/_authed/enfants'
     | '/_authed/equilibre'
@@ -261,6 +273,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedBienvenueRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/decouvrir': {
+      id: '/_authed/decouvrir'
+      path: '/decouvrir'
+      fullPath: '/decouvrir'
+      preLoaderRoute: typeof AuthedDecouvrirRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/demandes': {
       id: '/_authed/demandes'
       path: '/demandes'
@@ -323,6 +342,7 @@ declare module '@tanstack/react-router' {
 interface AuthedRouteChildren {
   AuthedActivitesRoute: typeof AuthedActivitesRoute
   AuthedBienvenueRoute: typeof AuthedBienvenueRoute
+  AuthedDecouvrirRoute: typeof AuthedDecouvrirRoute
   AuthedDemandesRoute: typeof AuthedDemandesRoute
   AuthedEnfantsRoute: typeof AuthedEnfantsRoute
   AuthedEquilibreRoute: typeof AuthedEquilibreRoute
@@ -336,6 +356,7 @@ interface AuthedRouteChildren {
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedActivitesRoute: AuthedActivitesRoute,
   AuthedBienvenueRoute: AuthedBienvenueRoute,
+  AuthedDecouvrirRoute: AuthedDecouvrirRoute,
   AuthedDemandesRoute: AuthedDemandesRoute,
   AuthedEnfantsRoute: AuthedEnfantsRoute,
   AuthedEquilibreRoute: AuthedEquilibreRoute,

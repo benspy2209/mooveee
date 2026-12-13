@@ -355,6 +355,13 @@ function HouseholdScreen({
           </Link>
         </div>
 
+        <Link
+          to="/decouvrir"
+          className="block text-center text-sm text-gray-600 underline"
+        >
+          Revoir la visite de Mooveee
+        </Link>
+
         <button
           type="button"
           onClick={onSignOut}
