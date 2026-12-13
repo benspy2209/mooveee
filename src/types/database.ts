@@ -1024,6 +1024,80 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          dedup_key: string
+          email_sent_at: string | null
+          email_status: string
+          id: string
+          kind: string
+          request_id: string | null
+          seen_at: string | null
+          title: string
+          trip_id: string | null
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          dedup_key: string
+          email_sent_at?: string | null
+          email_status?: string
+          id?: string
+          kind: string
+          request_id?: string | null
+          seen_at?: string | null
+          title: string
+          trip_id?: string | null
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          dedup_key?: string
+          email_sent_at?: string | null
+          email_status?: string
+          id?: string
+          kind?: string
+          request_id?: string | null
+          seen_at?: string | null
+          title?: string
+          trip_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "trip_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "hub_trips_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_preferences: {
         Row: {
           channel: string | null
@@ -1889,6 +1963,7 @@ export type Database = {
         Returns: number
       }
       hub_user_first_name: { Args: { p_user: string }; Returns: string }
+      mark_notifications_seen: { Args: { p_ids: string[] }; Returns: undefined }
       meeting_point_set_default: {
         Args: { p_meeting_point: string }
         Returns: undefined

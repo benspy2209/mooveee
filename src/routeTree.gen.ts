@@ -20,6 +20,7 @@ import { Route as AuthedEnfantsRouteImport } from './routes/_authed/enfants'
 import { Route as AuthedEquilibreRouteImport } from './routes/_authed/equilibre'
 import { Route as AuthedFoyerRouteImport } from './routes/_authed/foyer'
 import { Route as AuthedHubsRouteImport } from './routes/_authed/hubs'
+import { Route as AuthedNotificationsRouteImport } from './routes/_authed/notifications'
 import { Route as AuthedSemaineRouteImport } from './routes/_authed/semaine'
 import { Route as AuthedSignalerRouteImport } from './routes/_authed/signaler'
 
@@ -77,6 +78,11 @@ const AuthedHubsRoute = AuthedHubsRouteImport.update({
   path: '/hubs',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedNotificationsRoute = AuthedNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedSemaineRoute = AuthedSemaineRouteImport.update({
   id: '/semaine',
   path: '/semaine',
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/equilibre': typeof AuthedEquilibreRoute
   '/foyer': typeof AuthedFoyerRoute
   '/hubs': typeof AuthedHubsRoute
+  '/notifications': typeof AuthedNotificationsRoute
   '/semaine': typeof AuthedSemaineRoute
   '/signaler': typeof AuthedSignalerRoute
 }
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/equilibre': typeof AuthedEquilibreRoute
   '/foyer': typeof AuthedFoyerRoute
   '/hubs': typeof AuthedHubsRoute
+  '/notifications': typeof AuthedNotificationsRoute
   '/semaine': typeof AuthedSemaineRoute
   '/signaler': typeof AuthedSignalerRoute
 }
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/_authed/equilibre': typeof AuthedEquilibreRoute
   '/_authed/foyer': typeof AuthedFoyerRoute
   '/_authed/hubs': typeof AuthedHubsRoute
+  '/_authed/notifications': typeof AuthedNotificationsRoute
   '/_authed/semaine': typeof AuthedSemaineRoute
   '/_authed/signaler': typeof AuthedSignalerRoute
 }
@@ -145,6 +154,7 @@ export interface FileRouteTypes {
     | '/equilibre'
     | '/foyer'
     | '/hubs'
+    | '/notifications'
     | '/semaine'
     | '/signaler'
   fileRoutesByTo: FileRoutesByTo
@@ -159,6 +169,7 @@ export interface FileRouteTypes {
     | '/equilibre'
     | '/foyer'
     | '/hubs'
+    | '/notifications'
     | '/semaine'
     | '/signaler'
   id:
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | '/_authed/equilibre'
     | '/_authed/foyer'
     | '/_authed/hubs'
+    | '/_authed/notifications'
     | '/_authed/semaine'
     | '/_authed/signaler'
   fileRoutesById: FileRoutesById
@@ -264,6 +276,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedHubsRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/notifications': {
+      id: '/_authed/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthedNotificationsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/semaine': {
       id: '/_authed/semaine'
       path: '/semaine'
@@ -289,6 +308,7 @@ interface AuthedRouteChildren {
   AuthedEquilibreRoute: typeof AuthedEquilibreRoute
   AuthedFoyerRoute: typeof AuthedFoyerRoute
   AuthedHubsRoute: typeof AuthedHubsRoute
+  AuthedNotificationsRoute: typeof AuthedNotificationsRoute
   AuthedSemaineRoute: typeof AuthedSemaineRoute
   AuthedSignalerRoute: typeof AuthedSignalerRoute
 }
@@ -301,6 +321,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedEquilibreRoute: AuthedEquilibreRoute,
   AuthedFoyerRoute: AuthedFoyerRoute,
   AuthedHubsRoute: AuthedHubsRoute,
+  AuthedNotificationsRoute: AuthedNotificationsRoute,
   AuthedSemaineRoute: AuthedSemaineRoute,
   AuthedSignalerRoute: AuthedSignalerRoute,
 }

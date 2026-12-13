@@ -7,6 +7,7 @@ import {
   useLocation,
 } from '@tanstack/react-router'
 import {
+  Bell,
   CalendarDays,
   HeartHandshake,
   House,
@@ -18,6 +19,10 @@ import { supabase } from '@/lib/supabase'
 import { fetchPendingDropoffReminders } from '@/lib/dropoff-reminders'
 import { fetchUpcomingTripReminders } from '@/lib/concierge'
 import { forgetInvitation, readInvitation } from '@/lib/invitation'
+import {
+  countUnseenNotifications,
+  onNotificationsSeen,
+} from '@/lib/notifications'
 
 import type { DropoffReminder } from '@/lib/dropoff-reminders'
 import type { TripReminder } from '@/lib/concierge'
@@ -58,7 +63,7 @@ function AuthedLayout() {
 
   return (
     <div className="with-tabbar">
-      <AppHeader />
+      <AppHeader pathname={pathname} />
       <HubInvitationBanner pathname={pathname} />
       <DropoffReminderBanner userId={session.user.id} />
       <TripReminderBanner userId={session.user.id} />
@@ -114,13 +119,48 @@ function HubInvitationBanner({ pathname }: { pathname: string }) {
 }
 
 // Chrome translucide : header en verre, le contenu défile dessous.
-function AppHeader() {
+// La cloche porte le nombre de notifications non vues (0031), relu à
+// chaque changement d'écran : pas de connexion permanente au serveur.
+function AppHeader({ pathname }: { pathname: string }) {
+  const [nonVues, setNonVues] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+    void countUnseenNotifications().then((n) => {
+      if (!cancelled) setNonVues(n)
+    })
+    const off = onNotificationsSeen(() => setNonVues(0))
+    return () => {
+      cancelled = true
+      off()
+    }
+  }, [pathname])
+
   return (
     <header className="app-header sticky top-0 z-40">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3">
         <span className="app-wordmark text-lg">
           Moov<em>eee</em>
         </span>
+        <Link
+          to="/notifications"
+          aria-label={
+            nonVues > 0
+              ? `Notifications, ${nonVues} non vue${nonVues > 1 ? 's' : ''}`
+              : 'Notifications'
+          }
+          className="relative rounded-full p-2 text-gray-700 hover:bg-white/60"
+        >
+          <Bell size={22} aria-hidden />
+          {nonVues > 0 && (
+            <span
+              aria-hidden
+              className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-red-600 px-1.5 text-center text-[11px] font-bold leading-5 text-white"
+            >
+              {nonVues > 9 ? '9+' : nonVues}
+            </span>
+          )}
+        </Link>
       </div>
     </header>
   )
