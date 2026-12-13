@@ -1,5 +1,7 @@
 # Primer Mooveee
 
+**13/12 : fichier d'import pour l'outil PIA de la CNIL prêt (`docs/aipd/mooveee-pia-import.json`, générateur `docs/aipd/gen_pia.py`, commit 9f7f27c NON pushé).** Sections 1-2 + 18 mesures avec état réel ; cotations, avis, validation vides ; trous juridiques marqués [À COMPLÉTER]. Outil PIA v4.2.0 non installé, import pas testé (Ben : plus tard). **Next : envoyer le .json à Stéphane/l'avocate.**
+
 **18/10 : réponses de Stéphane Q3-Q7 consolidées dans `docs/07-DECISIONS-PORTEUR-2026-10.md`** (P10-P16, faisabilité 2/11, volet financier sous réserve, contradictions, brouillon de réponse en annexe F). Migration 0025 (solde initial 100) ÉCRITE, non appliquée. Rien reporté dans le code : interdits 1-2 maintenus jusqu'à Note v3. **Next : Ben relit doc 07 + annexe F, envoie à Stéphane avec le docx v4 ; puis C1→C3, et C13 notifications passe P0 (périmètre B2).**
 
 Projet actif : Mooveee (client externe, partage de trajets enfants).
