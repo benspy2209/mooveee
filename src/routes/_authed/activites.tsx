@@ -573,12 +573,94 @@ function ActivityRow({
         </p>
       )}
 
+      {activity.rrule && <ArreterSerie activityId={activity.id} />}
+
       {error && (
         <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
           Une erreur est survenue : {error}
         </p>
       )}
     </li>
+  )
+}
+
+// Planche 65 : arrêter toutes les dates futures à partir d'un jour. Les
+// dates passées ne bougent pas ; les dates où une autre famille est
+// concernée sont gardées et signalées, à traiter une par une (0036).
+function ArreterSerie({ activityId }: { activityId: string }) {
+  const [ouvert, setOuvert] = useState(false)
+  const [depuis, setDepuis] = useState('')
+  const [resultat, setResultat] = useState<string | null>(null)
+  const [erreur, setErreur] = useState<string | null>(null)
+
+  async function arreter() {
+    setErreur(null)
+    const { data, error } = await supabase.rpc('stop_activity_series', {
+      p_activity: activityId,
+      p_from: depuis,
+    })
+    if (error) {
+      setErreur(error.message)
+      return
+    }
+    const r = data[0]
+    setResultat(
+      `${r.annules} date${r.annules > 1 ? 's' : ''} annulée${r.annules > 1 ? 's' : ''}.` +
+        (r.conserves > 0
+          ? ` ${r.conserves} date${r.conserves > 1 ? 's' : ''} concernant une autre famille ${r.conserves > 1 ? 'sont gardées' : 'est gardée'} : ouvrez-les dans le calendrier pour les traiter.`
+          : ''),
+    )
+    setOuvert(false)
+  }
+
+  if (resultat) {
+    return <p className="mt-2 rounded-md bg-gray-50 p-2 text-sm">{resultat}</p>
+  }
+  if (!ouvert) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOuvert(true)}
+        className="mt-2 text-xs text-gray-600 underline"
+      >
+        Arrêter la série à partir d’une date
+      </button>
+    )
+  }
+  return (
+    <div className="mt-2 space-y-2 rounded-md border border-gray-200 p-3 text-sm">
+      <label className="block text-gray-700">
+        Arrêter à partir du
+        <input
+          type="date"
+          value={depuis}
+          onChange={(e) => setDepuis(e.target.value)}
+          className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+        />
+      </label>
+      <p className="text-xs text-gray-500">
+        Toutes les dates à partir de ce jour seront arrêtées. Les dates passées
+        restent dans l’historique.
+      </p>
+      {erreur && <p className="text-red-700">{erreur}</p>}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => setOuvert(false)}
+          className="btn-ghost px-3 py-1.5 text-sm"
+        >
+          Annuler
+        </button>
+        <button
+          type="button"
+          disabled={!depuis}
+          onClick={() => void arreter()}
+          className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
+        >
+          Arrêter
+        </button>
+      </div>
+    </div>
   )
 }
 

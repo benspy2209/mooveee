@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
+import { ModerationHub } from '@/components/ModerationHub'
 import {
   forgetInvitation,
   invitationLink,
@@ -943,6 +944,8 @@ function HubDetail({
         </>
       )}
 
+      {isAdmin && <ModerationHub hubId={hubId} membres={validatedMembers} />}
+
       <MeetingPointsSection
         hubId={hubId}
         isAdmin={isAdmin}
@@ -986,10 +989,24 @@ function HubDetail({
         Trajets ouverts des autres familles
       </h3>
       {otherTrips.length === 0 ? (
-        <p className="mt-2 text-sm text-gray-500">
-          Aucun trajet ouvert pour le moment. Les trajets publiés par les autres
-          familles du hub apparaîtront ici.
-        </p>
+        <div className="mt-2 rounded-md bg-gray-50 p-3 text-sm text-gray-700">
+          <p>
+            Aucun trajet ouvert pour le moment. Ce n’est pas un échec : votre
+            besoin reste dans votre calendrier et vous pourrez y revenir.
+          </p>
+          <p className="mt-1">
+            Pistes : publiez vous-même votre trajet en indiquant que vous
+            cherchez de l’aide, ajustez l’horaire de votre activité, ou
+            parlez-en au responsable du hub. La destination n’est jamais changée
+            à votre place.
+          </p>
+          <Link
+            to="/semaine"
+            className="mt-2 inline-block font-medium text-teal-800 underline"
+          >
+            Revenir à mon calendrier
+          </Link>
+        </div>
       ) : (
         <ul className="mt-2 divide-y divide-gray-100">
           {otherTrips.map((t) => (
@@ -1031,7 +1048,13 @@ function HubTripCard({
   onRequested: () => void
 }) {
   const [open, setOpen] = useState(false)
-  const [childId, setChildId] = useState(myChildren[0]?.id ?? '')
+  // Planches 11-12 : un ou plusieurs enfants ; s'ils sont plusieurs, on
+  // demande s'ils voyagent ensemble. Une demande par enfant, chacune avec
+  // son statut.
+  const [choisis, setChoisis] = useState<Array<string>>(
+    myChildren[0] ? [myChildren[0].id] : [],
+  )
+  const [ensemble, setEnsemble] = useState(true)
   const [message, setMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [sent, setSent] = useState(false)
@@ -1040,17 +1063,26 @@ function HubTripCard({
   // Demande de place : crée une entrée en_attente. Le matching propose,
   // seul le foyer conducteur accepte (interdit n°4).
   async function request() {
-    if (!trip.id || !childId) return
+    if (!trip.id || choisis.length === 0) return
     setError(null)
     setSubmitting(true)
 
-    const { error: insertError } = await supabase.from('trip_requests').insert({
-      trip_id: trip.id,
-      requester_id: userId,
-      requester_household_id: householdId,
-      child_id: childId,
-      message: message.trim() === '' ? null : message.trim(),
-    })
+    const note =
+      choisis.length > 1
+        ? ensemble
+          ? `${choisis.length} enfants de la même famille, qui voyagent ensemble.`
+          : `${choisis.length} enfants de la même famille, demandes séparées.`
+        : null
+    const texte = [message.trim(), note].filter(Boolean).join(' ')
+    const { error: insertError } = await supabase.from('trip_requests').insert(
+      choisis.map((childId) => ({
+        trip_id: trip.id as string,
+        requester_id: userId,
+        requester_household_id: householdId,
+        child_id: childId,
+        message: texte === '' ? null : texte,
+      })),
+    )
 
     if (insertError) {
       setError(
@@ -1069,6 +1101,7 @@ function HubTripCard({
   }
 
   const seats = trip.seats_available ?? 0
+  const tropPeuDePlaces = ensemble && choisis.length > seats
 
   return (
     <li className="py-3">
@@ -1130,26 +1163,60 @@ function HubTripCard({
           </p>
         ) : (
           <div className="mt-3 space-y-3 rounded-md border border-gray-200 p-4">
-            <div>
-              <label
-                htmlFor={`request-child-${trip.id}`}
-                className="block text-sm font-medium text-gray-700"
-              >
-                Pour quel enfant ?
-              </label>
-              <select
-                id={`request-child-${trip.id}`}
-                value={childId}
-                onChange={(e) => setChildId(e.target.value)}
-                className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
-              >
+            <fieldset>
+              <legend className="block text-sm font-medium text-gray-700">
+                Pour quel(s) enfant(s) ?
+              </legend>
+              <div className="mt-1 flex flex-wrap gap-3">
                 {myChildren.map((child) => (
-                  <option key={child.id} value={child.id}>
+                  <label
+                    key={child.id}
+                    className="flex items-center gap-1.5 text-sm"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={choisis.includes(child.id)}
+                      onChange={(e) =>
+                        setChoisis((c) =>
+                          e.target.checked
+                            ? [...c, child.id]
+                            : c.filter((x) => x !== child.id),
+                        )
+                      }
+                    />
                     {child.first_name}
-                  </option>
+                  </label>
                 ))}
-              </select>
-            </div>
+              </div>
+              {choisis.length > 1 && (
+                <div className="mt-2 space-y-1 text-sm">
+                  <label className="flex items-center gap-1.5">
+                    <input
+                      type="radio"
+                      checked={ensemble}
+                      onChange={() => setEnsemble(true)}
+                    />
+                    Ils voyagent ensemble, dans la même voiture
+                  </label>
+                  <label className="flex items-center gap-1.5">
+                    <input
+                      type="radio"
+                      checked={!ensemble}
+                      onChange={() => setEnsemble(false)}
+                    />
+                    Demandes séparées, chacun peut voyager autrement
+                  </label>
+                </div>
+              )}
+              {tropPeuDePlaces && (
+                <p className="mt-2 rounded-md bg-amber-50 p-2 text-sm text-amber-900">
+                  Ce trajet offre {seats} place{seats > 1 ? 's' : ''} pour{' '}
+                  {choisis.length} enfants : il ne peut pas être une solution
+                  complète pour qu’ils voyagent ensemble. Choisissez des
+                  demandes séparées ou un autre trajet.
+                </p>
+              )}
+            </fieldset>
             <div>
               <label
                 htmlFor={`request-message-${trip.id}`}
@@ -1176,7 +1243,7 @@ function HubTripCard({
               <button
                 type="button"
                 onClick={() => void request()}
-                disabled={submitting || !childId}
+                disabled={submitting || choisis.length === 0 || tropPeuDePlaces}
                 className="w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
               >
                 {submitting ? 'Envoi…' : 'Envoyer la demande'}

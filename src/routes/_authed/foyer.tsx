@@ -3,6 +3,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { Baby, CalendarHeart, Mail } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
+import { RelationsFamilles } from '@/components/RelationsFamilles'
 import { whatsappShareUrl } from '@/lib/invitation'
 import {
   foyerInvitationLink,
@@ -354,6 +355,15 @@ function HouseholdScreen({
             </span>
           </Link>
         </div>
+
+        <RelationsFamilles />
+
+        <Link
+          to="/qui-voit-quoi"
+          className="block text-center text-sm text-gray-600 underline"
+        >
+          Qui voit quoi de mes informations
+        </Link>
 
         <Link
           to="/decouvrir"

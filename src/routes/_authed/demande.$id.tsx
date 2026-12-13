@@ -22,6 +22,7 @@ export const Route = createFileRoute('/_authed/demande/$id')({
 interface Requete {
   id: string
   trip_id: string
+  child_id: string
   status: RequestStatus
   message: string | null
   expires_at: string | null
@@ -49,6 +50,10 @@ interface Proposition {
   emergency: string
   note: string | null
   created_at: string
+  relay_label: string | null
+  relay_at: string | null
+  relay_adult: string | null
+  rejected_at: string | null
 }
 
 interface Message {
@@ -119,7 +124,7 @@ function DemandePage() {
     const { data: r, error: e } = await supabase
       .from('trip_requests')
       .select(
-        'id, trip_id, status, message, expires_at, requester_id, requester_household_id',
+        'id, trip_id, child_id, status, message, expires_at, requester_id, requester_household_id',
       )
       .eq('id', id)
       .maybeSingle()
@@ -156,7 +161,7 @@ function DemandePage() {
       supabase
         .from('trip_request_proposals')
         .select(
-          'id, version, author_id, pickup_label, pickup_at, dropoff_label, receiver_name, booster, emergency, note, created_at',
+          'id, version, author_id, pickup_label, pickup_at, dropoff_label, receiver_name, booster, emergency, note, created_at, relay_label, relay_at, relay_adult, rejected_at',
         )
         .eq('request_id', id)
         .order('version', { ascending: false }),
@@ -239,12 +244,25 @@ function DemandePage() {
 
   const demandeur = req.requester_household_id === monFoyer
   const ouverte = req.status === 'en_attente' || req.status === 'en_discussion'
-  const derniere = propositions.at(0) ?? null
-  const accordsDerniere = derniere
-    ? accords.filter((a) => a.proposal_id === derniere.id)
+  // Plan en vigueur = dernière version approuvée par les deux foyers.
+  // En attente = dernière version ouverte, plus récente (planches 55-57).
+  const nbAccords = (pid: string) =>
+    accords.filter((a) => a.proposal_id === pid).length
+  const enVigueur =
+    propositions.find((x) => !x.rejected_at && nbAccords(x.id) >= 2) ?? null
+  const enAttente =
+    propositions.find(
+      (x) =>
+        !x.rejected_at &&
+        nbAccords(x.id) < 2 &&
+        (!enVigueur || x.version > enVigueur.version),
+    ) ?? null
+  const derniere = enAttente ?? enVigueur
+  const accordsAttente = enAttente
+    ? accords.filter((a) => a.proposal_id === enAttente.id)
     : []
-  const jaiApprouve = accordsDerniere.some((a) => a.household_id === monFoyer)
-  const autreApprouve = accordsDerniere.some((a) => a.household_id !== monFoyer)
+  const jaiApprouve = accordsAttente.some((a) => a.household_id === monFoyer)
+  const autreApprouve = accordsAttente.some((a) => a.household_id !== monFoyer)
 
   const ETAPES = [
     { cle: 'demande', label: 'Demande' },
@@ -367,15 +385,22 @@ function DemandePage() {
         {(req.status === 'en_discussion' || req.status === 'accepte') && (
           <PanneauProposition
             requestId={req.id}
+            childId={req.child_id}
+            demandeur={demandeur}
             statut={req.status}
             trajet={trajet}
-            derniere={derniere}
-            anciennes={propositions.slice(1)}
+            enVigueur={enVigueur}
+            enAttente={enAttente}
+            historique={propositions.filter(
+              (x) => x.id !== enVigueur?.id && x.id !== enAttente?.id,
+            )}
             jaiApprouve={jaiApprouve}
             autreApprouve={autreApprouve}
             onChange={() => void charger()}
           />
         )}
+
+        {req.status === 'accepte' && <RelationFamille requestId={req.id} />}
 
         {(req.status === 'en_discussion' || req.status === 'accepte') && (
           <Discussion
@@ -424,21 +449,48 @@ function EtatDemande({
   )
 }
 
+function RecapProposition({ p }: { p: Proposition }) {
+  return (
+    <dl className="mt-3 space-y-1.5 text-sm">
+      <Ligne titre="Prise en charge">
+        {p.pickup_label}, {dateLongue(p.pickup_at)}
+      </Ligne>
+      {p.relay_label && p.relay_at && (
+        <Ligne titre="Relais">
+          {p.relay_label}, {dateLongue(p.relay_at)} · l’enfant est repris par{' '}
+          {p.relay_adult}
+        </Ligne>
+      )}
+      <Ligne titre="Arrivée">{p.dropoff_label}</Ligne>
+      <Ligne titre="Adulte qui reçoit l’enfant">{p.receiver_name}</Ligne>
+      <Ligne titre="Siège">{LIBELLE_SIEGE[p.booster] ?? p.booster}</Ligne>
+      <Ligne titre="En cas d’urgence">{p.emergency}</Ligne>
+      {p.note && <Ligne titre="Note">{p.note}</Ligne>}
+    </dl>
+  )
+}
+
 function PanneauProposition({
   requestId,
+  childId,
+  demandeur,
   statut,
   trajet,
-  derniere,
-  anciennes,
+  enVigueur,
+  enAttente,
+  historique,
   jaiApprouve,
   autreApprouve,
   onChange,
 }: {
   requestId: string
+  childId: string
+  demandeur: boolean
   statut: RequestStatus
   trajet: TrajetInfo | null
-  derniere: Proposition | null
-  anciennes: Array<Proposition>
+  enVigueur: Proposition | null
+  enAttente: Proposition | null
+  historique: Array<Proposition>
   jaiApprouve: boolean
   autreApprouve: boolean
   onChange: () => void
@@ -447,102 +499,108 @@ function PanneauProposition({
   const [action, setAction] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const reserve = statut === 'accepte'
 
-  async function approuver() {
-    if (!derniere) return
+  async function appeler(
+    fn:
+      | 'approve_trip_request_proposal'
+      | 'withdraw_trip_request_approval'
+      | 'reject_trip_request_proposal',
+  ) {
+    if (!enAttente) return
     setErreur(null)
+    setMessage(null)
     setAction(true)
-    const { data, error } = await supabase.rpc(
-      'approve_trip_request_proposal',
-      { p_proposal: derniere.id },
-    )
+    const { data: brut, error } = await supabase.rpc(fn, {
+      p_proposal: enAttente.id,
+    })
+    // Seule l'approbation renvoie un état ('reserve', 'modification_acceptee').
+    const data = brut as unknown as string | null
     setAction(false)
     if (error) setErreur(error.message)
     else if (data === 'reserve') setMessage('Réservé : la place est retenue.')
-    onChange()
-  }
-
-  async function retirerAccord() {
-    if (!derniere) return
-    setErreur(null)
-    setAction(true)
-    const { error } = await supabase.rpc('withdraw_trip_request_approval', {
-      p_proposal: derniere.id,
-    })
-    setAction(false)
-    if (error) setErreur(error.message)
+    else if (data === 'modification_acceptee')
+      setMessage('Modification acceptée : c’est maintenant le plan en vigueur.')
     onChange()
   }
 
   return (
     <div className="island-shell rounded-3xl p-6">
-      <h2 className="text-base font-semibold">
-        {statut === 'accepte' ? 'Récapitulatif réservé' : 'Proposition'}
-      </h2>
-
-      {!derniere ? (
-        <p className="mt-2 text-sm text-gray-600">
-          Aucune proposition pour l’instant. Une fois d’accord dans la
-          discussion, l’une des deux familles reporte les conditions ici : c’est
-          ce récapitulatif, et lui seul, que les deux approuvent.
-        </p>
-      ) : (
+      {enVigueur && (
         <>
+          <h2 className="text-base font-semibold">Plan en vigueur</h2>
           <p className="mt-1 text-xs text-gray-500">
-            Version {derniere.version} · {dateLongue(derniere.created_at)}
+            Version {enVigueur.version}, approuvée par les deux familles.
           </p>
-          <dl className="mt-3 space-y-1.5 text-sm">
-            <Ligne titre="Prise en charge">
-              {derniere.pickup_label}, {dateLongue(derniere.pickup_at)}
-            </Ligne>
-            <Ligne titre="Arrivée">{derniere.dropoff_label}</Ligne>
-            <Ligne titre="Adulte qui reçoit l’enfant">
-              {derniere.receiver_name}
-            </Ligne>
-            <Ligne titre="Siège">
-              {LIBELLE_SIEGE[derniere.booster] ?? derniere.booster}
-            </Ligne>
-            <Ligne titre="En cas d’urgence">{derniere.emergency}</Ligne>
-            {derniere.note && <Ligne titre="Note">{derniere.note}</Ligne>}
-          </dl>
+          <RecapProposition p={enVigueur} />
+        </>
+      )}
 
-          {statut === 'en_discussion' && (
-            <div className="mt-4 rounded-md bg-gray-50 p-3 text-sm">
-              <p>
-                Votre accord :{' '}
-                <strong>{jaiApprouve ? 'donné' : 'attendu'}</strong> · Autre
-                famille : <strong>{autreApprouve ? 'donné' : 'attendu'}</strong>
-              </p>
-              <p className="mt-1 text-xs text-gray-500">
-                La place est réservée dès que les deux accords portent sur cette
-                version. Une nouvelle version annule les accords.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {!jaiApprouve ? (
-                  <button
-                    type="button"
-                    disabled={action}
-                    onClick={() => void approuver()}
-                    className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
-                  >
-                    {autreApprouve
+      {enAttente ? (
+        <div className={enVigueur ? 'mt-5 border-t border-gray-100 pt-4' : ''}>
+          <h2 className="text-base font-semibold">
+            {reserve ? 'Modification en attente' : 'Proposition'}
+          </h2>
+          <p className="mt-1 text-xs text-gray-500">
+            Version {enAttente.version} · {dateLongue(enAttente.created_at)}
+            {reserve &&
+              ' · tant qu’elle n’est pas approuvée par les deux, le plan en vigueur reste celui ci-dessus.'}
+          </p>
+          <RecapProposition p={enAttente} />
+          <div className="mt-4 rounded-md bg-gray-50 p-3 text-sm">
+            <p>
+              Votre accord :{' '}
+              <strong>{jaiApprouve ? 'donné' : 'attendu'}</strong> · Autre
+              famille : <strong>{autreApprouve ? 'donné' : 'attendu'}</strong>
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {!jaiApprouve ? (
+                <button
+                  type="button"
+                  disabled={action}
+                  onClick={() => void appeler('approve_trip_request_proposal')}
+                  className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
+                >
+                  {reserve
+                    ? 'Approuver la modification'
+                    : autreApprouve
                       ? 'Approuver et réserver'
                       : 'Approuver cette version'}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={action}
-                    onClick={() => void retirerAccord()}
-                    className="btn-ghost px-3.5 py-1.5 text-sm"
-                  >
-                    Retirer mon accord
-                  </button>
-                )}
-              </div>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={action}
+                  onClick={() => void appeler('withdraw_trip_request_approval')}
+                  className="btn-ghost px-3.5 py-1.5 text-sm"
+                >
+                  Retirer mon accord
+                </button>
+              )}
+              {!jaiApprouve && (
+                <button
+                  type="button"
+                  disabled={action}
+                  onClick={() => void appeler('reject_trip_request_proposal')}
+                  className="rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600"
+                >
+                  {reserve ? 'Refuser la modification' : 'Ne pas retenir'}
+                </button>
+              )}
             </div>
-          )}
-        </>
+          </div>
+        </div>
+      ) : (
+        !enVigueur && (
+          <>
+            <h2 className="text-base font-semibold">Proposition</h2>
+            <p className="mt-2 text-sm text-gray-600">
+              Aucune proposition pour l’instant. Une fois d’accord dans la
+              discussion, l’une des deux familles reporte les conditions ici :
+              c’est ce récapitulatif, et lui seul, que les deux approuvent.
+            </p>
+          </>
+        )
       )}
 
       {erreur && (
@@ -556,41 +614,111 @@ function PanneauProposition({
         </p>
       )}
 
-      {statut === 'en_discussion' &&
-        (formOuvert ? (
-          <FormulaireProposition
-            requestId={requestId}
-            base={derniere}
-            trajet={trajet}
-            onFait={() => {
-              setFormOuvert(false)
-              onChange()
-            }}
-            onAnnuler={() => setFormOuvert(false)}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setFormOuvert(true)}
-            className="mt-4 text-sm font-medium text-teal-800 underline"
-          >
-            {derniere ? 'Proposer une modification' : 'Faire une proposition'}
-          </button>
-        ))}
+      {formOuvert ? (
+        <FormulaireProposition
+          requestId={requestId}
+          childId={childId}
+          demandeur={demandeur}
+          base={enAttente ?? enVigueur}
+          trajet={trajet}
+          onFait={() => {
+            setFormOuvert(false)
+            onChange()
+          }}
+          onAnnuler={() => setFormOuvert(false)}
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setFormOuvert(true)}
+          className="mt-4 text-sm font-medium text-teal-800 underline"
+        >
+          {enVigueur || enAttente
+            ? 'Proposer une modification'
+            : 'Faire une proposition'}
+        </button>
+      )}
 
-      {anciennes.length > 0 && (
+      {historique.length > 0 && (
         <details className="mt-4 text-sm text-gray-600">
-          <summary>Versions précédentes ({anciennes.length})</summary>
+          <summary>Versions précédentes ({historique.length})</summary>
           <ul className="mt-2 space-y-1">
-            {anciennes.map((p) => (
-              <li key={p.id}>
-                Version {p.version} : {p.pickup_label},{' '}
-                {dateLongue(p.pickup_at)} → {p.dropoff_label}
+            {historique.map((x) => (
+              <li key={x.id}>
+                Version {x.version}
+                {x.rejected_at ? ' (close)' : ''} : {x.pickup_label},{' '}
+                {dateLongue(x.pickup_at)} → {x.dropoff_label}
               </li>
             ))}
           </ul>
         </details>
       )}
+    </div>
+  )
+}
+
+// Planches 59 à 61 : garder un lien facultatif avec l'autre famille, ou la
+// bloquer. Un lien ne réserve rien et n'ouvre aucun calendrier ; un
+// blocage n'est jamais montré au foyer bloqué.
+function RelationFamille({ requestId }: { requestId: string }) {
+  const [fait, setFait] = useState<string | null>(null)
+  const [erreur, setErreur] = useState<string | null>(null)
+  const [confirmerBlocage, setConfirmerBlocage] = useState(false)
+
+  async function appeler(
+    fn: 'propose_family_link' | 'block_household_from_request',
+  ) {
+    setErreur(null)
+    const { error } = await supabase.rpc(fn, { p_request: requestId })
+    if (error) setErreur(error.message)
+    else
+      setFait(
+        fn === 'propose_family_link'
+          ? 'Lien proposé. L’autre famille peut l’accepter, le refuser ou laisser pour plus tard.'
+          : 'Famille bloquée : elle ne pourra plus vous demander de place. Les trajets déjà réservés restent affichés.',
+      )
+  }
+
+  return (
+    <div className="island-shell rounded-3xl p-6 text-sm">
+      <h2 className="text-base font-semibold">Et après ce trajet ?</h2>
+      {fait ? (
+        <p className="mt-2 text-gray-700">{fait}</p>
+      ) : (
+        <>
+          <p className="mt-1 text-gray-600">
+            Un lien permet de vous retrouver plus facilement pour une prochaine
+            demande. Il ne réserve rien et n’ouvre pas votre calendrier.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void appeler('propose_family_link')}
+              className="btn-ghost px-3.5 py-1.5 text-sm"
+            >
+              Garder un lien avec cette famille
+            </button>
+            {confirmerBlocage ? (
+              <button
+                type="button"
+                onClick={() => void appeler('block_household_from_request')}
+                className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
+              >
+                Confirmer le blocage
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmerBlocage(true)}
+                className="rounded-md border border-red-200 px-3 py-1.5 text-sm text-red-700"
+              >
+                Bloquer cette famille
+              </button>
+            )}
+          </div>
+        </>
+      )}
+      {erreur && <p className="mt-2 text-red-700">{erreur}</p>}
     </div>
   )
 }
@@ -612,12 +740,16 @@ function Ligne({
 
 function FormulaireProposition({
   requestId,
+  childId,
+  demandeur,
   base,
   trajet,
   onFait,
   onAnnuler,
 }: {
   requestId: string
+  childId: string
+  demandeur: boolean
   base: Proposition | null
   trajet: TrajetInfo | null
   onFait: () => void
@@ -640,6 +772,26 @@ function FormulaireProposition({
   const [siege, setSiege] = useState(base?.booster ?? 'non_requis')
   const [urgence, setUrgence] = useState(base?.emergency ?? '')
   const [note, setNote] = useState(base?.note ?? '')
+  const [avecRelais, setAvecRelais] = useState(Boolean(base?.relay_label))
+  const [relaisLieu, setRelaisLieu] = useState(base?.relay_label ?? '')
+  const [relaisHeure, setRelaisHeure] = useState(
+    base?.relay_at ? versChampLocal(base.relay_at) : '',
+  )
+  const [relaisAdulte, setRelaisAdulte] = useState(base?.relay_adult ?? '')
+  // Planche 05 : les adultes que la famille a autorisés à recevoir
+  // l'enfant. Lisibles seulement par sa famille, donc proposés au seul
+  // demandeur.
+  const [autorises, setAutorises] = useState<Array<string>>([])
+  useEffect(() => {
+    if (!demandeur) return
+    void supabase
+      .from('child_authorized_adults')
+      .select('name')
+      .eq('child_id', childId)
+      .eq('can_receive', true)
+      .is('revoked_at', null)
+      .then(({ data }) => setAutorises((data ?? []).map((a) => a.name)))
+  }, [childId, demandeur])
   const [envoi, setEnvoi] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
 
@@ -656,6 +808,10 @@ function FormulaireProposition({
       p_booster: siege,
       p_emergency: urgence,
       p_note: note,
+      p_relay_label: avecRelais ? relaisLieu : undefined,
+      p_relay_at:
+        avecRelais && relaisHeure ? depuisChampLocal(relaisHeure) : undefined,
+      p_relay_adult: avecRelais ? relaisAdulte : undefined,
     })
     setEnvoi(false)
     if (error) {
@@ -711,11 +867,64 @@ function FormulaireProposition({
         <input
           required
           minLength={2}
+          list="adultes-autorises"
           value={receveur}
           onChange={(e) => setReceveur(e.target.value)}
           className={champ}
         />
+        <datalist id="adultes-autorises">
+          {autorises.map((n) => (
+            <option key={n} value={n} />
+          ))}
+        </datalist>
       </label>
+      <label className="flex items-center gap-2 text-sm text-gray-700">
+        <input
+          type="checkbox"
+          checked={avecRelais}
+          onChange={(e) => setAvecRelais(e.target.checked)}
+        />
+        Un autre adulte reprend l’enfant en chemin (relais)
+      </label>
+      {avecRelais && (
+        <div className="space-y-3 rounded-md bg-gray-50 p-3">
+          <p className="text-xs text-gray-500">
+            Un seul relais. Il doit nommer l’adulte qui reprend l’enfant : aucun
+            segment sans adulte responsable.
+          </p>
+          <label className="block text-sm font-medium text-gray-700">
+            Lieu du relais
+            <input
+              required
+              minLength={3}
+              value={relaisLieu}
+              onChange={(e) => setRelaisLieu(e.target.value)}
+              className={champ}
+            />
+          </label>
+          <label className="block text-sm font-medium text-gray-700">
+            Heure du relais
+            <input
+              required
+              type="datetime-local"
+              value={relaisHeure}
+              onChange={(e) => setRelaisHeure(e.target.value)}
+              className={champ}
+            />
+          </label>
+          <label className="block text-sm font-medium text-gray-700">
+            Adulte qui reprend l’enfant
+            <input
+              required
+              minLength={2}
+              list="adultes-autorises"
+              value={relaisAdulte}
+              onChange={(e) => setRelaisAdulte(e.target.value)}
+              className={champ}
+            />
+          </label>
+        </div>
+      )}
       <label className="block text-sm font-medium text-gray-700">
         Siège
         <select

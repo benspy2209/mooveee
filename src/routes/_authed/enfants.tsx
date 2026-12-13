@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
+import { AdultesAutorises } from '@/components/AdultesAutorises'
 
 import type { FormEvent } from 'react'
 
@@ -389,6 +390,7 @@ function ChildRow({
           Une erreur est survenue : {error}
         </p>
       )}
+      <AdultesAutorises childId={child.id} prenom={child.first_name} />
     </li>
   )
 }

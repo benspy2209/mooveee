@@ -623,6 +623,49 @@ export type Database = {
           },
         ]
       }
+      hub_member_suspensions: {
+        Row: {
+          hub_id: string
+          suspended_at: string
+          suspended_by: string | null
+          user_id: string
+        }
+        Insert: {
+          hub_id: string
+          suspended_at?: string
+          suspended_by?: string | null
+          user_id: string
+        }
+        Update: {
+          hub_id?: string
+          suspended_at?: string
+          suspended_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_member_suspensions_hub_id_fkey"
+            columns: ["hub_id"]
+            isOneToOne: false
+            referencedRelation: "hubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_member_suspensions_suspended_by_fkey"
+            columns: ["suspended_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_member_suspensions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hub_members: {
         Row: {
           household_id: string
@@ -630,7 +673,6 @@ export type Database = {
           id: string
           is_admin: boolean
           joined_at: string
-          suspended_at: string | null
           user_id: string
           validated_at: string | null
         }
@@ -640,7 +682,6 @@ export type Database = {
           id?: string
           is_admin?: boolean
           joined_at?: string
-          suspended_at?: string | null
           user_id: string
           validated_at?: string | null
         }
@@ -650,7 +691,6 @@ export type Database = {
           id?: string
           is_admin?: boolean
           joined_at?: string
-          suspended_at?: string | null
           user_id?: string
           validated_at?: string | null
         }

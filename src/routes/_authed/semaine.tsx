@@ -1553,6 +1553,11 @@ function TripDetail({
           </p>
         )}
 
+        {trip.status !== 'annule' &&
+          new Date(trip.scheduled_at) > new Date() && (
+            <DeplacerDate tripId={trip.id} onChanged={onChanged} />
+          )}
+
         <p className="mt-4 border-t border-gray-100 pt-3 text-sm">
           <Link
             to="/trajet/$id"
@@ -1569,6 +1574,85 @@ function TripDetail({
             Signaler un problème sur ce trajet
           </Link>
         </p>
+      </div>
+    </div>
+  )
+}
+
+// Planche 64 : déplacer UNE date, sans toucher aux autres de la série.
+// Refusé par la base si une autre famille est concernée : la modification
+// passe alors par le dossier de la demande (0036).
+function DeplacerDate({
+  tripId,
+  onChanged,
+}: {
+  tripId: string
+  onChanged: () => void
+}) {
+  const [ouvert, setOuvert] = useState(false)
+  const [valeur, setValeur] = useState('')
+  const [erreur, setErreur] = useState<string | null>(null)
+
+  async function deplacer() {
+    if (!valeur) return
+    setErreur(null)
+    const [date, heure] = valeur.split('T')
+    const [y, m, d] = date.split('-').map(Number)
+    const [hh, mm] = heure.split(':').map(Number)
+    const { error } = await supabase.rpc('move_trip_occurrence', {
+      p_trip: tripId,
+      p_new_at: fromBrusselsWallClock({ y, m, d, hh, mm }).toISOString(),
+    })
+    if (error) {
+      setErreur(error.message)
+      return
+    }
+    setOuvert(false)
+    onChanged()
+  }
+
+  if (!ouvert) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOuvert(true)}
+        className="mt-4 text-sm text-gray-600 underline"
+      >
+        Déplacer cette date seulement
+      </button>
+    )
+  }
+  return (
+    <div className="mt-4 space-y-2 rounded-md border border-gray-200 p-3 text-sm">
+      <label className="block text-gray-700">
+        Nouvelle date et heure de départ
+        <input
+          type="datetime-local"
+          value={valeur}
+          onChange={(e) => setValeur(e.target.value)}
+          className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+        />
+      </label>
+      <p className="text-xs text-gray-500">
+        Les autres dates de la série ne changent pas.
+      </p>
+      {erreur && <p className="text-red-700">{erreur}</p>}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => setOuvert(false)}
+          className="btn-ghost px-3 py-1.5 text-sm"
+        >
+          Annuler
+        </button>
+        <button
+          type="button"
+          disabled={!valeur}
+          onClick={() => void deplacer()}
+          className="btn-lagoon px-3 py-1.5 text-sm font-semibold"
+        >
+          Déplacer
+        </button>
       </div>
     </div>
   )
@@ -1814,6 +1898,39 @@ function PublishSection({
               onChange={(e) => setSeats(e.target.value)}
               className="mt-1 w-24 field-lagoon px-3 py-2 text-sm"
             />
+          </div>
+          {/* Planches 17 et 27 : ce que verront les familles du hub, avant
+              de publier. C'est exactement ce que hub_trips_view expose. */}
+          <div className="rounded-md border border-blue-100 bg-blue-50 p-3 text-sm text-blue-900">
+            <p className="font-medium">Ce que verront les familles du hub</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">
+              <li>
+                {trip.direction === 'aller' ? 'Aller' : 'Retour'} du{' '}
+                {new Date(trip.scheduled_at).toLocaleString('fr-BE', {
+                  timeZone: BRUSSELS_TZ,
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'long',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </li>
+              <li>
+                {trip.origin_label ?? 'Départ'} →{' '}
+                {trip.destination_label ?? 'Arrivée'}
+              </li>
+              <li>
+                {seats} place{Number(seats) > 1 ? 's' : ''} offerte
+                {Number(seats) > 1 ? 's' : ''}, votre prénom, le nombre
+                d’enfants à bord
+              </li>
+            </ul>
+            <p className="mt-1 text-xs">
+              Jamais : votre adresse, le prénom de vos enfants, vos coordonnées,
+              vos notes privées. Publier ne réserve rien : une famille pourra
+              vous demander à échanger. Vous pouvez retirer l’offre tant que
+              personne n’a réservé.
+            </p>
           </div>
           <button
             type="button"

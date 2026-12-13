@@ -47,7 +47,30 @@ revoke all on child_authorized_adults from anon;
 -- =========================================================================
 -- A06 / E69 — Journal du hub et suspension
 -- =========================================================================
-alter table hub_members add column if not exists suspended_at timestamptz;
+-- Suspension dans une table À PART, lisible des seuls responsables :
+-- hub_members est lisible par tout le hub, une colonne y rendrait la
+-- suspension visible de tous (sanction publique, interdit n° 5).
+create table if not exists hub_member_suspensions (
+  hub_id        uuid not null references hubs(id) on delete cascade,
+  user_id       uuid not null references users(id) on delete cascade,
+  suspended_by  uuid references users(id) on delete set null,
+  suspended_at  timestamptz not null default now(),
+  primary key (hub_id, user_id)
+);
+alter table hub_member_suspensions enable row level security;
+drop policy if exists hms_admin_select on hub_member_suspensions;
+create policy hms_admin_select on hub_member_suspensions for select
+  using (hub_id in (select auth_hub_admin_ids()));
+drop policy if exists hms_admin_insert on hub_member_suspensions;
+create policy hms_admin_insert on hub_member_suspensions for insert
+  with check (hub_id in (select auth_hub_admin_ids()) and suspended_by = auth.uid()
+              and user_id <> auth.uid());
+drop policy if exists hms_admin_delete on hub_member_suspensions;
+create policy hms_admin_delete on hub_member_suspensions for delete
+  using (hub_id in (select auth_hub_admin_ids()));
+grant select, insert, delete on hub_member_suspensions to authenticated;
+grant all on hub_member_suspensions to service_role;
+revoke all on hub_member_suspensions from anon;
 
 create table if not exists hub_membership_log (
   id         uuid primary key default gen_random_uuid(),
@@ -92,12 +115,6 @@ begin
               case when new.is_admin then 'nomme_responsable' else 'responsable_retire' end,
               auth.uid());
     end if;
-    if old.suspended_at is distinct from new.suspended_at then
-      insert into hub_membership_log (hub_id, user_id, action, actor_id)
-      values (new.hub_id, new.user_id,
-              case when new.suspended_at is not null then 'suspension' else 'levee_suspension' end,
-              auth.uid());
-    end if;
   end if;
   return new;
 end
@@ -107,6 +124,22 @@ drop trigger if exists trg_log_hub_membership on hub_members;
 create trigger trg_log_hub_membership
   after insert or update or delete on hub_members
   for each row execute function log_hub_membership();
+
+create or replace function log_hub_suspension()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into hub_membership_log (hub_id, user_id, action, actor_id)
+  values (coalesce(new.hub_id, old.hub_id), coalesce(new.user_id, old.user_id),
+          case when tg_op = 'INSERT' then 'suspension' else 'levee_suspension' end,
+          auth.uid());
+  return coalesce(new, old);
+end
+$$;
+
+drop trigger if exists trg_log_hub_suspension on hub_member_suspensions;
+create trigger trg_log_hub_suspension
+  after insert or delete on hub_member_suspensions
+  for each row execute function log_hub_suspension();
 
 -- =========================================================================
 -- E59-61 — Liens entre familles et blocage
@@ -255,9 +288,9 @@ returns boolean language sql stable security definer set search_path = public as
             and b.blocked_household = p_household
            where t.id = p_trip)
      and not exists (
-           select 1 from trips t join hub_members hm
-             on hm.hub_id = t.hub_id and hm.user_id = auth.uid()
-           where t.id = p_trip and hm.suspended_at is not null)
+           select 1 from trips t join hub_member_suspensions s
+             on s.hub_id = t.hub_id and s.user_id = auth.uid()
+           where t.id = p_trip)
 $$;
 
 drop policy if exists trip_requests_insert on trip_requests;
@@ -582,6 +615,7 @@ $$;
 -- Droits d'exécution
 -- =========================================================================
 revoke execute on function log_hub_membership() from public, anon, authenticated;
+revoke execute on function log_hub_suspension() from public, anon, authenticated;
 revoke execute on function trip_request_allowed(uuid, uuid) from public, anon;
 grant execute on function trip_request_allowed(uuid, uuid) to authenticated;
 revoke execute on function request_counterpart_household(uuid) from public, anon, authenticated;

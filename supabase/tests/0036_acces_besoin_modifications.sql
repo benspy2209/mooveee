@@ -73,8 +73,12 @@ rollback;
 begin;
 reset role;
 select user_id as membre from hub_members where hub_id = :'hub' and not is_admin limit 1 \gset
-update hub_members set suspended_at = now() where hub_id = :'hub' and user_id = :'membre';
+insert into hub_member_suspensions (hub_id, user_id, suspended_by) values (:'hub', :'membre', null);
 select 'journal_suspension=' || count(*) from hub_membership_log where hub_id = :'hub' and action = 'suspension';
+select hm.user_id as simple_membre from hub_members hm where hm.hub_id = :'hub' and not hm.is_admin and hm.user_id <> :'membre' limit 1 \gset
+set local role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'simple_membre', 'role', 'authenticated')::text, true);
+select 'membre_voit_suspensions=' || count(*) from hub_member_suspensions;
 rollback;
 
 -- E64-65 : déplacer une date libre, refuser si une autre famille est concernée

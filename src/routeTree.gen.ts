@@ -23,6 +23,7 @@ import { Route as AuthedEquilibreRouteImport } from './routes/_authed/equilibre'
 import { Route as AuthedFoyerRouteImport } from './routes/_authed/foyer'
 import { Route as AuthedHubsRouteImport } from './routes/_authed/hubs'
 import { Route as AuthedNotificationsRouteImport } from './routes/_authed/notifications'
+import { Route as AuthedQuiVoitQuoiRouteImport } from './routes/_authed/qui-voit-quoi'
 import { Route as AuthedSemaineRouteImport } from './routes/_authed/semaine'
 import { Route as AuthedSignalerRouteImport } from './routes/_authed/signaler'
 import { Route as AuthedDemandeIdRouteImport } from './routes/_authed/demande.$id'
@@ -97,6 +98,11 @@ const AuthedNotificationsRoute = AuthedNotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedQuiVoitQuoiRoute = AuthedQuiVoitQuoiRouteImport.update({
+  id: '/qui-voit-quoi',
+  path: '/qui-voit-quoi',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedSemaineRoute = AuthedSemaineRouteImport.update({
   id: '/semaine',
   path: '/semaine',
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/foyer': typeof AuthedFoyerRoute
   '/hubs': typeof AuthedHubsRoute
   '/notifications': typeof AuthedNotificationsRoute
+  '/qui-voit-quoi': typeof AuthedQuiVoitQuoiRoute
   '/semaine': typeof AuthedSemaineRoute
   '/signaler': typeof AuthedSignalerRoute
   '/demande/$id': typeof AuthedDemandeIdRoute
@@ -151,6 +158,7 @@ export interface FileRoutesByTo {
   '/foyer': typeof AuthedFoyerRoute
   '/hubs': typeof AuthedHubsRoute
   '/notifications': typeof AuthedNotificationsRoute
+  '/qui-voit-quoi': typeof AuthedQuiVoitQuoiRoute
   '/semaine': typeof AuthedSemaineRoute
   '/signaler': typeof AuthedSignalerRoute
   '/demande/$id': typeof AuthedDemandeIdRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/_authed/foyer': typeof AuthedFoyerRoute
   '/_authed/hubs': typeof AuthedHubsRoute
   '/_authed/notifications': typeof AuthedNotificationsRoute
+  '/_authed/qui-voit-quoi': typeof AuthedQuiVoitQuoiRoute
   '/_authed/semaine': typeof AuthedSemaineRoute
   '/_authed/signaler': typeof AuthedSignalerRoute
   '/_authed/demande/$id': typeof AuthedDemandeIdRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/foyer'
     | '/hubs'
     | '/notifications'
+    | '/qui-voit-quoi'
     | '/semaine'
     | '/signaler'
     | '/demande/$id'
@@ -212,6 +222,7 @@ export interface FileRouteTypes {
     | '/foyer'
     | '/hubs'
     | '/notifications'
+    | '/qui-voit-quoi'
     | '/semaine'
     | '/signaler'
     | '/demande/$id'
@@ -232,6 +243,7 @@ export interface FileRouteTypes {
     | '/_authed/foyer'
     | '/_authed/hubs'
     | '/_authed/notifications'
+    | '/_authed/qui-voit-quoi'
     | '/_authed/semaine'
     | '/_authed/signaler'
     | '/_authed/demande/$id'
@@ -346,6 +358,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedNotificationsRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/qui-voit-quoi': {
+      id: '/_authed/qui-voit-quoi'
+      path: '/qui-voit-quoi'
+      fullPath: '/qui-voit-quoi'
+      preLoaderRoute: typeof AuthedQuiVoitQuoiRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/semaine': {
       id: '/_authed/semaine'
       path: '/semaine'
@@ -387,6 +406,7 @@ interface AuthedRouteChildren {
   AuthedFoyerRoute: typeof AuthedFoyerRoute
   AuthedHubsRoute: typeof AuthedHubsRoute
   AuthedNotificationsRoute: typeof AuthedNotificationsRoute
+  AuthedQuiVoitQuoiRoute: typeof AuthedQuiVoitQuoiRoute
   AuthedSemaineRoute: typeof AuthedSemaineRoute
   AuthedSignalerRoute: typeof AuthedSignalerRoute
   AuthedDemandeIdRoute: typeof AuthedDemandeIdRoute
@@ -403,6 +423,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedFoyerRoute: AuthedFoyerRoute,
   AuthedHubsRoute: AuthedHubsRoute,
   AuthedNotificationsRoute: AuthedNotificationsRoute,
+  AuthedQuiVoitQuoiRoute: AuthedQuiVoitQuoiRoute,
   AuthedSemaineRoute: AuthedSemaineRoute,
   AuthedSignalerRoute: AuthedSignalerRoute,
   AuthedDemandeIdRoute: AuthedDemandeIdRoute,
