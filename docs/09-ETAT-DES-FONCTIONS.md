@@ -19,6 +19,33 @@ Trois mots ont un sens strict ici :
 
 ---
 
+## Mise à jour du 13 décembre 2026
+
+Fait le 13/12, vérifié sur une **base locale** (Docker) avec des données
+fictives : 2 clubs, 18 familles, 24 enfants, 108 trajets (`supabase/seed.sql`).
+Rien n'est en production : **les migrations 0029 à 0032 sont à appliquer
+par Ben**, puis les types à régénérer depuis la prod.
+
+| Chantier du 30/10 | État au 13/12 |
+| --- | --- |
+| Notifications | **Existe** dans l'application : cloche + page, demandes reçues / acceptées / refusées / retirées, trajet annulé, rappel avant le trajet (pg_cron horaire). **E-mail non branché** : attend le choix Brevo / Resend. Migration 0031. |
+| Aller-retour = un seul besoin | **Existe** : « Mes demandes » regroupe aller et retour d'un même enfant le même jour, jamais « assuré » tant que les deux ne sont pas acceptés, chaque demande garde son statut (planches 10 et 53). |
+| Écran de signalement | **Existe** : `/signaler`, depuis chaque trajet. Personne n'est prévenu tant qu'il n'y a pas d'e-mail : l'opérateur lit la table. Migration 0030 (statut verrouillé). |
+| Invitation de l'autre adulte | **Existe** : lien personnel 7 jours, partage WhatsApp, acceptation par l'invité avec l'adresse invitée. Migration 0032. |
+| Vues Jour et Mois | **Existe** : bascule Jour / Semaine / Mois, grille du mois, onglet renommé « Calendrier ». |
+| Tutoriel | **Existe** : visite en 7 écrans, `/decouvrir`. |
+| Données fictives pour la démonstration | **Existe** pour la base locale ou un projet de démo, jamais la prod. |
+| Fil de discussion par trajet | Pas fait. Les planches 30 à 37 décrivent un modèle différent (demande de contact, proposition versionnée, double accord) : à cadrer avant le code. |
+| Design des planches, carte | Pas fait. Le design demande les planches graphiques ; la carte demande un fournisseur de fond de carte. |
+| Déplacer une seule occurrence | Pas fait. Planche 64 : la modification doit rester une proposition tant que les adultes concernés n'ont pas accepté. |
+
+Découverte du jour : les migrations ne posaient **aucun droit sur les
+tables**. La prod les tient de la plateforme ; un projet neuf (local,
+démo) était inutilisable. 0029 les rend explicites, à l'identique de la
+prod.
+
+---
+
 ## 1. Entrer dans l'application
 
 | Fonction | État actuel | Travail restant | Difficulté ou dépendance | Avant / après pilote |
