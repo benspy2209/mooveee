@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { marquerVisiteVue } from '@/lib/visite'
+import { ILLUSTRATIONS } from '@/components/IllustrationsVisite'
 
 // Visite de découverte dans l'application (docs/08, demandé avant le
 // pilote). Sept écrans courts, chacun renvoie à l'endroit concerné. Elle
@@ -14,6 +15,7 @@ export const Route = createFileRoute('/_authed/decouvrir')({
 
 const ETAPES = [
   {
+    illu: 'bienvenue',
     titre: 'Bienvenue sur Mooveee',
     texte: [
       'Mooveee aide les familles d’un même club ou d’une même école à partager les trajets des enfants.',
@@ -22,6 +24,7 @@ const ETAPES = [
     lien: null,
   },
   {
+    illu: 'foyer',
     titre: 'Votre foyer',
     texte: [
       'Le foyer, ce sont les adultes qui s’occupent des enfants. Invitez l’autre parent : il reçoit un lien personnel et rejoint le foyer lui-même.',
@@ -29,6 +32,7 @@ const ETAPES = [
     lien: { to: '/foyer', label: 'Ouvrir mon foyer' },
   },
   {
+    illu: 'enfants',
     titre: 'Vos enfants et leurs activités',
     texte: [
       'Un prénom suffit pour un enfant. Indiquez s’il utilise un rehausseur : c’est ce qui compte pour le conducteur.',
@@ -37,6 +41,7 @@ const ETAPES = [
     lien: { to: '/activites', label: 'Ajouter une activité' },
   },
   {
+    illu: 'hub',
     titre: 'Votre groupe de familles',
     texte: [
       'Le club ou l’école forme un « hub ». Vous y entrez avec un code ou un lien, vous acceptez le pacte, et un responsable valide votre arrivée.',
@@ -45,6 +50,7 @@ const ETAPES = [
     lien: { to: '/hubs', label: 'Voir mes hubs' },
   },
   {
+    illu: 'calendrier',
     titre: 'Le calendrier',
     texte: [
       'Vos trajets au jour, à la semaine ou au mois. Touchez un trajet pour dire qui conduit, offrir des places à d’autres familles ou le publier dans votre hub.',
@@ -53,6 +59,7 @@ const ETAPES = [
     lien: { to: '/semaine', label: 'Ouvrir le calendrier' },
   },
   {
+    illu: 'demander',
     titre: 'Demander et accorder une place',
     texte: [
       'Dans votre hub, demandez une place sur un trajet publié. Une demande envoyée n’est pas une place obtenue : attendez l’accord du conducteur.',
@@ -61,6 +68,7 @@ const ETAPES = [
     lien: { to: '/demandes', label: 'Voir mes demandes' },
   },
   {
+    illu: 'jour',
     titre: 'Le jour du trajet',
     texte: [
       'Le conducteur confirme chaque dépôt, une fois le trajet fait. Vous êtes prévenu dans la cloche, en haut de l’écran.',
@@ -74,6 +82,7 @@ function DecouvrirPage() {
   const [index, setIndex] = useState(0)
   const navigate = useNavigate()
   const etape = ETAPES[index]
+  const Illustration = ILLUSTRATIONS[etape.illu]
   const derniere = index === ETAPES.length - 1
 
   function terminer() {
@@ -97,6 +106,10 @@ function DecouvrirPage() {
               }}
             />
           ))}
+        </div>
+
+        <div className="mt-5 overflow-hidden rounded-2xl">
+          <Illustration />
         </div>
 
         <h1 className="display-title mt-5 text-2xl font-semibold">
