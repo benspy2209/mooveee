@@ -5,7 +5,7 @@
 // nouvelle ne circule. Testé dans besoins.test.ts.
 
 export type StatutDemande =
-  'en_attente' | 'accepte' | 'refuse' | 'annule' | 'expire'
+  'en_attente' | 'en_discussion' | 'accepte' | 'refuse' | 'annule' | 'expire'
 
 export interface DemandeBesoin {
   id: string
@@ -56,7 +56,11 @@ export function etatBesoin(b: Besoin<DemandeBesoin>): {
 } {
   const total = b.demandes.length
   const obtenues = b.demandes.filter((r) => r.status === 'accepte').length
-  const enAttente = b.demandes.filter((r) => r.status === 'en_attente').length
+  // En attente de réponse ou en discussion : rien n'est réservé, mais le
+  // besoin n'est pas perdu.
+  const enAttente = b.demandes.filter(
+    (r) => r.status === 'en_attente' || r.status === 'en_discussion',
+  ).length
   if (obtenues === total) return { code: 'obtenu', obtenues, total }
   if (obtenues + enAttente < total)
     return { code: 'a_trouver', obtenues, total }
@@ -67,6 +71,6 @@ export function etatBesoin(b: Besoin<DemandeBesoin>): {
 export const LIBELLE_BESOIN: Record<CodeBesoin, string> = {
   obtenu: 'Aller et retour assurés',
   partiel: 'Un trajet sur deux assuré',
-  en_attente: 'En attente d’accord',
+  en_attente: 'En cours, rien de réservé',
   a_trouver: 'Il reste un trajet à trouver',
 }

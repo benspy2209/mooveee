@@ -133,9 +133,13 @@ from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public';
 ```
 
-Exception assumée : `accept_trip_request` reste appelable par
-`authenticated`, c'est le conducteur qui clique, et elle vérifie
-l'appartenance au foyer conducteur en première instruction.
+Depuis 0034 (13/12/2026), `accept_trip_request` n'est plus appelable par
+les parents : la réservation passe par la négociation (docs/13) —
+`open_trip_request_discussion`, `propose_trip_request_terms`,
+`approve_trip_request_proposal` (qui réserve au second accord via
+`reserve_trip_request`, révoquée), `refuse_trip_request`,
+`withdraw_trip_request`. Chacune vérifie l'appelant en première
+instruction. Aucune mise à jour directe de `trip_requests` côté client.
 
 ### Une RLS filtre les LIGNES, jamais les COLONNES
 

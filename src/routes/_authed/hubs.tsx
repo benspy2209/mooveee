@@ -1117,8 +1117,9 @@ function HubTripCard({
 
       {sent && (
         <p className="mt-2 rounded-md bg-green-50 p-3 text-sm text-green-800">
-          Demande envoyée. Le conducteur doit maintenant l’accepter — suivez son
-          état dans « Mes demandes ».
+          Demande envoyée. Le conducteur peut ouvrir la discussion ou refuser ;
+          rien n’est réservé avant votre accord commun. Suivez-la dans « Mes
+          demandes ».
         </p>
       )}
 

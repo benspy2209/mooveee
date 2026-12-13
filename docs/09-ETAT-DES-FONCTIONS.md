@@ -35,7 +35,7 @@ par Ben**, puis les types à régénérer depuis la prod.
 | Vues Jour et Mois | **Existe** : bascule Jour / Semaine / Mois, grille du mois, onglet renommé « Calendrier ». |
 | Tutoriel | **Existe** : visite en 7 écrans, `/decouvrir`. |
 | Données fictives pour la démonstration | **Existe** pour la base locale ou un projet de démo, jamais la prod. |
-| Fil de discussion par trajet | Pas fait. Les planches 30 à 37 décrivent un modèle différent (demande de contact, proposition versionnée, double accord) : à cadrer avant le code. |
+| Fil de discussion, négociation (planches 30-37) | **Existe** (13/12, migrations 0033-0034, cadrage docs/13) : ouvrir la discussion ou refuser, messages entre les deux foyers, proposition versionnée, double accord sur la même version, réservation atomique au second accord, échéance et expiration (pg_cron 15 min). L'ancien « Accepter » direct est retiré. |
 | Design des planches, carte | Pas fait. Le design demande les planches graphiques ; la carte demande un fournisseur de fond de carte. |
 | Déplacer une seule occurrence | Pas fait. Planche 64 : la modification doit rester une proposition tant que les adultes concernés n'ont pas accepté. |
 

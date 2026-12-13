@@ -10,8 +10,9 @@ type RequestStatus = Database['public']['Enums']['trip_request_status']
 type TripDirection = Database['public']['Enums']['trip_direction']
 
 const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
-  en_attente: 'En attente',
-  accepte: 'Acceptée',
+  en_attente: 'En attente de réponse',
+  en_discussion: 'En discussion',
+  accepte: 'Réservée',
   refuse: 'Refusée',
   annule: 'Annulée',
   expire: 'Expirée',
@@ -19,6 +20,7 @@ const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
 
 const REQUEST_STATUS_STYLES: Record<RequestStatus, string> = {
   en_attente: 'bg-amber-50 text-amber-800',
+  en_discussion: 'bg-blue-50 text-blue-800',
   accepte: 'bg-green-50 text-green-800',
   refuse: 'bg-red-50 text-red-800',
   annule: 'bg-gray-100 text-gray-500',
@@ -45,6 +47,7 @@ interface SentRequest {
   status: RequestStatus
   message: string | null
   created_at: string
+  expires_at: string | null
   children: { first_name: string } | null
 }
 
@@ -67,6 +70,7 @@ interface ReceivedRequest {
   status: RequestStatus
   message: string | null
   created_at: string
+  expires_at: string | null
   requester_id: string
   trips: {
     direction: TripDirection
@@ -133,14 +137,14 @@ function DemandesPage() {
       supabase
         .from('trip_requests')
         .select(
-          'id, trip_id, child_id, status, message, created_at, children(first_name)',
+          'id, trip_id, child_id, status, message, created_at, expires_at, children(first_name)',
         )
         .eq('requester_household_id', membership.household_id)
         .order('created_at', { ascending: false }),
       supabase
         .from('trip_requests')
         .select(
-          'id, trip_id, status, message, created_at, requester_id, trips!inner(household_id, direction, scheduled_at, origin_label, destination_label, seats_available, hub_id, activities(label))',
+          'id, trip_id, status, message, created_at, expires_at, requester_id, trips!inner(household_id, direction, scheduled_at, origin_label, destination_label, seats_available, hub_id, activities(label))',
         )
         .eq('trips.household_id', membership.household_id)
         .order('created_at', { ascending: false }),
@@ -442,6 +446,29 @@ function SentRequestBody({
         <p className="text-sm text-gray-500">
           Pour {request.children?.first_name ?? 'un enfant'}
         </p>
+        {(request.status === 'en_attente' ||
+          request.status === 'en_discussion') &&
+          request.expires_at && (
+            <p className="text-xs text-gray-500">
+              Échéance : {formatTripDate(request.expires_at)}. Aucune place
+              n’est réservée pour l’instant.
+            </p>
+          )}
+        {request.status !== 'refuse' &&
+          request.status !== 'annule' &&
+          request.status !== 'expire' && (
+            <Link
+              to="/demande/$id"
+              params={{ id: request.id }}
+              className="mt-1 inline-block text-sm font-medium text-teal-800 underline"
+            >
+              {request.status === 'accepte'
+                ? 'Voir le récapitulatif'
+                : request.status === 'en_discussion'
+                  ? 'Ouvrir le dossier'
+                  : 'Suivre ou retirer la demande'}
+            </Link>
+          )}
         {request.status === 'accepte' &&
           (dropoffAt ? (
             <p className="mt-1 text-sm font-medium text-green-700">
@@ -481,16 +508,18 @@ function ReceivedRequestRow({
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Acceptation : clic explicite du conducteur, transaction atomique
-  // côté base (accept_trip_request). Rien ne passe en accepté sans ce
-  // clic — interdit n°4.
+  // Ouvrir la discussion (planches 29 et 31) : ne réserve rien. La
+  // réservation n'a lieu qu'au double accord sur une même proposition,
+  // dans le dossier de la demande (0034). Interdit n°4 : rien ne passe
+  // en réservé sans l'accord explicite du conducteur.
   async function accept() {
     setError(null)
     setSubmitting(true)
 
-    const { error: rpcError } = await supabase.rpc('accept_trip_request', {
-      p_request: request.id,
-    })
+    const { error: rpcError } = await supabase.rpc(
+      'open_trip_request_discussion',
+      { p_request: request.id },
+    )
 
     if (rpcError) {
       setError(rpcError.message)
@@ -509,13 +538,12 @@ function ReceivedRequestRow({
     setError(null)
     setSubmitting(true)
 
-    const { error: updateError } = await supabase
-      .from('trip_requests')
-      .update({ status: 'refuse', responded_at: new Date().toISOString() })
-      .eq('id', request.id)
+    const { error: refuseError } = await supabase.rpc('refuse_trip_request', {
+      p_request: request.id,
+    })
 
-    if (updateError) {
-      setError(updateError.message)
+    if (refuseError) {
+      setError(refuseError.message)
       setSubmitting(false)
       onChanged()
       return
@@ -557,6 +585,25 @@ function ReceivedRequestRow({
         )}
       </div>
 
+      {request.status === 'en_attente' && request.expires_at && (
+        <p className="mt-2 text-xs text-gray-500">
+          À traiter avant le {formatTripDate(request.expires_at)}. Ouvrir la
+          discussion ne réserve rien ; refuser ne demande aucun motif.
+        </p>
+      )}
+
+      {(request.status === 'en_discussion' || request.status === 'accepte') && (
+        <Link
+          to="/demande/$id"
+          params={{ id: request.id }}
+          className="mt-2 inline-block btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
+        >
+          {request.status === 'accepte'
+            ? 'Voir le récapitulatif'
+            : 'Ouvrir le dossier'}
+        </Link>
+      )}
+
       {request.status === 'en_attente' && firstContact && (
         <p className="mt-2 rounded-md bg-blue-50 p-3 text-sm text-blue-900">
           Ce serait le premier trajet entre votre foyer et celui de{' '}
@@ -582,7 +629,7 @@ function ReceivedRequestRow({
             disabled={submitting}
             className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
           >
-            {submitting ? 'Traitement…' : 'Accepter'}
+            {submitting ? 'Un instant…' : 'Ouvrir la discussion'}
           </button>
         </div>
       )}

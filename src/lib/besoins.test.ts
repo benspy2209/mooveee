@@ -8,7 +8,8 @@ const d = (
   child: string,
   direction: 'aller' | 'retour' | null,
   jour: string | null,
-  status: 'en_attente' | 'accepte' | 'refuse' | 'annule' | 'expire',
+  status:
+    'en_attente' | 'en_discussion' | 'accepte' | 'refuse' | 'annule' | 'expire',
 ) => ({ id, child_id: child, direction, jour, status })
 
 test('aller et retour du même enfant le même jour = un seul besoin', () => {
@@ -74,4 +75,20 @@ test('ordre conservé : le besoin apparaît à la place de sa première demande'
     b.map((x) => x.demandes.map((r) => r.id)),
     [['9'], ['2', '1']],
   )
+})
+
+test('une demande en discussion compte comme en cours, pas comme assurée', () => {
+  const [b] = regrouperBesoins([
+    d('1', 'leo', 'aller', '2026-12-14', 'accepte'),
+    d('2', 'leo', 'retour', '2026-12-14', 'en_discussion'),
+  ])
+  assert.equal(etatBesoin(b).code, 'partiel')
+})
+
+test('expirée : il reste un trajet à trouver', () => {
+  const [b] = regrouperBesoins([
+    d('1', 'leo', 'aller', '2026-12-14', 'accepte'),
+    d('2', 'leo', 'retour', '2026-12-14', 'expire'),
+  ])
+  assert.equal(etatBesoin(b).code, 'a_trouver')
 })
