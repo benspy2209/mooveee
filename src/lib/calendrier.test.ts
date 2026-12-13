@@ -2,7 +2,13 @@
 // Lancer : node --experimental-strip-types --test src/lib/calendrier.test.ts
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { decaler, grilleMois, plageVue } from './calendrier.ts'
+import {
+  apresFinDeSerie,
+  cleOccurrence,
+  decaler,
+  grilleMois,
+  plageVue,
+} from './calendrier.ts'
 
 const j = (y: number, m: number, d: number) => ({ y, m, d, hh: 0, mm: 0 })
 
@@ -55,4 +61,18 @@ test('grille du mois : commence un lundi, finit un dimanche, cases hors mois mar
   const dernier = g[g.length - 1]
   assert.deepEqual(dernier.jour, j(2027, 1, 3))
   assert.equal(g.filter((c) => c.dansLeMois).length, 31)
+})
+
+test('fin de série : un jour après la date de fin est exclu, la date elle-même incluse', () => {
+  assert.equal(apresFinDeSerie(j(2027, 1, 13), '2027-01-12'), true)
+  assert.equal(apresFinDeSerie(j(2027, 1, 12), '2027-01-12'), false)
+  assert.equal(apresFinDeSerie(j(2027, 1, 12), null), false)
+})
+
+test('clé d’occurrence : identique pour un trajet déplacé et son créneau d’origine', () => {
+  const iso = '2026-12-16T13:35:00.000Z'
+  assert.equal(
+    cleOccurrence('a', 'aller', iso),
+    cleOccurrence('a', 'aller', new Date(iso).toISOString()),
+  )
 })

@@ -94,3 +94,25 @@ export function grilleMois(ancre: Jour): Array<CaseMois> {
   }
   return cases
 }
+
+// Série arrêtée (0036, planche 65) : `seriesEndsOn` est le dernier jour
+// inclus, au format AAAA-MM-JJ du calendrier bruxellois.
+export function apresFinDeSerie(
+  jour: Jour,
+  seriesEndsOn: string | null,
+): boolean {
+  if (!seriesEndsOn) return false
+  const [y, m, d] = seriesEndsOn.split('-').map(Number)
+  return Date.UTC(jour.y, jour.m - 1, jour.d) > Date.UTC(y, m - 1, d)
+}
+
+// Clé d'un créneau généré : activité, sens, heure UTC. Un trajet déplacé
+// garde la clé de son créneau d'origine (moved_from, 0036), pour que la
+// génération ne le recrée pas.
+export function cleOccurrence(
+  activityId: string,
+  direction: string,
+  iso: string,
+): string {
+  return `${activityId}|${direction}|${new Date(iso).toISOString()}`
+}

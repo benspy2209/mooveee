@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { apresFinDeSerie, cleOccurrence } from '@/lib/calendrier'
 
 import type { Database } from '@/types/database'
 
@@ -135,6 +136,7 @@ interface ActivityForGeneration {
   arrival_margin_min: number | null
   departure_delay_min: number | null
   travel_minutes: number | null
+  series_ends_on: string | null
 }
 
 // Marges horaires (0026). Le trajet n'est pas à l'heure de l'activité :
@@ -158,10 +160,7 @@ export const MARGES_PAR_DEFAUT: MargesHoraires = {
 }
 
 /** Heure de départ de l'aller : arriver avant le début de l'activité. */
-export function departAller(
-  debutActivite: Date,
-  marges: MargesHoraires,
-): Date {
+export function departAller(debutActivite: Date, marges: MargesHoraires): Date {
   return new Date(
     debutActivite.getTime() -
       (marges.arrival_margin_min + marges.travel_minutes) * 60_000,
@@ -170,9 +169,7 @@ export function departAller(
 
 /** Heure de départ du retour : laisser le temps de sortir. */
 export function departRetour(finActivite: Date, marges: MargesHoraires): Date {
-  return new Date(
-    finActivite.getTime() + marges.departure_delay_min * 60_000,
-  )
+  return new Date(finActivite.getTime() + marges.departure_delay_min * 60_000)
 }
 
 /** Marges d'une activité, complétées par les valeurs par défaut. */
@@ -214,16 +211,17 @@ export async function generateTripsForHousehold(
     supabase
       .from('activities')
       .select(
-        'id, child_id, label, location_label, place_id, distance_band, rrule, starts_at, ends_at, arrival_margin_min, departure_delay_min, travel_minutes',
+        'id, child_id, label, location_label, place_id, distance_band, rrule, starts_at, ends_at, arrival_margin_min, departure_delay_min, travel_minutes, series_ends_on',
       )
       .eq('household_id', householdId),
     supabase
       .from('trips')
-      .select('activity_id, direction, scheduled_at')
+      .select('activity_id, direction, scheduled_at, moved_from')
       .eq('household_id', householdId)
       .not('activity_id', 'is', null)
-      .gte('scheduled_at', now.toISOString())
-      .lt('scheduled_at', horizon.toISOString()),
+      .or(
+        `and(scheduled_at.gte.${now.toISOString()},scheduled_at.lt.${horizon.toISOString()}),moved_from.not.is.null`,
+      ),
   ])
 
   const loadError = activitiesResult.error ?? existingResult.error
@@ -232,10 +230,13 @@ export async function generateTripsForHousehold(
   }
   const activities: Array<ActivityForGeneration> = activitiesResult.data
 
+  // Un trajet déplacé (0036) occupe aussi son créneau d'origine : la
+  // génération ne doit pas le recréer.
   const existingKeys = new Set(
-    existingResult.data.map(
-      (t) =>
-        `${t.activity_id}|${t.direction}|${new Date(t.scheduled_at).toISOString()}`,
+    existingResult.data.flatMap((t) =>
+      [t.scheduled_at, t.moved_from]
+        .filter((iso): iso is string => iso !== null)
+        .map((iso) => cleOccurrence(t.activity_id ?? '', t.direction, iso)),
     ),
   )
 
@@ -280,7 +281,7 @@ export async function generateTripsForHousehold(
     ]
     for (const occ of occurrences) {
       const iso = occ.at.toISOString()
-      const key = `${activity.id}|${occ.direction}|${iso}`
+      const key = cleOccurrence(activity.id, occ.direction, iso)
       if (existingKeys.has(key)) continue
       existingKeys.add(key)
       newTrips.push({
@@ -323,6 +324,7 @@ export async function generateTripsForHousehold(
     for (let i = 0; i < horizonDays; i++) {
       const day = addDays({ ...todayBxl, hh: 0, mm: 0 }, i)
       if (!days.includes(weekdayOf(day))) continue
+      if (apresFinDeSerie(day, activity.series_ends_on)) continue
       const startsAt = fromBrusselsWallClock({
         ...day,
         hh: startWall.hh,

@@ -26,6 +26,7 @@ export type Database = {
           location_label: string | null
           place_id: string | null
           rrule: string | null
+          series_ends_on: string | null
           starts_at: string | null
           travel_minutes: number | null
         }
@@ -45,6 +46,7 @@ export type Database = {
           location_label?: string | null
           place_id?: string | null
           rrule?: string | null
+          series_ends_on?: string | null
           starts_at?: string | null
           travel_minutes?: number | null
         }
@@ -64,6 +66,7 @@ export type Database = {
           location_label?: string | null
           place_id?: string | null
           rrule?: string | null
+          series_ends_on?: string | null
           starts_at?: string | null
           travel_minutes?: number | null
         }
@@ -118,6 +121,60 @@ export type Database = {
           value?: Json
         }
         Relationships: []
+      }
+      child_authorized_adults: {
+        Row: {
+          can_drive: boolean
+          can_receive: boolean
+          can_request: boolean
+          child_id: string
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+          relation: string | null
+          revoked_at: string | null
+        }
+        Insert: {
+          can_drive?: boolean
+          can_receive?: boolean
+          can_request?: boolean
+          child_id: string
+          created_at?: string
+          created_by: string
+          id?: string
+          name: string
+          relation?: string | null
+          revoked_at?: string | null
+        }
+        Update: {
+          can_drive?: boolean
+          can_receive?: boolean
+          can_request?: boolean
+          child_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+          relation?: string | null
+          revoked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "child_authorized_adults_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "children"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "child_authorized_adults_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       children: {
         Row: {
@@ -252,6 +309,104 @@ export type Database = {
             columns: ["volunteer_recognition_id"]
             isOneToOne: false
             referencedRelation: "volunteer_recognitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      family_blocks: {
+        Row: {
+          blocked_household: string
+          blocker_household: string
+          created_at: string
+          created_by: string
+          id: string
+        }
+        Insert: {
+          blocked_household: string
+          blocker_household: string
+          created_at?: string
+          created_by: string
+          id?: string
+        }
+        Update: {
+          blocked_household?: string
+          blocker_household?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_blocks_blocked_household_fkey"
+            columns: ["blocked_household"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_blocks_blocker_household_fkey"
+            columns: ["blocker_household"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_blocks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      family_links: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          household_a: string
+          household_b: string
+          id: string
+          proposed_by: string
+          status: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          household_a: string
+          household_b: string
+          id?: string
+          proposed_by: string
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          household_a?: string
+          household_b?: string
+          id?: string
+          proposed_by?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "family_links_household_a_fkey"
+            columns: ["household_a"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_links_household_b_fkey"
+            columns: ["household_b"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "family_links_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "households"
             referencedColumns: ["id"]
           },
         ]
@@ -475,6 +630,7 @@ export type Database = {
           id: string
           is_admin: boolean
           joined_at: string
+          suspended_at: string | null
           user_id: string
           validated_at: string | null
         }
@@ -484,6 +640,7 @@ export type Database = {
           id?: string
           is_admin?: boolean
           joined_at?: string
+          suspended_at?: string | null
           user_id: string
           validated_at?: string | null
         }
@@ -493,6 +650,7 @@ export type Database = {
           id?: string
           is_admin?: boolean
           joined_at?: string
+          suspended_at?: string | null
           user_id?: string
           validated_at?: string | null
         }
@@ -513,6 +671,55 @@ export type Database = {
           },
           {
             foreignKeyName: "hub_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hub_membership_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          hub_id: string
+          id: string
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          hub_id: string
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          hub_id?: string
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_membership_log_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_membership_log_hub_id_fkey"
+            columns: ["hub_id"]
+            isOneToOne: false
+            referencedRelation: "hubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_membership_log_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users"
@@ -1673,6 +1880,11 @@ export type Database = {
           pickup_at: string
           pickup_label: string
           receiver_name: string
+          rejected_at: string | null
+          rejected_by: string | null
+          relay_adult: string | null
+          relay_at: string | null
+          relay_label: string | null
           request_id: string
           version: number
         }
@@ -1687,6 +1899,11 @@ export type Database = {
           pickup_at: string
           pickup_label: string
           receiver_name: string
+          rejected_at?: string | null
+          rejected_by?: string | null
+          relay_adult?: string | null
+          relay_at?: string | null
+          relay_label?: string | null
           request_id: string
           version: number
         }
@@ -1701,6 +1918,11 @@ export type Database = {
           pickup_at?: string
           pickup_label?: string
           receiver_name?: string
+          rejected_at?: string | null
+          rejected_by?: string | null
+          relay_adult?: string | null
+          relay_at?: string | null
+          relay_label?: string | null
           request_id?: string
           version?: number
         }
@@ -1708,6 +1930,13 @@ export type Database = {
           {
             foreignKeyName: "trip_request_proposals_author_id_fkey"
             columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_request_proposals_rejected_by_fkey"
+            columns: ["rejected_by"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
@@ -1814,6 +2043,7 @@ export type Database = {
           id: string
           linked_trip_id: string | null
           meeting_point_id: string | null
+          moved_from: string | null
           origin_label: string | null
           origin_lat: number | null
           origin_lng: number | null
@@ -1842,6 +2072,7 @@ export type Database = {
           id?: string
           linked_trip_id?: string | null
           meeting_point_id?: string | null
+          moved_from?: string | null
           origin_label?: string | null
           origin_lat?: number | null
           origin_lng?: number | null
@@ -1870,6 +2101,7 @@ export type Database = {
           id?: string
           linked_trip_id?: string | null
           meeting_point_id?: string | null
+          moved_from?: string | null
           origin_label?: string | null
           origin_lat?: number | null
           origin_lng?: number | null
@@ -2115,6 +2347,7 @@ export type Database = {
       }
     }
     Functions: {
+      accept_family_link: { Args: { p_link: string }; Returns: undefined }
       accept_household_invitation: {
         Args: { p_token: string }
         Returns: string
@@ -2130,6 +2363,10 @@ export type Database = {
       auth_hub_admin_ids: { Args: never; Returns: string[] }
       auth_hub_ids: { Args: never; Returns: string[] }
       auth_hub_member_user_ids: { Args: never; Returns: string[] }
+      block_household_from_request: {
+        Args: { p_request: string }
+        Returns: undefined
+      }
       brussels_label: { Args: { ts: string }; Returns: string }
       child_belongs_to_household: {
         Args: { p_child: string; p_household: string }
@@ -2218,6 +2455,22 @@ export type Database = {
         Args: { p_user: string }
         Returns: undefined
       }
+      move_trip_occurrence: {
+        Args: { p_new_at: string; p_trip: string }
+        Returns: undefined
+      }
+      my_family_relations: {
+        Args: never
+        Returns: {
+          created_at: string
+          id: string
+          kind: string
+          other_household_name: string
+          proposed_by_me: boolean
+          status: string
+        }[]
+      }
+      my_household_for_request: { Args: { p_request: string }; Returns: string }
       notify: {
         Args: {
           p_body: string
@@ -2235,21 +2488,40 @@ export type Database = {
         Args: { p_request: string }
         Returns: undefined
       }
+      propose_family_link: { Args: { p_request: string }; Returns: undefined }
       propose_trip_request_terms: {
         Args: {
           p_booster: string
           p_dropoff_label: string
           p_emergency: string
-          p_note: string
+          p_note?: string
           p_pickup_at: string
           p_pickup_label: string
           p_receiver_name: string
+          p_relay_adult?: string
+          p_relay_at?: string
+          p_relay_label?: string
           p_request: string
         }
         Returns: string
       }
       refuse_trip_request: { Args: { p_request: string }; Returns: undefined }
+      reject_trip_request_proposal: {
+        Args: { p_proposal: string }
+        Returns: undefined
+      }
+      request_counterpart_household: {
+        Args: { p_request: string }
+        Returns: string
+      }
       reserve_trip_request: { Args: { p_request: string }; Returns: undefined }
+      stop_activity_series: {
+        Args: { p_activity: string; p_from: string }
+        Returns: {
+          annules: number
+          conserves: number
+        }[]
+      }
       trip_child_custody: {
         Args: { p_child: string; p_trip: string }
         Returns: string
@@ -2281,6 +2553,10 @@ export type Database = {
       trip_participant_households: {
         Args: { p_trip: string }
         Returns: string[]
+      }
+      trip_request_allowed: {
+        Args: { p_household: string; p_trip: string }
+        Returns: boolean
       }
       trip_request_driver_household: {
         Args: { p_request: string }
