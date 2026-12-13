@@ -7,7 +7,6 @@ import {
   DEFAULT_HORIZON_DAYS,
   HOME_LABEL,
   HORIZONS,
-  addDays,
   fromBrusselsWallClock,
   generateTripsForHousehold,
   sameCalendarDay,
@@ -17,8 +16,10 @@ import {
 import { PlaceField } from '@/components/PlaceField'
 import { Accompagnement } from '@/components/Accompagnement'
 import { LIBELLE_STATUT, statutTrajet } from '@/lib/parcours'
+import { decaler, grilleMois, plageVue } from '@/lib/calendrier'
 
 import type { EtatParcours, StatutTrajet } from '@/lib/parcours'
+import type { Vue } from '@/lib/calendrier'
 
 import type { FormEvent } from 'react'
 import type { PlaceValue } from '@/components/PlaceField'
@@ -127,16 +128,14 @@ function SemainePage() {
     direction: TripDirection
     label: string | null
   } | null>(null)
-  const [weekOffset, setWeekOffset] = useState(0)
-
-  // Lundi (calendrier bruxellois) de la semaine affichée.
+  // Vue Jour / Semaine / Mois (porteur, 03/11) et jour d'ancrage, en
+  // heure murale bruxelloise. La semaine reste la vue par défaut.
   const today = toBrusselsWallClock(new Date())
-  const mondayOffset = (weekdayOf(today) + 6) % 7
-  const weekStart = addDays(
-    { ...today, hh: 0, mm: 0 },
-    -mondayOffset + weekOffset * 7,
-  )
-  const weekEnd = addDays(weekStart, 7)
+  const [vue, setVue] = useState<Vue>('semaine')
+  const [ancre, setAncre] = useState<WallClock>({ ...today, hh: 0, mm: 0 })
+  const plage = plageVue(vue, ancre)
+  const weekStart = plage.debut
+  const weekEnd = plage.fin
 
   const load = useCallback(async () => {
     if (!userId) return
@@ -299,9 +298,9 @@ function SemainePage() {
         : null,
     )
     setLoading(false)
-    // weekStart dérive de weekOffset : la dépendance utile est weekOffset.
+    // weekStart et weekEnd dérivent de vue et ancre.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, weekOffset])
+  }, [userId, vue, ancre.y, ancre.m, ancre.d])
 
   useEffect(() => {
     void load()
@@ -356,21 +355,11 @@ function SemainePage() {
     )
   }
 
-  // Saute à la semaine (calendrier bruxellois) où tombe la date visée.
+  // Saute à la période (calendrier bruxellois) où tombe la date visée.
   function goToWeekOf(iso: string) {
     const target = toBrusselsWallClock(new Date(iso))
-    const targetMonday = addDays(
-      { ...target, hh: 0, mm: 0 },
-      -((weekdayOf(target) + 6) % 7),
-    )
-    const currentMonday = addDays({ ...today, hh: 0, mm: 0 }, -mondayOffset)
-    const diffDays = Math.round(
-      (Date.UTC(targetMonday.y, targetMonday.m - 1, targetMonday.d) -
-        Date.UTC(currentMonday.y, currentMonday.m - 1, currentMonday.d)) /
-        86_400_000,
-    )
     setLoading(true)
-    setWeekOffset(Math.round(diffDays / 7))
+    setAncre({ ...target, hh: 0, mm: 0 })
   }
 
   // L'accompagnement se déduit de la base, jamais d'un état mémorisé :
@@ -404,13 +393,28 @@ function SemainePage() {
         if (nextTripAt) goToWeekOf(nextTripAt)
       }}
       weekStart={weekStart}
+      vue={vue}
+      jours={plage.jours}
+      onChangeVue={(v) => {
+        setLoading(true)
+        setVue(v)
+      }}
+      onOuvrirJour={(jour) => {
+        setLoading(true)
+        setVue('jour')
+        setAncre(jour)
+      }}
+      onAujourdhui={() => {
+        setLoading(true)
+        setAncre({ ...today, hh: 0, mm: 0 })
+      }}
       onPreviousWeek={() => {
         setLoading(true)
-        setWeekOffset((o) => o - 1)
+        setAncre((a) => decaler(vue, a, -1))
       }}
       onNextWeek={() => {
         setLoading(true)
-        setWeekOffset((o) => o + 1)
+        setAncre((a) => decaler(vue, a, 1))
       }}
       onChanged={() => void load()}
       onTripPatched={(tripId, patch) =>
@@ -446,6 +450,108 @@ function StatutPastille({ statut }: { statut: StatutTrajet }) {
   )
 }
 
+// Vue Mois : une case par jour, le nombre de trajets et une pastille par
+// statut présent ce jour-là. Toucher un jour ouvre la vue Jour. Aucune
+// donnée nouvelle : la grille relit les trajets déjà chargés pour le mois.
+function MoisGrille({
+  ancre,
+  trips,
+  aujourdhui,
+  statutDe,
+  onOuvrirJour,
+}: {
+  ancre: WallClock
+  trips: Array<Trip>
+  aujourdhui: WallClock
+  statutDe: (trip: Trip) => StatutTrajet
+  onOuvrirJour: (jour: WallClock) => void
+}) {
+  const cases = grilleMois(ancre)
+  return (
+    <div className="mt-5">
+      <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-gray-500">
+        {DAY_LABELS.map((l) => (
+          <span key={l} aria-hidden>
+            {l.slice(0, 3)}
+          </span>
+        ))}
+      </div>
+      <div className="mt-1 grid grid-cols-7 gap-1">
+        {cases.map(({ jour, dansLeMois }) => {
+          const duJour = trips.filter((t) =>
+            sameCalendarDay(
+              toBrusselsWallClock(new Date(t.scheduled_at)),
+              jour,
+            ),
+          )
+          const statuts = Array.from(
+            new Set(duJour.filter((t) => t.status !== 'annule').map(statutDe)),
+          )
+          const estAujourdhui = sameCalendarDay(jour, aujourdhui)
+          const libelle = `${jour.d}/${jour.m} : ${
+            duJour.length === 0
+              ? 'aucun trajet'
+              : `${duJour.length} trajet${duJour.length > 1 ? 's' : ''}`
+          }${statuts.length ? ` (${statuts.map((st) => LIBELLE_STATUT[st]).join(', ')})` : ''}`
+          if (!dansLeMois) {
+            return <span key={`${jour.m}-${jour.d}`} aria-hidden />
+          }
+          return (
+            <button
+              key={`${jour.m}-${jour.d}`}
+              type="button"
+              onClick={() => onOuvrirJour(jour)}
+              aria-label={libelle}
+              className="island-shell flex min-h-16 flex-col items-start rounded-xl p-1.5 text-left"
+              style={
+                estAujourdhui
+                  ? { borderColor: 'var(--lagoon-deep)' }
+                  : undefined
+              }
+            >
+              <span
+                className={`text-sm tabular-nums ${estAujourdhui ? 'font-bold' : 'font-medium'}`}
+              >
+                {jour.d}
+              </span>
+              {duJour.length > 0 && (
+                <>
+                  <span className="mt-auto text-[11px] text-gray-600">
+                    {duJour.length} trajet{duJour.length > 1 ? 's' : ''}
+                  </span>
+                  <span className="mt-0.5 flex flex-wrap gap-0.5" aria-hidden>
+                    {statuts.map((st) => (
+                      <span
+                        key={st}
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{ background: COULEUR_STATUT[st].texte }}
+                      />
+                    ))}
+                  </span>
+                </>
+              )}
+            </button>
+          )
+        })}
+      </div>
+      <ul className="mt-3 flex flex-wrap gap-3 text-xs text-gray-600">
+        {(Object.keys(LIBELLE_STATUT) as Array<StatutTrajet>)
+          .filter((st) => st !== 'annule')
+          .map((st) => (
+            <li key={st} className="flex items-center gap-1">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ background: COULEUR_STATUT[st].texte }}
+                aria-hidden
+              />
+              {LIBELLE_STATUT[st]}
+            </li>
+          ))}
+      </ul>
+    </div>
+  )
+}
+
 function WeekScreen({
   userId,
   householdId,
@@ -461,6 +567,11 @@ function WeekScreen({
   nextTripAt,
   onGoToNextTrip,
   weekStart,
+  vue,
+  jours,
+  onChangeVue,
+  onOuvrirJour,
+  onAujourdhui,
   onPreviousWeek,
   onNextWeek,
   onChanged,
@@ -485,6 +596,11 @@ function WeekScreen({
   nextTripAt: string | null
   onGoToNextTrip: () => void
   weekStart: WallClock
+  vue: Vue
+  jours: Array<WallClock>
+  onChangeVue: (vue: Vue) => void
+  onOuvrirJour: (jour: WallClock) => void
+  onAujourdhui: () => void
   onPreviousWeek: () => void
   onNextWeek: () => void
   onChanged: () => void
@@ -506,18 +622,39 @@ function WeekScreen({
   const childName = new Map(childrenList.map((c) => [c.id, c.first_name]))
   const selectedTrip = trips.find((t) => t.id === selectedTripId) ?? null
 
-  const weekStartDate = fromBrusselsWallClock(weekStart)
-  const weekEndDate = fromBrusselsWallClock(addDays(weekStart, 6))
-  const rangeLabel = `${weekStartDate.toLocaleDateString('fr-BE', {
-    timeZone: BRUSSELS_TZ,
-    day: 'numeric',
-    month: 'long',
-  })} – ${weekEndDate.toLocaleDateString('fr-BE', {
-    timeZone: BRUSSELS_TZ,
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })}`
+  const weekStartDate = fromBrusselsWallClock({ ...weekStart, hh: 12 })
+  const weekEndDate = fromBrusselsWallClock({
+    ...jours[jours.length - 1],
+    hh: 12,
+  })
+  const rangeLabel =
+    vue === 'jour'
+      ? weekStartDate.toLocaleDateString('fr-BE', {
+          timeZone: BRUSSELS_TZ,
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        })
+      : vue === 'mois'
+        ? weekStartDate.toLocaleDateString('fr-BE', {
+            timeZone: BRUSSELS_TZ,
+            month: 'long',
+            year: 'numeric',
+          })
+        : `${weekStartDate.toLocaleDateString('fr-BE', {
+            timeZone: BRUSSELS_TZ,
+            day: 'numeric',
+            month: 'long',
+          })} – ${weekEndDate.toLocaleDateString('fr-BE', {
+            timeZone: BRUSSELS_TZ,
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })}`
+  const uniteLabel =
+    vue === 'jour' ? 'Jour' : vue === 'mois' ? 'Mois' : 'Semaine'
+  const aujourdhui = toBrusselsWallClock(new Date())
 
   // -------------------------------------------------------------------
   // Génération des trajets : aller + retour par occurrence d'activité
@@ -562,13 +699,20 @@ function WeekScreen({
   }
 
   // Trajets groupés par jour calendaire bruxellois.
-  const dayColumns = Array.from({ length: 7 }, (_, i) => {
-    const day = addDays(weekStart, i)
+  const dayColumns = jours.map((day) => {
     const dayTrips = trips.filter((t) =>
       sameCalendarDay(toBrusselsWallClock(new Date(t.scheduled_at)), day),
     )
     return { day, dayTrips }
   })
+  const statutDe = (trip: Trip) =>
+    statutTrajet({
+      annule: trip.status === 'annule',
+      conducteurId: trip.driver_id,
+      mesUserIds: members.map((m) => m.user_id),
+      publieAuHub: trip.published_to_hub,
+      demandesEnAttente: demandesParTrajet.get(trip.id) ?? 0,
+    })
 
   return (
     <main className="min-h-screen px-4 py-8">
@@ -581,26 +725,60 @@ function WeekScreen({
         />
 
         <div className="island-shell rounded-3xl p-6">
-          <h1 className="display-title text-2xl font-semibold">La semaine</h1>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="display-title text-2xl font-semibold">
+              Le calendrier
+            </h1>
+            <div
+              role="group"
+              aria-label="Affichage du calendrier"
+              className="flex gap-1 rounded-full border border-gray-200 p-1"
+            >
+              {(['jour', 'semaine', 'mois'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={vue === v}
+                  onClick={() => onChangeVue(v)}
+                  className={`rounded-full px-3.5 py-1 text-sm ${
+                    vue === v ? 'btn-lagoon font-semibold' : 'text-gray-700'
+                  }`}
+                >
+                  {v === 'jour' ? 'Jour' : v === 'semaine' ? 'Semaine' : 'Mois'}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={onPreviousWeek}
+                aria-label={`${uniteLabel} précédent${vue === 'semaine' ? 'e' : ''}`}
                 className="btn-ghost px-3.5 py-1.5 text-sm"
               >
-                ← Semaine précédente
+                ←
+              </button>
+              <button
+                type="button"
+                onClick={onAujourdhui}
+                className="btn-ghost px-3.5 py-1.5 text-sm"
+              >
+                Aujourd’hui
               </button>
               <button
                 type="button"
                 onClick={onNextWeek}
+                aria-label={`${uniteLabel} suivant${vue === 'semaine' ? 'e' : ''}`}
                 className="btn-ghost px-3.5 py-1.5 text-sm"
               >
-                Semaine suivante →
+                →
               </button>
             </div>
-            <p className="text-sm font-medium text-gray-700">{rangeLabel}</p>
+            <p className="text-sm font-medium text-gray-700 first-letter:uppercase">
+              {rangeLabel}
+            </p>
             {/* Les réglages de génération n'ont de sens qu'une fois une
                 activité créée : avant, ils encombrent l'écran d'un parent
                 qui n'a encore rien à générer, et l'état vide ci-dessous
@@ -666,7 +844,8 @@ function WeekScreen({
           {trips.length === 0 && nextTripAt && (
             <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md bg-blue-50 p-3 text-sm text-blue-900">
               <p>
-                Aucun trajet cette semaine. Vos prochains trajets commencent le{' '}
+                Aucun trajet sur cette période. Vos prochains trajets commencent
+                le{' '}
                 {new Date(nextTripAt).toLocaleDateString('fr-BE', {
                   timeZone: BRUSSELS_TZ,
                   weekday: 'long',
@@ -720,13 +899,24 @@ function WeekScreen({
           {/* Timeline façon covoiturage : trajets groupés par jour, fil
               origine→destination, heure en évidence. La grille horaire a
               été retirée (design étape 3, réf. BlaBlaCar). */}
-          <div className="mt-5 space-y-6">
+          {vue === 'mois' && (
+            <MoisGrille
+              ancre={weekStart}
+              trips={trips}
+              aujourdhui={aujourdhui}
+              statutDe={statutDe}
+              onOuvrirJour={onOuvrirJour}
+            />
+          )}
+
+          <div className="mt-5 space-y-6" hidden={vue === 'mois'}>
             {dayColumns.map(({ day, dayTrips }, dayIdx) => {
               if (dayTrips.length === 0) return null
               return (
                 <div key={dayIdx}>
                   <p className="island-kicker">
-                    {DAY_LABELS[dayIdx]} {String(day.d).padStart(2, '0')}/
+                    {DAY_LABELS[(weekdayOf(day) + 6) % 7]}{' '}
+                    {String(day.d).padStart(2, '0')}/
                     {String(day.m).padStart(2, '0')}
                   </p>
                   <ul className="mt-2 space-y-2">
@@ -810,16 +1000,7 @@ function WeekScreen({
                                   {driver.users?.first_name ?? 'Conducteur'}
                                 </span>
                               ) : null}
-                              <StatutPastille
-                                statut={statutTrajet({
-                                  annule: cancelled,
-                                  conducteurId: trip.driver_id,
-                                  mesUserIds: members.map((m) => m.user_id),
-                                  publieAuHub: trip.published_to_hub,
-                                  demandesEnAttente:
-                                    demandesParTrajet.get(trip.id) ?? 0,
-                                })}
-                              />
+                              <StatutPastille statut={statutDe(trip)} />
                               {trip.published_to_hub && !cancelled && (
                                 <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
                                   Publié au hub
@@ -1781,9 +1962,7 @@ function DropoffSection({ trip }: { trip: Trip }) {
                   Confirmer le dépôt
                 </button>
               ) : (
-                <span className="text-xs text-gray-500">
-                  Après le trajet
-                </span>
+                <span className="text-xs text-gray-500">Après le trajet</span>
               )}
             </li>
           )

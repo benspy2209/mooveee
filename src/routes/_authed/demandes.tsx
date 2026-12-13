@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
+import { LIBELLE_BESOIN, etatBesoin, regrouperBesoins } from '@/lib/besoins'
 
 import type { Database } from '@/types/database'
 
@@ -338,55 +339,71 @@ function DemandesPage() {
             </div>
           ) : (
             <ul className="mt-2 divide-y divide-gray-100">
-              {sent.map((request) => {
-                const trip = sentTrips.get(request.trip_id)
+              {regrouperBesoins(
+                sent.map((request) => {
+                  const trip = sentTrips.get(request.trip_id)
+                  return {
+                    ...request,
+                    direction: trip?.direction ?? null,
+                    jour: trip?.scheduled_at
+                      ? new Date(trip.scheduled_at).toLocaleDateString(
+                          'en-CA',
+                          { timeZone: 'Europe/Brussels' },
+                        )
+                      : null,
+                  }
+                }),
+              ).map((besoin) => {
+                // Aller et retour d'un même enfant le même jour : un seul
+                // besoin, jamais « assuré » tant que les deux places ne
+                // sont pas acceptées (défaut signalé par le porteur).
+                if (besoin.demandes.length === 2) {
+                  const etat = etatBesoin(besoin)
+                  const premiere = besoin.demandes[0]
+                  return (
+                    <li key={besoin.cle} className="py-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="text-sm font-semibold text-gray-900">
+                          Aller-retour pour{' '}
+                          {premiere.children?.first_name ?? 'un enfant'}
+                        </p>
+                        <span
+                          className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
+                            etat.code === 'obtenu'
+                              ? REQUEST_STATUS_STYLES.accepte
+                              : etat.code === 'a_trouver'
+                                ? REQUEST_STATUS_STYLES.refuse
+                                : REQUEST_STATUS_STYLES.en_attente
+                          }`}
+                        >
+                          {LIBELLE_BESOIN[etat.code]}
+                        </span>
+                      </div>
+                      <div className="mt-2 space-y-3 border-l-2 border-gray-100 pl-3">
+                        {besoin.demandes.map((request) => (
+                          <SentRequestBody
+                            key={request.id}
+                            request={request}
+                            trip={sentTrips.get(request.trip_id)}
+                            dropoffAt={dropoffs.get(
+                              `${request.trip_id}|${request.child_id}`,
+                            )}
+                          />
+                        ))}
+                      </div>
+                    </li>
+                  )
+                }
+                const request = besoin.demandes[0]
                 return (
                   <li key={request.id} className="py-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-medium text-gray-900">
-                          {trip?.scheduled_at
-                            ? `${formatTripDate(trip.scheduled_at)} · ${trip.direction === 'aller' ? 'aller' : 'retour'}`
-                            : 'Trajet plus disponible dans le hub'}
-                        </p>
-                        {trip && (
-                          <p className="text-sm text-gray-500">
-                            {trip.origin_label} → {trip.destination_label}
-                            {trip.driver_first_name &&
-                              ` · Conduit par ${trip.driver_first_name}`}
-                          </p>
-                        )}
-                        <p className="text-sm text-gray-500">
-                          Pour {request.children?.first_name ?? 'un enfant'}
-                        </p>
-                        {request.status === 'accepte' &&
-                          (dropoffs.has(
-                            `${request.trip_id}|${request.child_id}`,
-                          ) ? (
-                            <p className="mt-1 text-sm font-medium text-green-700">
-                              Dépôt confirmé par le conducteur à{' '}
-                              {new Date(
-                                dropoffs.get(
-                                  `${request.trip_id}|${request.child_id}`,
-                                ) as string,
-                              ).toLocaleTimeString('fr-BE', {
-                                timeZone: 'Europe/Brussels',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
-                            </p>
-                          ) : (
-                            <p className="mt-1 text-sm text-gray-500">
-                              Dépôt : en attente de confirmation du conducteur.
-                            </p>
-                          ))}
-                      </div>
-                      <span
-                        className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${REQUEST_STATUS_STYLES[request.status]}`}
-                      >
-                        {REQUEST_STATUS_LABELS[request.status]}
-                      </span>
-                    </div>
+                    <SentRequestBody
+                      request={request}
+                      trip={sentTrips.get(request.trip_id)}
+                      dropoffAt={dropoffs.get(
+                        `${request.trip_id}|${request.child_id}`,
+                      )}
+                    />
                   </li>
                 )
               })}
@@ -395,6 +412,58 @@ function DemandesPage() {
         </div>
       </div>
     </main>
+  )
+}
+
+function SentRequestBody({
+  request,
+  trip,
+  dropoffAt,
+}: {
+  request: SentRequest
+  trip: SentTripInfo | undefined
+  dropoffAt: string | undefined
+}) {
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <div>
+        <p className="text-sm font-medium text-gray-900">
+          {trip?.scheduled_at
+            ? `${formatTripDate(trip.scheduled_at)} · ${trip.direction === 'aller' ? 'aller' : 'retour'}`
+            : 'Trajet plus disponible dans le hub'}
+        </p>
+        {trip && (
+          <p className="text-sm text-gray-500">
+            {trip.origin_label} → {trip.destination_label}
+            {trip.driver_first_name &&
+              ` · Conduit par ${trip.driver_first_name}`}
+          </p>
+        )}
+        <p className="text-sm text-gray-500">
+          Pour {request.children?.first_name ?? 'un enfant'}
+        </p>
+        {request.status === 'accepte' &&
+          (dropoffAt ? (
+            <p className="mt-1 text-sm font-medium text-green-700">
+              Dépôt confirmé par le conducteur à{' '}
+              {new Date(dropoffAt).toLocaleTimeString('fr-BE', {
+                timeZone: 'Europe/Brussels',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </p>
+          ) : (
+            <p className="mt-1 text-sm text-gray-500">
+              Dépôt : en attente de confirmation du conducteur.
+            </p>
+          ))}
+      </div>
+      <span
+        className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${REQUEST_STATUS_STYLES[request.status]}`}
+      >
+        {REQUEST_STATUS_LABELS[request.status]}
+      </span>
+    </div>
   )
 }
 
