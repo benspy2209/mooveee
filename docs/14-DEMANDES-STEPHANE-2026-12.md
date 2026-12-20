@@ -163,10 +163,35 @@ réalistes par semaine].
 8. **Assistance pendant le pilote** : [À COMPLÉTER : canal (WhatsApp dédié ?),
    délai de correction, qui répond aux familles].
 
-## Ordre de travail proposé (code)
+## État au 20/12 soir (branche `piste-c`, version de référence : tag `reference-2026-12-20`)
 
-1. Ben applique 0035 + 0036 en prod. Je vérifie, régénère les types, pousse.
-2. Corrections RGPD de la section 5 (catégories fermées, purges, export).
-3. Accueil piste C, sur branche.
-4. Boucle d'invitation, étape 1 (A + B + C), après réponse à ses 5 questions.
-5. Démo en ligne sur un projet Supabase séparé.
+Fait et vérifié en local (base Docker, navigateur) :
+- **0037 RGPD** (`38b56ef`) : motif d'absence en liste fermée (base + écran),
+  signalement à catégorie fermée et 1 000 caractères max, purges quotidiennes
+  (demandes non abouties 90 j, messages de négociation 6 mois, notifications
+  30 j, durées dans `app_settings`, à valider par le juriste), bouton
+  « Télécharger mes données » sur Qui voit quoi. Test : `supabase/tests/0037_*.sql`.
+- **Accueil piste C** (`829dff0`) : `/accueil` devient l'atterrissage, prochaine
+  activité, aller et retour séparés avec statut, « Chercher / Proposer une place »
+  par trajet, état vide. Le Calendrier ouvre directement le trajet choisi.
+
+Reste, dans l'ordre :
+1. **Ben** : appliquer 0035, 0036 puis 0037 en prod (éditeur SQL), puis je
+   régénère les types depuis la prod et on fusionne `piste-c` dans main.
+2. **Ben** : compléter les `[À COMPLÉTER]` du questionnaire pilote et répondre à
+   Stéphane avant le RDV 21-23/12.
+3. **Stéphane** : répondre aux 5 questions de la boucle d'invitation ; ensuite je
+   code l'étape 1 (écran « Personne n'est disponible », partage natif, lien par
+   demande) et la mesure.
+4. **Code, sans décision à attendre** : notifications push PWA et e-mail (SMTP
+   Brevo à créer par Ben), demande urgente ciblée (SOS), tableau planche par
+   planche deck V3 ↔ code, aide « adulte + numéro » sur le contact d'urgence,
+   démo en ligne sur un projet Supabase séparé (à créer par Ben).
+5. **Juriste / avocate** : durées de purge, voix IA (interdit 7), critère
+   « conductrice », position en direct, frais 0,43 €/km (interdits 1-3), rôle du
+   club, entité responsable du traitement, AIPD.
+6. **Hors code** : liste des contributions et droits de Ben sur le code pour la
+   future SRL ; parts et statut à discuter.
+
+Pas codé exprès : assistant vocal (interdit 7), participation aux frais
+(interdits 1-3), carte et position en direct (interdit 6, fournisseur).
