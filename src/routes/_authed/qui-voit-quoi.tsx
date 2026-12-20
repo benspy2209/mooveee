@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { supabase } from '@/lib/supabase'
 
 // Planche 08 : expliquer, sans jargon, qui voit chaque donnée et quand le
 // partage s'arrête. Ce texte décrit ce que la base applique réellement
@@ -63,6 +65,55 @@ const LIGNES: Array<{ quoi: string; qui: string; quand: string }> = [
   },
 ]
 
+// Droit d'accès et portabilité (art. 15 et 20). export_mes_donnees (0037)
+// tourne sous la RLS de l'appelant : elle ne renvoie que ce qu'il voit déjà.
+function ExportDonnees() {
+  const [envoi, setEnvoi] = useState(false)
+  const [erreur, setErreur] = useState<string | null>(null)
+
+  async function telecharger() {
+    setEnvoi(true)
+    setErreur(null)
+    const { data, error } = await supabase.rpc('export_mes_donnees')
+    setEnvoi(false)
+    if (error) {
+      setErreur(error.message)
+      return
+    }
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: 'application/json',
+    })
+    const lien = document.createElement('a')
+    lien.href = URL.createObjectURL(blob)
+    lien.download = `mooveee-mes-donnees-${new Date().toISOString().slice(0, 10)}.json`
+    lien.click()
+    URL.revokeObjectURL(lien.href)
+  }
+
+  return (
+    <div className="mt-6 rounded-md border border-gray-200 p-4">
+      <p className="text-sm font-semibold text-gray-900">Vos données</p>
+      <p className="mt-1 text-sm text-gray-600">
+        Téléchargez une copie de ce que Mooveee garde sur vous et votre foyer,
+        dans un fichier lisible par un autre service.
+      </p>
+      <button
+        type="button"
+        onClick={() => void telecharger()}
+        disabled={envoi}
+        className="mt-3 btn-ghost px-3 py-1.5 text-sm"
+      >
+        {envoi ? 'Préparation…' : 'Télécharger mes données'}
+      </button>
+      {erreur && (
+        <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
+          Une erreur est survenue : {erreur}
+        </p>
+      )}
+    </div>
+  )
+}
+
 function QuiVoitQuoi() {
   return (
     <main className="min-h-screen px-4 py-8">
@@ -100,6 +151,7 @@ function QuiVoitQuoi() {
           </Link>
           .
         </p>
+        <ExportDonnees />
       </div>
     </main>
   )

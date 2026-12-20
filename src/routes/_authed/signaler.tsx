@@ -208,6 +208,7 @@ function SignalerPage() {
                 <textarea
                   id="signalement-texte"
                   rows={5}
+                  maxLength={1000}
                   value={texte}
                   onChange={(e) => setTexte(e.target.value)}
                   className="mt-1 w-full field-lagoon px-3 py-2 text-sm"

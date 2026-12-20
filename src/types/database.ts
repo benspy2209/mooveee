@@ -7,6 +7,31 @@ export type Json =
   | Json[]
 
 export type Database = {
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       activities: {
@@ -2431,6 +2456,7 @@ export type Database = {
       detect_opportunities: { Args: never; Returns: number }
       erase_user: { Args: { p_user: string }; Returns: undefined }
       expire_trip_requests: { Args: never; Returns: number }
+      export_mes_donnees: { Args: never; Returns: Json }
       household_invitation_preview: {
         Args: { p_token: string }
         Returns: {
@@ -2545,6 +2571,7 @@ export type Database = {
         }
         Returns: string
       }
+      purge_donnees_expirees: { Args: never; Returns: Json }
       refuse_trip_request: { Args: { p_request: string }; Returns: undefined }
       reject_trip_request_proposal: {
         Args: { p_proposal: string }
@@ -2776,6 +2803,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       channel_type: ["cercle_intime", "hub", "broadcast_institutionnel"],

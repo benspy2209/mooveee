@@ -20,6 +20,14 @@ export const Route = createFileRoute('/_authed/trajet/$id')({
   component: FicheTrajetPage,
 })
 
+// Liste fermée, identique à la contrainte trip_events_absence_motif (0037).
+const MOTIFS_ABSENCE = [
+  'Enfant indisponible',
+  'Changement de programme',
+  'Enfant pas au rendez-vous',
+  'Autre raison',
+] as const
+
 function heure(iso: string): string {
   return new Date(iso).toLocaleTimeString('fr-BE', {
     timeZone: 'Europe/Brussels',
@@ -331,7 +339,10 @@ function FicheTrajetPage() {
               )}
               <button
                 type="button"
-                onClick={() => setSaisie({ kind: 'absence' })}
+                onClick={() => {
+                  setTexte('')
+                  setSaisie({ kind: 'absence' })
+                }}
                 className="btn-ghost px-3 py-1.5 text-sm"
               >
                 Quelqu’un est absent
@@ -398,18 +409,43 @@ function FicheTrajetPage() {
                     />
                   </label>
                 )}
-                <label className="block text-sm text-gray-700">
-                  {saisie.kind === 'retard'
-                    ? 'Précision (facultatif)'
-                    : 'Ce qui se passe'}
-                  <input
-                    required={saisie.kind !== 'retard'}
-                    value={texte}
-                    maxLength={500}
-                    onChange={(e) => setTexte(e.target.value)}
-                    className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
-                  />
-                </label>
+                {saisie.kind === 'absence' ? (
+                  // Motif fermé (dossier RGPD, planche 60) : un texte libre
+                  // invite à écrire « malade », donnée de santé.
+                  <label className="block text-sm text-gray-700">
+                    Motif
+                    <select
+                      required
+                      value={texte}
+                      onChange={(e) => setTexte(e.target.value)}
+                      className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+                    >
+                      <option value="">Choisir…</option>
+                      {MOTIFS_ABSENCE.map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <label className="block text-sm text-gray-700">
+                    {saisie.kind === 'retard'
+                      ? 'Précision (facultatif)'
+                      : 'Ce qui se passe'}
+                    <input
+                      required={saisie.kind !== 'retard'}
+                      value={texte}
+                      maxLength={500}
+                      onChange={(e) => setTexte(e.target.value)}
+                      className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+                    />
+                    <span className="mt-1 block text-xs text-gray-500">
+                      Pas d’information médicale ni de diagnostic : décrivez
+                      seulement ce qui se passe pour le trajet.
+                    </span>
+                  </label>
+                )}
                 <div className="flex gap-2">
                   <button
                     type="button"
