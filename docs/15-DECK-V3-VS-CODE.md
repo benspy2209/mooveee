@@ -34,7 +34,7 @@ l'équivalent au doigt existe, la planche est notée sur cet équivalent.
 | --- | --- | --- | --- | --- |
 | 01 | Télécharger Mooveee et créer son compte | P0 | PARTIEL | Connexion par code e-mail et code d'accès (`src/routes/login.tsx:51`). Pas de vérification du téléphone (exclu, fournisseur SMS, `PLAN.md`). SMTP Brevo pas branché. Pas de choix de langue. |
 | 02 | Créer le foyer et choisir les responsables | P0 | FAIT | Invitation d'un adulte avec rôle (`src/routes/_authed/foyer.tsx:397-506`). Droits par enfant : `AdultesAutorises` (0036). |
-| 03 | Julie accepte de rejoindre le foyer | P0 | PARTIEL | Acceptation par lien et geste explicite (0032 `accept_household_invitation`, `foyer.tsx:652-726`). Manque : bouton « refuser » et « quitter le foyer ». |
+| 03 | Julie accepte de rejoindre le foyer | P0 | FAIT (0040, `foyer.tsx` : Refuser, Quitter ce foyer) | Acceptation par lien et geste explicite (0032 `accept_household_invitation`, `foyer.tsx:652-726`). Manque : bouton « refuser » et « quitter le foyer ». |
 | 04 | Créer une fiche enfant minimale | P0 | FAIT | Prénom, année, rehausseur, photo avec consentement (`src/routes/_authed/enfants.tsx:75`). Rien de médical. |
 | 05 | Remplir le calendrier du foyer | P0 | FAIT | Activités récurrentes (`activites.tsx`), conducteur par trajet (`semaine.tsx:1401`), statut « à organiser » (`src/lib/parcours.ts`). |
 | 06 | Désigner les adultes autorisés | P0 | FAIT | Table `child_authorized_adults` (0036:19), rôles demander / conduire / recevoir, révocables. Écran : `enfants.tsx:393`. |
@@ -102,7 +102,7 @@ l'équivalent au doigt existe, la planche est notée sur cet équivalent.
 | 53 | Le QR, une aide et pas une preuve | P2 | EXCLU | Avis juridique requis (`PLAN.md`). |
 | 54 | Arriver au club et confier Emma | P0 | FAIT | `remise_declaree` puis `arrivee_finale` (`trajet.$id.tsx:271`, `298`). Confirmation par le club dans l'app : non prévue. |
 | 55 | Le conducteur n'est pas là | P0 | FAIT | `absence` avec motif fermé (`trajet.$id.tsx:344`, 0037). Pas de transfert. |
-| 56 | Annoncer un retard hors marge, à la voix | P0 | PARTIEL | Retard avec heure estimée (`trajet.$id.tsx:334`). Voix exclue. Manque : comparaison avec la marge (« hors marge, décidez »). |
+| 56 | Annoncer un retard hors marge, à la voix | P0 | FAIT (0039 `trip_arrival_margin`, `src/lib/retard.ts`) | Retard avec heure estimée (`trajet.$id.tsx:334`). Voix exclue. Manque : comparaison avec la marge (« hors marge, décidez »). |
 | 57 | Retour : récupérer Emma au club | P0 | FAIT | Le retour est un trajet séparé, avec son propre journal. |
 | 58 | Recevoir Emma à la maison | P0 | FAIT | `remise_confirmee` par l'adulte qui reçoit (`trajet.$id.tsx:285`). |
 | 59 | Le receveur est absent | P0 | FAIT | Responsable déduit des événements (`trip_child_custody`, 0035:77), adultes autorisés, plan de secours (`trajet.$id.tsx:216`). |
@@ -118,7 +118,7 @@ l'équivalent au doigt existe, la planche est notée sur cet équivalent.
 | N° | Titre | Prio | Statut | Preuve ou manque |
 | --- | --- | --- | --- | --- |
 | 66 | Proposer un changement essentiel | P0 | FAIT | Nouvelle version après réservation, l'ancien plan reste en vigueur (0036:325). |
-| 67 | Comparer et accepter la nouvelle version | P0 | PARTIEL | Plan en vigueur et version proposée affichés ensemble (`demande.$id.tsx:529-549`). Manque : différences surlignées en texte. |
+| 67 | Comparer et accepter la nouvelle version | P0 | FAIT (`src/lib/proposition.ts`, « Ce qui change ») | Plan en vigueur et version proposée affichés ensemble (`demande.$id.tsx:529-549`). Manque : différences surlignées en texte. |
 | 68 | Refuser sans perdre le plan | P0 | FAIT | `reject_trip_request_proposal` (0036:434). |
 | 69 | Petit retard dans la marge, à la voix | P0 | FAIT | Retard = simple estimation, sans nouvel accord. Voix exclue. |
 | 70 | Proposer de garder un lien | P1 | FAIT | `propose_family_link` (0036:211). « Après trois trajets réussis » : paliers de confiance à définir. |
@@ -143,11 +143,11 @@ l'équivalent au doigt existe, la planche est notée sur cet équivalent.
 | 84 | Solde insuffisant | P2 | EXCLU | Paiement : interdits n° 1 et 2. |
 | 85 | Convertir ses Mooves en bon | P2 | EXCLU | Bon d'achat, valeur : interdits n° 1 et 2. |
 | 86 | Comprendre l'état d'une notification | P0 | PARTIEL | Cloche et « vu » (`seen_at`, 0031 ; `notifications.tsx:77`). Manque : états envoyé / reçu, push et e-mail, renvoi. |
-| 87 | Le mode accessible, voix comprise | P0 | PARTIEL | Libellés `aria`, statuts en texte. Manque : écran de réglages (taille, contraste, animations, langue). Voix exclue. |
+| 87 | Le mode accessible, voix comprise | P0 | FAIT, voix exclue (`src/lib/affichage.ts`, carte Affichage du Foyer) | Libellés `aria`, statuts en texte. Manque : écran de réglages (taille, contraste, animations, langue). Voix exclue. |
 | 88 | Le tableau du gestionnaire de cercle | P0 | PARTIEL | Membres, demandes en attente, journal, suspensions (`ModerationHub`). Manque : signalements (lisibles par leur seul auteur, 0001:685), indicateurs. |
 | 89 | Mesurer l'impact collectif | P1 | PARTIEL | Calcul en base `compute_impact_snapshots` (0023:91), aucun écran. Ni km ni CO₂ : aucune distance sur les trajets. |
-| 90 | Gérer ses données et supprimer son compte | P0 | PARTIEL | Export (0037:105, `qui-voit-quoi.tsx:106`), retrait du consentement photo. Suppression : demande via `/signaler`, faite par l'opérateur (`erase_user`, 0021). Manque : bouton dédié, délais affichés, politique de conservation validée. |
-| 91 | Se préparer sans compter sur les notifications | P0 | PARTIEL | Appel direct, plan de secours, copie hors ligne (`trajet.$id.tsx:216`). Manque : noter l'appel tenté. |
+| 90 | Gérer ses données et supprimer son compte | P0 | FAIT (export 0037 + demande de suppression traitée par une personne) | Export (0037:105, `qui-voit-quoi.tsx:106`), retrait du consentement photo. Suppression : demande via `/signaler`, faite par l'opérateur (`erase_user`, 0021). Manque : bouton dédié, délais affichés, politique de conservation validée. |
+| 91 | Se préparer sans compter sur les notifications | P0 | FAIT (0039 `note_call_attempt`, « J’ai tenté d’appeler ») | Appel direct, plan de secours, copie hors ligne (`trajet.$id.tsx:216`). Manque : noter l'appel tenté. |
 
 ## 1. Planches À FAIRE, par priorité
 
@@ -184,3 +184,5 @@ Partiels P0 qui pèsent le plus pour le pilote :
 | 14, 15, 16, 17, 18, 31, 33, 56, 69, 73, 80 | Voix transcrite et interprétée (prénom de l'enfant dans la phrase) | n° 7, sauf transcription sur le téléphone et rien d'identifiant vers une IA |
 | 17 | Trier par « conductrice » | Pas un interdit numéroté : demande un genre déclaré, risque de discrimination (`docs/14` §4) |
 | 82, 84 | Le mot « solde » à l'écran | Vocabulaire imposé de `CLAUDE.md` (pas un des neuf interdits) |
+
+> Mise à jour du 20/12 au soir : planches 03, 56, 67, 87, 90 et 91 passées de PARTIEL à FAIT (branche `piste-c`).

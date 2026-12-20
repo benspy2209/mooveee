@@ -183,6 +183,12 @@ Fait et vérifié en local (base Docker, navigateur, tests SQL) :
   Choix provisoires : proposition immédiate, pas de page web, validation par les
   responsables, aucune récompense.
 
+- **Deck V3, planches sans décision à attendre** (`af7e2c1`, `1888946`,
+  `394e8b9`, `c7ed938`, migrations 0039-0040) : 03 refuser une invitation et
+  quitter un foyer ; 56 retard lu contre la marge ; 67 ce qui change entre deux
+  versions ; 87 réglages d'affichage ; 90 demande de suppression du compte ;
+  91 noter un appel tenté.
+
 Écarté exprès :
 - Demande urgente ciblée (planches 68 / 80) : déjà exclue dans `PLAN.md`
   (« à cadrer, risque de sur-sollicitation »). Décision de Stéphane requise.
@@ -194,7 +200,7 @@ Défaut repéré, hors périmètre : le hub de démo du `seed.sql` a le code
 un lien d'invitation vers ce hub est refusé par `/rejoindre`.
 
 Reste, dans l'ordre :
-1. **Ben** : appliquer 0035, 0036, 0037 puis 0038 en prod (éditeur SQL), puis je
+1. **Ben** : appliquer 0035 à 0040 en prod, dans l'ordre (éditeur SQL), puis je
    régénère les types depuis la prod et on fusionne `piste-c` dans main.
 2. **Ben** : compléter les `[À COMPLÉTER]` du questionnaire pilote et répondre à
    Stéphane avant le RDV 21-23/12.
