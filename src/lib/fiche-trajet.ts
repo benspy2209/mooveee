@@ -62,6 +62,7 @@ export const LIBELLE_EVENEMENT: Record<string, string> = {
   absence: 'Absence signalée',
   incident: 'Incident signalé',
   correction: 'Correction',
+  appel_tente: 'Appel tenté',
 }
 
 export const LIBELLE_GARDE: Record<Custody, string> = {

@@ -10,6 +10,7 @@ import {
 } from '@/lib/fiche-trajet'
 
 import type { Fiche, FicheEvenement } from '@/lib/fiche-trajet'
+import { lectureRetard } from '@/lib/retard'
 
 // Fiche du jour (planches 38 à 52). Chaque bouton DÉCLARE un fait au nom
 // de la personne connectée : l'application ne voit pas l'enfant. Les
@@ -21,6 +22,13 @@ export const Route = createFileRoute('/_authed/trajet/$id')({
 })
 
 // Liste fermée, identique à la contrainte trip_events_absence_motif (0037).
+// Liste fermée, identique à la contrainte trip_events_appel_resultat (0039).
+const RESULTATS_APPEL = [
+  'Pas de réponse',
+  'Message laissé',
+  'Personne jointe',
+] as const
+
 const MOTIFS_ABSENCE = [
   'Enfant indisponible',
   'Changement de programme',
@@ -60,6 +68,10 @@ function FicheTrajetPage() {
   } | null>(null)
   const [texte, setTexte] = useState('')
   const [eta, setEta] = useState('')
+  // Planche 56 : marge d'arrivée de l'activité (0039), null si inconnue.
+  const [marge, setMarge] = useState<number | null>(null)
+  // Planche 91 : noter un appel tenté, résultat en liste fermée (0039).
+  const [appelOuvert, setAppelOuvert] = useState(false)
 
   const charger = useCallback(async () => {
     const { data, error } = await supabase.rpc('trip_day_sheet', {
@@ -80,7 +92,24 @@ function FicheTrajetPage() {
     setFiche(f)
     setHorsLigne(null)
     enregistrerFiche(f)
+    const { data: m } = await supabase.rpc('trip_arrival_margin', {
+      p_trip: id,
+    })
+    setMarge(typeof m === 'number' ? m : null)
   }, [id])
+
+  async function noterAppel(resultat: (typeof RESULTATS_APPEL)[number]) {
+    setErreurAction(null)
+    setEnvoi(true)
+    const { error } = await supabase.rpc('note_call_attempt', {
+      p_trip: id,
+      p_result: resultat,
+    })
+    setEnvoi(false)
+    if (error) setErreurAction(error.message)
+    else setAppelOuvert(false)
+    void charger()
+  }
 
   useEffect(() => {
     void charger()
@@ -354,7 +383,36 @@ function FicheTrajetPage() {
               >
                 Incident
               </button>
+              <button
+                type="button"
+                onClick={() => setAppelOuvert(!appelOuvert)}
+                aria-expanded={appelOuvert}
+                className="btn-ghost px-3 py-1.5 text-sm"
+              >
+                J’ai tenté d’appeler
+              </button>
             </div>
+            {appelOuvert && (
+              <div className="mt-3 rounded-md border border-gray-200 p-3">
+                <p className="text-sm text-gray-700">
+                  Résultat de l’appel (noté au journal, les autres adultes du
+                  trajet sont prévenus) :
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {RESULTATS_APPEL.map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      disabled={envoi}
+                      onClick={() => void noterAppel(r)}
+                      className="btn-ghost px-3 py-1.5 text-sm"
+                    >
+                      {r}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <p className="mt-3 text-xs text-gray-500">
               Une absence ne change jamais l’adulte responsable : on attend, on
               appelle, on contacte l’adulte de secours. Si l’enfant est déjà à
@@ -406,6 +464,12 @@ function FicheTrajetPage() {
                       value={eta}
                       onChange={(e) => setEta(e.target.value)}
                       className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+                    />
+                    <LectureDuRetard
+                      direction={fiche.direction}
+                      prevu={fiche.scheduled_at}
+                      eta={eta}
+                      marge={marge}
                     />
                   </label>
                 )}
@@ -494,6 +558,36 @@ function FicheTrajetPage() {
         </p>
       </div>
     </main>
+  )
+}
+
+// Planche 56 : dans la marge ou hors marge, dit en toutes lettres.
+function LectureDuRetard({
+  direction,
+  prevu,
+  eta,
+  marge,
+}: {
+  direction: 'aller' | 'retour'
+  prevu: string
+  eta: string
+  marge: number | null
+}) {
+  if (!/^\d{2}:\d{2}$/.test(eta)) return null
+  const [hh, mm] = eta.split(':').map(Number)
+  const etaIso = fromBrusselsWallClock({
+    ...toBrusselsWallClock(new Date(prevu)),
+    hh,
+    mm,
+  }).toISOString()
+  const lecture = lectureRetard(direction, prevu, etaIso, marge)
+  if (!lecture) return null
+  return (
+    <span
+      className={`mt-2 block rounded-md p-2 text-xs font-normal ${lecture.horsMarge ? 'bg-amber-50 text-amber-900' : 'bg-teal-50 text-teal-900'}`}
+    >
+      {lecture.texte}
+    </span>
   )
 }
 

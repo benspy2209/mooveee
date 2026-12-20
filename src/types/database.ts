@@ -2642,6 +2642,10 @@ export type Database = {
         }[]
       }
       my_household_for_request: { Args: { p_request: string }; Returns: string }
+      note_call_attempt: {
+        Args: { p_result: string; p_trip: string }
+        Returns: string
+      }
       notify: {
         Args: {
           p_body: string
@@ -2698,6 +2702,7 @@ export type Database = {
           conserves: number
         }[]
       }
+      trip_arrival_margin: { Args: { p_trip: string }; Returns: number }
       trip_child_custody: {
         Args: { p_child: string; p_trip: string }
         Returns: string
