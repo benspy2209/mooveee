@@ -844,7 +844,7 @@ function WeekScreen({
                 qui n'a encore rien à générer, et l'état vide ci-dessous
                 dit déjà quoi faire (retour du porteur, 20/10/2026). */}
             <div
-              className="flex items-center gap-2"
+              className="flex flex-wrap items-center gap-2"
               hidden={etatParcours.nbActivites === 0}
             >
               <label htmlFor="generation-horizon" className="sr-only">
@@ -867,7 +867,7 @@ function WeekScreen({
                 type="button"
                 onClick={() => void generateTrips()}
                 disabled={generating}
-                className="btn-lagoon px-4 py-2.5 text-sm font-semibold"
+                className="btn-lagoon whitespace-nowrap px-4 py-2.5 text-sm font-semibold"
               >
                 {generating
                   ? generationProgress
@@ -879,7 +879,7 @@ function WeekScreen({
                 <button
                   type="button"
                   onClick={() => setShowPassage(true)}
-                  className="btn-ghost px-4 py-2.5 text-sm"
+                  className="btn-ghost whitespace-nowrap px-4 py-2.5 text-sm"
                 >
                   Je passe par là
                 </button>

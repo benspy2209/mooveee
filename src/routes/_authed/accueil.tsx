@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import {
   CalendarDays,
+  CalendarHeart,
   CarFront,
-  CircleCheck,
   CircleAlert,
+  CircleCheck,
+  Heart,
   Plus,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -186,8 +188,13 @@ function AccueilPage() {
   return (
     <main className="min-h-screen px-4 py-8">
       <div className="mx-auto w-full max-w-lg space-y-5">
-        <h1 className="display-title text-3xl font-semibold">
+        <h1 className="display-title flex items-center gap-2 text-3xl">
           Bonjour{profile?.first_name ? ` ${profile.first_name}` : ''} !
+          <Heart
+            aria-hidden
+            className="h-7 w-7 -rotate-12 text-[#f07b5c]"
+            strokeWidth={2.2}
+          />
         </h1>
 
         {erreur && (
@@ -201,24 +208,35 @@ function AccueilPage() {
         ) : prochaine && reference ? (
           <section
             aria-labelledby="prochaine-activite"
-            className="island-shell rounded-3xl p-5"
+            className="island-shell relative mt-3 rounded-3xl p-5 pt-7"
           >
+            {/* Étiquette posée sur le bord, comme dans les maquettes. */}
             <p
               id="prochaine-activite"
-              className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900"
+              className="absolute -top-3.5 left-5 rounded-full bg-[#fbe3a0] px-3.5 py-1 text-sm font-semibold text-[var(--forest)]"
             >
               Prochaine activité
             </p>
-            <p className="mt-3 text-xl font-semibold text-gray-900">
-              {prenoms.length > 0 ? `${prenoms.join(' et ')} · ` : ''}
-              {reference.activities?.label ?? 'Activité'}
-            </p>
-            <p className="mt-1 flex items-center gap-1.5 text-sm text-gray-600">
-              <CalendarDays aria-hidden className="h-4 w-4" />
-              <span className="first-letter:uppercase">
-                {jourLong(reference.scheduled_at)}
+            <div className="flex items-center gap-4">
+              <span
+                aria-hidden
+                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[var(--peche)] text-[#e0603f]"
+              >
+                <CalendarHeart className="h-8 w-8" strokeWidth={1.8} />
               </span>
-            </p>
+              <div className="border-l-2 border-[var(--bordure)] pl-4">
+                <p className="text-xl font-bold text-gray-900">
+                  {prenoms.length > 0 ? `${prenoms.join(' et ')} · ` : ''}
+                  {reference.activities?.label ?? 'Activité'}
+                </p>
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-gray-600">
+                  <CalendarDays aria-hidden className="h-4 w-4" />
+                  <span className="first-letter:uppercase">
+                    {jourLong(reference.scheduled_at)}
+                  </span>
+                </p>
+              </div>
+            </div>
 
             <ul className="mt-4 space-y-3">
               {(['aller', 'retour'] as const).map((sens) => {
@@ -251,9 +269,10 @@ function AccueilPage() {
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         <Link
                           to="/hubs"
-                          className="btn-lagoon px-3 py-2 text-center text-sm font-semibold"
+                          aria-label={`Chercher une place pour l’${sens === 'aller' ? 'aller' : 'retour'}`}
+                          className="btn-lagoon px-3 py-2.5 text-center text-sm"
                         >
-                          Chercher une place
+                          Chercher
                         </Link>
                         <Link
                           to="/semaine"
@@ -261,9 +280,10 @@ function AccueilPage() {
                             trajet: t.id,
                             jour: jourISO(t.scheduled_at),
                           }}
-                          className="btn-ghost px-3 py-2 text-center text-sm"
+                          aria-label={`Proposer une place pour l’${sens === 'aller' ? 'aller' : 'retour'}`}
+                          className="btn-ghost px-3 py-2.5 text-center text-sm"
                         >
-                          Proposer une place
+                          Proposer
                         </Link>
                       </div>
                     )}

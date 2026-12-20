@@ -101,7 +101,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <main className="flex min-h-screen items-center justify-center px-4">
       <div className="island-shell rise-in w-full max-w-sm rounded-3xl p-8">
         <p className="island-kicker">Invitation</p>
-        <h1 className="app-wordmark mt-1 text-4xl">
+        <h1 className="app-wordmark mt-3 text-4xl">
           Moov<em>eee</em>
         </h1>
         {children}

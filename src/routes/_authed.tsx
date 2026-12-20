@@ -145,7 +145,7 @@ function AppHeader({ pathname }: { pathname: string }) {
   return (
     <header className="app-header sticky top-0 z-40">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3">
-        <Link to="/accueil" className="app-wordmark text-lg">
+        <Link to="/accueil" className="app-wordmark text-2xl">
           Moov<em>eee</em>
         </Link>
         <Link
@@ -155,7 +155,7 @@ function AppHeader({ pathname }: { pathname: string }) {
               ? `Notifications, ${nonVues} non vue${nonVues > 1 ? 's' : ''}`
               : 'Notifications'
           }
-          className="relative rounded-full p-2 text-gray-700 hover:bg-white/60"
+          className="relative rounded-full p-2 text-white hover:bg-white/10"
         >
           <Bell size={22} aria-hidden />
           {nonVues > 0 && (
