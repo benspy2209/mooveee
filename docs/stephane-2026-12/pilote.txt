@@ -1,0 +1,191 @@
+                                                                    MOOVEEE – PRÉPARATION DU PILOTE
+
+
+
+
+Mooveee – Objectif pilote du 13 janvier
+Document de travail pour Benjamin – à compléter ensemble
+19 décembre 2026
+Salut Benjamin,
+J’aimerais qu’on se fasse un point précis sur l’avancement de Mooveee et sur ce qu’il est
+réaliste de finaliser d’ici la reprise des cours. L’idée serait de profiter de la première semaine
+de janvier pour présenter l’application, rencontrer des parents et organiser un mailing, puis de
+démarrer un véritable pilote le mercredi 13 janvier 2027.
+Pour moi, il est important que l’application soit stable et utilisable par les familles, avec
+l’ensemble des fonctionnalités prévues pour le pilote. Je préfère que tu me donnes une
+estimation honnête, avec les éventuels blocages et le temps nécessaire, plutôt que de fixer une
+date qui ne serait pas tenable.
+
+Le calendrier que je propose
+ Date cible             Action et résultat attendu
+ 21–23 décembre         Faire ensemble le point sur le développement, les fonctionnalités restantes,
+                        les dépendances et ton temps disponible.
+ 29 décembre            Idéalement disposer d’une version de démonstration presque complète,
+                        avec des comptes fictifs, pour préparer les présentations.
+ 30 déc.–3 janv.        Tester les scénarios essentiels, corriger les problèmes et préparer le lien
+                        d’invitation ainsi que le support aux parents.
+ 4–8 janvier            Première semaine de reprise : je présente Mooveee au club et aux parents ;
+                        démonstration et recueil des familles volontaires. Préparer puis envoyer le
+                        mailing via le club, si autorisé.
+ 8–10 janvier           Terminer les tests Android et iPhone, vérifier les parcours, corriger les
+                        anomalies. Présentation du projet avant le 11 janvier.
+ 11–12 janvier          Vérification finale, validation sécurité/assurances/RGPD et décision
+                        commune de lancement. Inscription réelle uniquement si toutes les
+                        conditions sont réunies.
+ Mercredi 13 janvier    Première journée de pilote en conditions réelles, avec une communauté
+                        fermée de familles volontaires et un suivi des retours.
+
+Source : Fédération Wallonie-Bruxelles – calendrier scolaire 2026–2027, consulté le 19/12/2026.
+Fin des congés : dimanche 3 janvier ; rentrée : lundi 4 janvier.
+Peux-tu me dire si ce calendrier te semble faisable, et proposer un autre calendrier si
+nécessaire ? Le mercredi 13 janvier est un objectif à confirmer, pas un engagement imposé.
+
+
+
+
+                           Document de travail – 19 décembre 2026   –   Page 1
+                                                                     MOOVEEE – PRÉPARATION DU PILOTE
+
+
+
+
+2. Les fonctionnalités : où en est-on ?
+Pour chaque point, peux-tu nous indiquer ce qui est déjà opérationnel, ce qui doit encore être
+développé ou testé, et la date réaliste à laquelle il pourra être validé ?
+ Fonctionnalité à
+                           Ce que je souhaite vérifier                             État / date prévue
+ confirmer
+ Compte, connexion,        Inscription parent/enfant, code e-mail à 6 chiffres,
+ profils                   accès et récupération de compte.
+ Hubs et invitations       Créer/rejoindre un club, lien d’invitation SMS/e-
+                           mail/WhatsApp, validation des familles,
+                           coadministration/retrait.
+ Mode Solo et              Calendrier individuel si hub peu peuplé, passage
+ communauté                au partage à partir du seuil prévu ; vérifier les
+                           règles exactes.
+ Calendrier familial       Vue hebdomadaire, couleurs et statut des trajets,
+                           horaires, récurrences, marges de temps.
+ Trajets et demandes       Créer/planifier un trajet, offrir/chercher une place,
+                           accepter, refuser, annuler, modifier et SOS.
+ Matching                  Proximité géographique et horaire, places
+                           disponibles, propositions pertinentes et
+                           compréhension du résultat.
+ Carte / géolocalisation   Carte des hubs, points de rendez-vous,
+                           informations utiles au trajet, fonctionnement sur
+                           mobile.
+ Notifications et          Demande reçue, acceptation, confirmation, retard,
+ échanges                  annulation et changements ; tester les alertes
+                           indispensables.
+ Mooves                    Attribution, crédit/débit et historique selon les
+                           règles ; absence de conversion monétaire.
+ Assistant vocal / IA      Estimation de faisabilité, date, demande vocale
+                           transformée en trajet/matching ; aucune donnée
+                           d’enfant vers une IA externe.
+ Administration et         Gestion des comptes et hubs, remontées
+ mesure                    d’incidents, compteurs agrégés utiles au bilan du
+                           pilote.
+
+Questions importantes : est-il réaliste d’avoir tous ces points fonctionnels et testés au 13
+janvier ? L’assistant vocal, la carte ou d’autres fonctions nécessitent-ils un calendrier
+distinct ? Si un élément non indispensable ne peut pas être prêt, décidons ensemble de son
+report et de ce que nous annoncerons aux parents. Aucun compromis sur la sécurité.
+
+
+
+
+                            Document de travail – 19 décembre 2026   –   Page 2
+                                                                    MOOVEEE – PRÉPARATION DU PILOTE
+
+
+
+
+3. Préparation technique, mailing et lancement
+Tests et mise en production
+   Peux-tu prévoir un environnement de test avec comptes fictifs, puis un lien de production
+    réservé aux familles pilotes ? Sur Android et iPhone, peut-on installer/ouvrir la PWA et
+    recevoir les notifications essentielles ?
+   Peux-tu tester un parcours complet à plusieurs parents : créer un hub, rejoindre, demander
+    une place, accepter, réaliser le trajet, modifier/annuler et vérifier les Mooves ? Tester
+    aussi les erreurs, doublons, absence de réseau, refus et limitations d’accès.
+   Peux-tu confirmer la stabilité de l’hébergement, les sauvegardes, la gestion des bugs, la
+    surveillance des incidents et ton éventuelle disponibilité le 13 janvier ?
+
+Mailing et inscription des parents
+Pendant la première semaine (4–8 janvier), je souhaite expliquer le projet et inviter les
+parents intéressés. Peux-tu préparer un lien d’information et/ou d’invitation à partager par le
+club, avec instructions simples, et me dire quand ce lien sera utilisable ? Le club enverrait le
+mailing selon ses autorisations, sans transfert non nécessaire de listes de parents. Nous
+pouvons recueillir des intentions de participation avant d’ouvrir les comptes réels ; les
+inscriptions effectives resteront conditionnées au feu vert.
+L’objectif de travail est un premier groupe de 10 à 12 familles dans un club, puis
+éventuellement un deuxième club. Je m’occupe des contacts, de la présentation, du
+recrutement des volontaires et des accords avec les clubs.
+
+Protection et sécurité avant tout
+Peux-tu détailler les dispositifs techniques de confidentialité, validation des membres,
+isolation des hubs et protection des données des enfants ? Avec les interlocuteurs compétents,
+nous devons valider la conformité RGPD, l’analyse d’impact (AIPD), les
+consentements/informations, les assurances et les responsabilités avant toute utilisation réelle.
+Si ces conditions ou les fonctions critiques ne sont pas prêtes, on maintient une démonstration
+fictive et on décale le pilote.
+Repère : Autorité de protection des données – analyse d’impact, consulté le 19/12/2026.
+
+Pourquoi ce calendrier compte aussi pour les candidatures
+Le prix CEB clôture le 14 janvier et demande un début de mise en œuvre ; une démo et un
+premier pilote pourraient aider, mais l’éligibilité doit être confirmée et aucun résultat ne sera
+inventé. RAPTOR prévoit ses webinaires du 20 au 22 janvier ; Strategic Innovation affiche
+une échéance au 28 janvier. Financial Support to Startups affiche le 11 janvier, avec une autre
+page annonçant le 20 : date à confirmer et piste secondaire car elle implique des investisseurs.
+Ces dates ne doivent jamais conduire à lancer le pilote prématurément.
+Sources : CEB ; RAPTOR ; Strategic Innovation ; Financial Support ; séance d’information
+EIT.
+
+
+
+
+                           Document de travail – 19 décembre 2026   –   Page 3
+                                                                     MOOVEEE – PRÉPARATION DU PILOTE
+
+
+
+
+4. Les réponses dont j’ai besoin de ta part
+Pour qu’on puisse décider ensemble et que je puisse organiser mes démarches, pourrais-tu me
+donner une réponse point par point, idéalement lors de notre prochain échange ?
+ Question à trancher                                             Réponse / date réaliste
+ À quelle date penses-tu pouvoir mettre à disposition une
+ version de démonstration suffisamment complète ?
+ À quelle date l’application pourra-t-elle être testée par
+ des parents fictifs, de bout en bout ?
+ À quelle date le lien d’invitation et le parcours
+ d’inscription seront-ils prêts pour le mailing ?
+ Quelles fonctionnalités resteront à développer ou à
+ stabiliser (carte, notifications, voix, etc.) ?
+ De combien de temps disposeras-tu d’ici le 13 janvier ?
+ Quels coûts, besoins, validations ou dépendances
+ devons-nous anticiper ?
+ Le mercredi 13 janvier est-il envisageable pour un pilote
+ réel, sous réserve de validation des conditions ? Si non,
+ quelle date recommandes-tu ?
+ Comment souhaites-tu organiser l’assistance et la
+ correction des bugs pendant le pilote ?
+
+
+Notre décision commune
+☐ Feu vert pour préparer le pilote du 13 janvier (sous réserve des vérifications finales).
+☐ Faisable avec un périmètre à ajuster ensemble ; préciser les fonctions et la date de
+disponibilité.
+☐ Date trop ambitieuse ; proposer une nouvelle date pour le pilote.
+Je veux que nous ayons une vision claire de ce qui est faisable et de ce que chacun doit
+préparer. Si on arrive à présenter Mooveee durant la première semaine de janvier puis à
+lancer le pilote la semaine suivante, ce serait un excellent point de départ pour les communes,
+les sponsors et les futurs dossiers de candidature. Mais le plus important est de démarrer avec
+une application fiable.
+Merci Benjamin,
+Stéphane
+
+
+
+
+                            Document de travail – 19 décembre 2026   –   Page 4
+

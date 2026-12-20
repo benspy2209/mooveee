@@ -1,0 +1,4089 @@
+=== 1
+L’accueil adaptatif
+Point C · écran de départ choisi
+Une activité à venir, deux trajets suivis séparément, deux actions visibles.
+Trouver une place  →
+Proposer une place  →
+Voir le calendrier
+ÉCRAN C · MODÈLE VISUEL DE RÉFÉRENCE
+=== 2
+PARCOURS UTILISATEUR
+PLANCHE 01 / 82  ·  P0
+Rejoindre Mooveee par invitation
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Invitation au hub
+Accès privé, limité à un hub
+VOTRE FOYER
+POINT CLÉ
+Code d’invitation reçu
+Club ou école identifié
+Aucun trajet ni calendrier visible
+Créer un compte adulte
+Ouvrir l’invitation
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le foyer
+ÉTAPE À RÉALISER
+Code d’invitation reçu
+Club ou école identifié
+Aucun trajet ni calendrier visible
+Ouvrir l’invitation
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Demande d’accès
+En attente de validation
+VOTRE FOYER
+POINT CLÉ
+Vérifier mon numéro
+Indiquer mon lien avec le hub
+Accepter les règles de confidentialité
+Attendre l’approbation du hub
+Besoin d’aide ?
+À GARDER EN TÊTE
+Un code valide prouve l’invitation, pas l’identité du parent ni son autorisation pour chaque enfant.
+PARCOURS 1/6 · 01/82
+=== 3
+PARCOURS UTILISATEUR
+PLANCHE 02 / 82  ·  P0
+Vérifier le compte adulte
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Créer mon compte
+Données de contact privées
+VOTRE FOYER
+POINT CLÉ
+Prénom et nom d’adulte
+Téléphone vérifié
+Courriel vérifié
+Langue : français
+Vérifier mes coordonnées
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le foyer
+ÉTAPE À RÉALISER
+Prénom et nom d’adulte
+Téléphone vérifié
+Courriel vérifié
+Vérifier mes coordonnées
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Compte confirmé
+Accès adulte activé
+VOTRE FOYER
+POINT CLÉ
+Hub : Tennis Club
+Statut : membre autorisé
+Créer le foyer
+Gérer mes préférences
+Besoin d’aide ?
+À GARDER EN TÊTE
+Pas de profil public avant vérification du canal et validation du hub. Ne pas demander une pièce d’identité par défaut.
+PARCOURS 1/6 · 02/82
+=== 4
+PARCOURS UTILISATEUR
+PLANCHE 03 / 82  ·  P0
+Créer le foyer et choisir les responsables
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Mon foyer
+Données visibles seulement par ce foyer
+VOTRE FOYER
+POINT CLÉ
+Ajouter un co-responsable
+Inviter un autre adulte autorisé
+Définir qui peut créer une demande
+Définir qui peut confirmer un trajet
+Configurer les rôles
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le foyer
+ÉTAPE À RÉALISER
+Ajouter un co-responsable
+Inviter un autre adulte autorisé
+Définir qui peut créer une demande
+Configurer les rôles
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Rôles du foyer
+Exemple : Marc gère les trajets
+VOTRE FOYER
+POINT CLÉ
+Emma · responsable Marc
+Léo · responsables Marc et Julie
+Sophie n’a pas accès au foyer
+Modifier les droits
+Besoin d’aide ?
+À GARDER EN TÊTE
+Une demande doit être confirmée par un adulte ayant le droit d’agir pour ce foyer. Les désaccords de garde sont renvoyés aux adultes concernés.
+PARCOURS 1/6 · 03/82
+=== 5
+PARCOURS UTILISATEUR
+PLANCHE 04 / 82  ·  P0
+Créer une fiche enfant minimale
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Ajouter un enfant
+Visible seulement quand nécessaire à un trajet
+VOTRE FOYER
+POINT CLÉ
+Prénom usuel ou alias
+Activité et lieu habituels
+Besoin de siège adapté : à indiquer
+Informations d’urgence : facultatif
+Enregistrer la fiche
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le foyer
+ÉTAPE À RÉALISER
+Prénom usuel ou alias
+Activité et lieu habituels
+Besoin de siège adapté : à indiquer
+Enregistrer la fiche
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Fiche créée
+Données minimales
+VOTRE FOYER
+POINT CLÉ
+Emma · Tennis
+Dispositif adapté : requis
+Aucun détail privé partagé
+Modifier / supprimer
+Besoin d’aide ?
+À GARDER EN TÊTE
+Ne collecter ni diagnostic ni détail médical sans nécessité démontrée. N’afficher le prénom qu’aux adultes concernés.
+PARCOURS 1/6 · 04/82
+=== 6
+PARCOURS UTILISATEUR
+PLANCHE 05 / 82  ·  P0
+Désigner les adultes autorisés
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Adultes autorisés pour Emma
+Gérés par le foyer
+VOTRE FOYER
+POINT CLÉ
+Marc · responsable
+Julie · co-responsable
+Autre adulte · invitation en attente
+Récupération au club : à préciser
+Ajouter un adulte
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le foyer
+ÉTAPE À RÉALISER
+Marc · responsable
+Julie · co-responsable
+Autre adulte · invitation en attente
+Ajouter un adulte
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Droits confirmés
+Qui peut faire quoi ?
+VOTRE FOYER
+POINT CLÉ
+Demander un trajet · Marc, Julie
+Conduire · Sophie après accord
+Recevoir Emma · Marc ou Julie
+Retirer l’autorisation
+Besoin d’aide ?
+À GARDER EN TÊTE
+Un lien conservé dans Mooveee ne vaut jamais autorisation de récupérer un enfant. L’autorisation s’applique à un rôle et au trajet concerné.
+PARCOURS 1/6 · 05/82
+=== 7
+PARCOURS UTILISATEUR
+PLANCHE 06 / 82  ·  P0
+Valider l’appartenance au hub
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Demandes d’accès
+Liste d’adultes, sans détail de trajet
+VOTRE FOYER
+POINT CLÉ
+Marc · téléphone vérifié
+Invitation du club valide
+Appartenance à confirmer
+Aucun trajet privé affiché
+Approuver Marc
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le foyer
+ÉTAPE À RÉALISER
+Marc · téléphone vérifié
+Invitation du club valide
+Appartenance à confirmer
+Approuver Marc
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Marc est membre
+Hub de confiance actif
+VOTRE FOYER
+POINT CLÉ
+Tennis Club · membre
+Peut voir les offres autorisées
+Peut quitter le hub
+Contacter l’administrateur
+Besoin d’aide ?
+À GARDER EN TÊTE
+Le gestionnaire valide uniquement l’accès au hub; il ne voit pas les itinéraires privés des familles. Prévoir journal et révocation.
+PARCOURS 1/6 · 06/82
+=== 8
+PARCOURS UTILISATEUR
+PLANCHE 07 / 82  ·  P0
+Choisir les hubs et autorisations
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Mes périmètres
+Accès distincts
+VOTRE FOYER
+POINT CLÉ
+Hub de confiance · club
+Hub de chemin · trajets qui croisent mon parcours
+Hub de proximité · autour d’un lieu autorisé
+Autres hubs : désactivés
+Activer mes hubs
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le foyer
+ÉTAPE À RÉALISER
+Hub de confiance · club
+Hub de chemin · trajets qui croisent mon parcours
+Hub de proximité · autour d’un lieu autorisé
+Activer mes hubs
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Périmètres prêts
+Vous gardez le contrôle
+VOTRE FOYER
+POINT CLÉ
+Tennis Club · actif
+École · invitation requise
+Proximité · lieu approximatif
+Gérer les accès
+Besoin d’aide ?
+À GARDER EN TÊTE
+Un hub relié n’est visible que selon l’accord des familles et des responsables des deux hubs. Afficher le périmètre actif avant toute recherche.
+PARCOURS 1/6 · 07/82
+=== 9
+PARCOURS UTILISATEUR
+PLANCHE 08 / 82  ·  P0
+Régler confidentialité et localisation
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Choisir les autorisations
+Les permissions peuvent être changées plus tard
+VOTRE FOYER
+POINT CLÉ
+Carte approximative avant accord
+Point exact aux participants après accord
+Position en direct : désactivée par défaut
+Notifications : demandes et incidents
+Enregistrer mes choix
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le foyer
+ÉTAPE À RÉALISER
+Carte approximative avant accord
+Point exact aux participants après accord
+Position en direct : désactivée par défaut
+Enregistrer mes choix
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Paramètres enregistrés
+Aucun suivi actif
+VOTRE FOYER
+POINT CLÉ
+Position en direct inactive
+Calendrier privé
+Lieux privés masqués
+Voir / retirer mes permissions
+Besoin d’aide ?
+À GARDER EN TÊTE
+Demander la permission de localisation au moment où elle sert. Expliquer qui voit quoi, quand cela s’arrête et ce qui reste enregistré.
+PARCOURS 1/6 · 08/82
+=== 10
+PARCOURS UTILISATEUR
+PLANCHE 09 / 82  ·  P0
+L’accueil met en avant le prochain trajet à organiser
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+ÉCRAN 1 · AVANT
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Lina · Danse · samedi · 9 h
+ÉTAPE À RÉALISER
+Lina · Danse · Samedi · 9 h
+Aller · à organiser
+Retour · prévu
+Organiser les trajets
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Choisir les trajets
+Chaque sens garde son propre suivi
+TRAJET À ORGANISER
+ÉTAPE SUIVANTE
+Cocher l’aller, le retour ou les deux
+Les heures connues sont reprises
+Un trajet sélectionné = une demande
+Le calendrier reste privé
+Organiser les trajets
+Voir le calendrier
+À GARDER EN TÊTE
+L’accueil C part de la prochaine activité connue. L’aller et le retour sont deux trajets indépendants; aucune information du calendrier n’est publiée sans action du parent.
+PARCOURS 2/6 · 09/82
+=== 11
+PARCOURS UTILISATEUR
+PLANCHE 10 / 82  ·  P0
+Choisir le sens du déplacement
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Choisir le ou les trajets
+Depuis la carte de la prochaine activité
+ACTIVITÉ SÉLECTIONNÉE
+Lina · Danse · samedi · 9 h
+À FAIRE
+Aller · heure à confirmer
+Retour · heure à confirmer
+Sélectionner les deux
+Chaque trajet sera suivi séparément
+Valider les trajets sélectionnés
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Lina · Danse · samedi · 9 h
+ÉTAPE À RÉALISER
+Aller · heure à confirmer
+Retour · heure à confirmer
+Sélectionner les deux
+Valider les trajets sélectionnés
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Votre sélection
+L’autre sens reste indépendant
+ACTIVITÉ SÉLECTIONNÉE
+Lina · Danse · samedi · 9 h
+ÉTAPE SUIVANTE
+Aller et retour modifiables
+Une heure par trajet
+Un statut par trajet
+Continuer sans créer de réservation
+Voir le calendrier
+À GARDER EN TÊTE
+Cocher les deux prépare deux demandes liées, jamais une réservation unique. Le parent peut organiser un seul sens et revenir à l’autre plus tard.
+PARCOURS 2/6 · 10/82
+=== 12
+PARCOURS UTILISATEUR
+PLANCHE 11 / 82  ·  P0
+Sélectionner les enfants concernés
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Enfants pour ce trajet
+Choix limité au foyer
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+À FAIRE
+Emma · sélectionner
+Léo · ajouter
+Autre enfant · non autorisé
+Activité et horaire vérifiés
+Continuer
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Emma · Tennis · mercredi · 17 h
+ÉTAPE À RÉALISER
+Emma · sélectionner
+Léo · ajouter
+Autre enfant · non autorisé
+Continuer
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Emma sélectionnée
+Un trajet à organiser
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+ÉTAPE SUIVANTE
+Emma · tennis · 17 h
+Ajouter Léo ?
+Oui, même trajet
+Non, demandes distinctes
+Continuer
+Voir le calendrier
+À GARDER EN TÊTE
+Afficher le choix « ensemble / séparément » seulement si plusieurs enfants sont sélectionnés.
+PARCOURS 2/6 · 11/82
+=== 13
+PARCOURS UTILISATEUR
+PLANCHE 12 / 82  ·  P0
+Décider si la fratrie voyage ensemble
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Emma et Léo
+Même jour · activités compatibles ?
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+À FAIRE
+Voyager ensemble · 2 places
+Séparément · deux demandes liées
+Une demande peut rester partielle
+Chaque enfant garde son état
+Rechercher ensemble
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Emma · Tennis · mercredi · 17 h
+ÉTAPE À RÉALISER
+Voyager ensemble · 2 places
+Séparément · deux demandes liées
+Une demande peut rester partielle
+Rechercher ensemble
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Choix enregistré
+Deux places nécessaires
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+ÉTAPE SUIVANTE
+Emma + Léo · même véhicule
+Sophie · 2 places : compatible
+Claire · 1 place : insuffisante
+Modifier le choix
+Voir le calendrier
+À GARDER EN TÊTE
+Une seule place disponible ne doit pas être montrée comme solution complète pour deux enfants.
+PARCOURS 2/6 · 12/82
+=== 14
+PARCOURS UTILISATEUR
+PLANCHE 13 / 82  ·  P0
+Définir une plage horaire réaliste
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Horaires du besoin
+Pas seulement une heure ponctuelle
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+À FAIRE
+Prise en charge : 16 h 10–16 h 20
+Arrivée attendue : avant 17 h
+Marge de marche / stationnement : incluse ?
+Souplesse : 10 min à valider
+Valider les horaires
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Emma · Tennis · mercredi · 17 h
+ÉTAPE À RÉALISER
+Prise en charge : 16 h 10–16 h 20
+Arrivée attendue : avant 17 h
+Marge de marche / stationnement : incluse ?
+Valider les horaires
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Fenêtre définie
+Compatibilité selon cette plage
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+ÉTAPE SUIVANTE
+Départ au plus tard : 16 h 20
+Arrivée au plus tard : 17 h
+Marge : parent à confirmer
+Modifier
+Voir le calendrier
+À GARDER EN TÊTE
+Séparer l’heure d’arrivée exigée de l’estimation de route. Ne jamais garantir l’heure si circulation ou marche n’est pas connue.
+PARCOURS 2/6 · 13/82
+=== 15
+PARCOURS UTILISATEUR
+PLANCHE 14 / 82  ·  P0
+Choisir un point de rendez-vous clair
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Départ et destination
+Le lieu privé reste masqué
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+À FAIRE
+Départ : entrée de l’école
+Point exact choisi par le parent
+Destination : entrée du club
+Lieu public et accessible à confirmer
+Choisir les points
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Emma · Tennis · mercredi · 17 h
+ÉTAPE À RÉALISER
+Départ : entrée de l’école
+Point exact choisi par le parent
+Destination : entrée du club
+Choisir les points
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Points proposés
+Détails cachés aux autres
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+ÉTAPE SUIVANTE
+École · point choisi
+Club · entrée principale
+Carte de zone approximative
+Continuer
+Voir le calendrier
+À GARDER EN TÊTE
+Un repère « près du club » n’est pas une adresse utilisable. Éviter les arrêts dangereux ou ambigus; le parent choisit le point final.
+PARCOURS 2/6 · 14/82
+=== 16
+PARCOURS UTILISATEUR
+PLANCHE 15 / 82  ·  P0
+Définir le type de trajet ou relais
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Quel niveau d’aide ?
+Le conducteur ne prend que le segment accepté
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+À FAIRE
+Trajet jusqu’au club
+Dépose à un adulte intermédiaire
+Passage proche · détour à discuter
+Suite du trajet avec un adulte nommé
+Ajouter un segment
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Emma · Tennis · mercredi · 17 h
+ÉTAPE À RÉALISER
+Trajet jusqu’au club
+Dépose à un adulte intermédiaire
+Passage proche · détour à discuter
+Ajouter un segment
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Itinéraire proposé
+Deux segments maximum au pilote
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+ÉTAPE SUIVANTE
+Sophie · école → place · 16 h 40
+Marc · place → club · 16 h 50
+Adulte suivant autorisé
+Modifier
+Voir le calendrier
+À GARDER EN TÊTE
+Tout relais doit nommer qui reprend l’enfant, où et quand. MVP : un seul transfert planifié; aucun segment sans adulte responsable.
+PARCOURS 2/6 · 15/82
+=== 17
+PARCOURS UTILISATEUR
+PLANCHE 16 / 82  ·  P1
+Saisir le besoin par la voix
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Dire ma demande
+Fonction facultative
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+À FAIRE
+« Emma au tennis mercredi, départ école… »
+Transcription affichée
+Lieux et horaires à confirmer
+Micro actif seulement après action
+Relire les champs
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Emma · Tennis · mercredi · 17 h
+ÉTAPE À RÉALISER
+« Emma au tennis mercredi, départ école… »
+Transcription affichée
+Lieux et horaires à confirmer
+Relire les champs
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Résumé prérempli
+Vérifier avant partage
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+ÉTAPE SUIVANTE
+Enfant : Emma
+Départ : école · 16 h 15
+Arrivée : club avant 17 h
+Corriger / publier
+Voir le calendrier
+À GARDER EN TÊTE
+La voix remplit le même formulaire que la saisie. Aucun trajet n’est publié sans relecture et confirmation humaine.
+PARCOURS 2/6 · 16/82
+=== 18
+PARCOURS UTILISATEUR
+PLANCHE 17 / 82  ·  P0
+Vérifier la demande avant publication
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Résumé de ma demande
+Ce qui sera partagé au hub
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+À FAIRE
+Emma · aller · mercredi
+Fenêtre horaire définie
+Zones approximatives visibles
+Aucune adresse privée publiée
+Publier la demande
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Emma · Tennis · mercredi · 17 h
+ÉTAPE À RÉALISER
+Emma · aller · mercredi
+Fenêtre horaire définie
+Zones approximatives visibles
+Publier la demande
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Demande publiée
+Pas encore de place
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+ÉTAPE SUIVANTE
+Recherche dans Tennis Club
+1 enfant · 1 place
+Retour non inclus
+Suivre la recherche
+Voir le calendrier
+À GARDER EN TÊTE
+Afficher à qui la demande sera visible et permettre de revenir modifier sans perdre la saisie.
+PARCOURS 2/6 · 17/82
+=== 19
+PARCOURS UTILISATEUR
+PLANCHE 18 / 82  ·  P0
+Montrer une recherche en cours
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Recherche Mooveee
+État consultable depuis le calendrier
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+À FAIRE
+Demande envoyée au périmètre autorisé
+Compatibilité recherchée
+Aucune réservation
+Dernière mise à jour : heure
+Voir les possibilités
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Emma · Tennis · mercredi · 17 h
+ÉTAPE À RÉALISER
+Demande envoyée au périmètre autorisé
+Compatibilité recherchée
+Aucune réservation
+Voir les possibilités
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Résultats prêts
+Deux possibilités compatibles
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+ÉTAPE SUIVANTE
+Sophie · proche du club
+Claire · même destination
+Disponibilité à confirmer
+Carte / liste
+Voir les possibilités
+Voir le calendrier
+À GARDER EN TÊTE
+Ne pas confondre une requête technique envoyée avec une réponse ou une offre réelle.
+PARCOURS 2/6 · 18/82
+=== 20
+PARCOURS UTILISATEUR
+PLANCHE 19 / 82  ·  P0
+Expliquer le macaron de compatibilité 2D
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Carte des possibilités
+Détour et écart horaire
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+À FAIRE
+Axe horizontal : détour / distance
+Axe vertical : écart horaire
+Places et siège : filtres séparés
+Couleur : hub autorisé, jamais confiance
+Ouvrir une possibilité
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Emma · Tennis · mercredi · 17 h
+ÉTAPE À RÉALISER
+Axe horizontal : détour / distance
+Axe vertical : écart horaire
+Places et siège : filtres séparés
+Ouvrir une possibilité
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Résultat détaillé
+Sophie · à discuter
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+ÉTAPE SUIVANTE
+Détour estimé · à confirmer
+Écart horaire : +6 min
+1 place déclarée, siège convenu
+Aucune réservation
+Ouvrir une possibilité
+Voir le calendrier
+À GARDER EN TÊTE
+Le macaron visualise un compromis de trajet, pas la fiabilité d’une personne. Expliquer les axes, la précision estimée et les conditions de capacité.
+PARCOURS 2/6 · 19/82
+=== 21
+PARCOURS UTILISATEUR
+PLANCHE 20 / 82  ·  P0
+Explorer carte et liste sans exposer le domicile
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Carte des possibilités
+Repères arrondis / groupés
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+À FAIRE
+École · repère exact de l’activité
+Sophie · zone approximative
+Club · repère public
+Liste disponible avec les mêmes filtres
+Passer à la liste
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Emma · Tennis · mercredi · 17 h
+ÉTAPE À RÉALISER
+École · repère exact de l’activité
+Sophie · zone approximative
+Club · repère public
+Passer à la liste
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Liste équivalente
+Filtres conservés
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+ÉTAPE SUIVANTE
+Sophie · destination proche
+Claire · même club
+Thomas · sur le chemin
+Voir le détail
+Voir le calendrier
+À GARDER EN TÊTE
+Le zoom ne doit pas dévoiler une coordonnée privée cachée. Carte et liste utilisent les mêmes résultats.
+PARCOURS 2/6 · 20/82
+=== 22
+PARCOURS UTILISATEUR
+PLANCHE 21 / 82  ·  P0
+Ouvrir le détail d’une possibilité
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Sophie · destination proche
+Le trajet n’est pas réservé
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+À FAIRE
+Départ proposé · école
+Remise possible · place publique
+Sophie poursuit vers médiathèque
+Marc assurerait la suite
+Demander le contact
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Emma · Tennis · mercredi · 17 h
+ÉTAPE À RÉALISER
+Départ proposé · école
+Remise possible · place publique
+Sophie poursuit vers médiathèque
+Demander le contact
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Demande de contact
+Coordonnées encore cachées
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+ÉTAPE SUIVANTE
+Sophie doit accepter
+Aucune place réservée
+Autres possibilités conservées
+Annuler la demande
+Voir le calendrier
+À GARDER EN TÊTE
+Séparer clairement les segments et les adultes. Le parent demandeur doit accepter la suite du trajet, pas supposer qu’elle est couverte.
+PARCOURS 2/6 · 21/82
+=== 23
+PARCOURS UTILISATEUR
+PLANCHE 22 / 82  ·  P0
+Gérer une recherche sans résultat
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Aucune possibilité
+Le besoin reste enregistré
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+À FAIRE
+Aucune place disponible maintenant
+Ajuster l’heure ou le point
+Élargir aux hubs autorisés
+Demander de l’aide au hub
+Choisir une autre piste
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Emma · Tennis · mercredi · 17 h
+ÉTAPE À RÉALISER
+Aucune place disponible maintenant
+Ajuster l’heure ou le point
+Élargir aux hubs autorisés
+Choisir une autre piste
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Options disponibles
+Pas de réservation
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+ÉTAPE SUIVANTE
+Revoir les filtres
+Prévenir le hub
+Garder le besoin
+Fermer
+Voir le calendrier
+À GARDER EN TÊTE
+Ne pas culpabiliser ni modifier silencieusement la destination. Préserver la demande d’origine.
+PARCOURS 2/6 · 22/82
+=== 24
+PARCOURS UTILISATEUR
+PLANCHE 23 / 82  ·  P1
+Demander de l’aide au hub sans diffusion excessive
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Prévenir mon hub
+Message prévisualisé
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+À FAIRE
+Destinataires : hub autorisé
+Besoin : mercredi · tennis
+Lieu précis masqué
+Réponse non garantie
+Envoyer au hub
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Emma · Tennis · mercredi · 17 h
+ÉTAPE À RÉALISER
+Destinataires : hub autorisé
+Besoin : mercredi · tennis
+Lieu précis masqué
+Envoyer au hub
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Demande au hub envoyée
+En attente
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+ÉTAPE SUIVANTE
+Réponses visibles seulement au foyer
+Pas de réservation automatique
+Arrêter les notifications
+Voir la demande
+Voir le calendrier
+À GARDER EN TÊTE
+Ne pas publier le détail de l’enfant ou le domicile à tout le hub. Afficher les destinataires et l’échéance utile.
+PARCOURS 2/6 · 23/82
+=== 25
+PARCOURS UTILISATEUR
+PLANCHE 24 / 82  ·  P1
+Traiter une réponse reçue du hub
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Sophie répond
+Proposition à discuter
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+À FAIRE
+« Je passe près du club »
+Lieu exact non convenu
+Capacité à revalider
+Réponse ne vaut pas acceptation
+Ouvrir la proposition
+Voir le calendrier
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La recherche
+Emma · Tennis · mercredi · 17 h
+ÉTAPE À RÉALISER
+« Je passe près du club »
+Lieu exact non convenu
+Capacité à revalider
+Ouvrir la proposition
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Possibilité ajoutée
+Même recherche, nouvelle piste
+ACTIVITÉ SÉLECTIONNÉE
+Emma · Tennis · mercredi · 17 h
+ÉTAPE SUIVANTE
+Sophie · à discuter
+Demander le contact
+Comparer aux autres
+Ignorer
+Voir le calendrier
+À GARDER EN TÊTE
+Une réponse de solidarité n’est ni un contact accepté, ni une place disponible, ni un trajet réservé.
+PARCOURS 2/6 · 24/82
+=== 26
+PARCOURS UTILISATEUR
+PLANCHE 25 / 82  ·  P0
+Publier volontairement un trajet conducteur
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Mon calendrier privé
+Un trajet n’est jamais publié seul
+PLACE / PROPOSITION
+À FAIRE
+Mercredi · vers médiathèque
+Trajet privé par défaut
+Choisir une offre pour Mooveee
+Départ et destination sélectionnés
+Créer une offre
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La proposition
+ÉTAPE À RÉALISER
+Mercredi · vers médiathèque
+Trajet privé par défaut
+Choisir une offre pour Mooveee
+Créer une offre
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Nouvelle offre
+Visibilité à choisir
+PLACE / PROPOSITION
+ÉTAPE SUIVANTE
+Jour et plage horaire
+Segment proposé
+Hub autorisé
+Enregistrer en brouillon
+Besoin d’aide ?
+À GARDER EN TÊTE
+Le conducteur contrôle ce qui est partagé, vers quel hub et pour quelle période. Ne pas importer tout le calendrier.
+PARCOURS 3/6 · 25/82
+=== 27
+PARCOURS UTILISATEUR
+PLANCHE 26 / 82  ·  P0
+Déclarer places et contraintes de siège
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Capacité de l’offre
+Places utilisables, pas seulement libres
+PLACE / PROPOSITION
+À FAIRE
+Places enfants disponibles
+Dispositif de retenue adapté : oui/non
+Qui fournit et installe le dispositif ?
+Bagages / autre contrainte utile
+Confirmer ma capacité
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La proposition
+ÉTAPE À RÉALISER
+Places enfants disponibles
+Dispositif de retenue adapté : oui/non
+Qui fournit et installe le dispositif ?
+Confirmer ma capacité
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Offre compatible
+Contrôle à la réservation
+PLACE / PROPOSITION
+ÉTAPE SUIVANTE
+1 place confirmée
+Dispositif adapté convenu
+Détails communiqués aux participants
+Modifier l’offre
+Besoin d’aide ?
+À GARDER EN TÊTE
+La Police fédérale rappelle la règle belge de dispositif adapté pour les enfants de moins de 18 ans et de moins de 1,35 m. Ne pas afficher une offre comme compatible si la contrainte n’est pas confirmée.
+PARCOURS 3/6 · 26/82
+=== 28
+PARCOURS UTILISATEUR
+PLANCHE 27 / 82  ·  P0
+Vérifier le partage avant publication
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Ce que les familles verront
+Aperçu côté demandeur
+PLACE / PROPOSITION
+À FAIRE
+Destination choisie
+Zone de départ approximative
+Places et plage horaire
+Nom d’usage du conducteur
+Publier l’offre
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La proposition
+ÉTAPE À RÉALISER
+Destination choisie
+Zone de départ approximative
+Places et plage horaire
+Publier l’offre
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Offre publiée
+Aucune réservation
+PLACE / PROPOSITION
+ÉTAPE SUIVANTE
+Demande compatible : Emma
+Accepter / discuter
+Voir mon trajet
+Retirer l’offre
+Besoin d’aide ?
+À GARDER EN TÊTE
+L’offre reste modifiable avant demande; une fois une demande proposée, préserver la version négociée.
+PARCOURS 3/6 · 27/82
+=== 29
+PARCOURS UTILISATEUR
+PLANCHE 28 / 82  ·  P0
+Voir une demande reçue côté conducteur
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Demande de Marc
+Informations minimales utiles
+PLACE / PROPOSITION
+À FAIRE
+1 enfant · mercredi
+Plage compatible
+Besoin de siège déclaré
+Aucun contact partagé sans accord
+Examiner la demande
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La proposition
+ÉTAPE À RÉALISER
+1 enfant · mercredi
+Plage compatible
+Besoin de siège déclaré
+Examiner la demande
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Décider de répondre
+La capacité reste disponible
+PLACE / PROPOSITION
+ÉTAPE SUIVANTE
+Ouvrir le contact
+Demander précision
+Refuser
+Voir mes places
+Besoin d’aide ?
+À GARDER EN TÊTE
+Montrer assez pour décider sans exposer inutilement l’enfant ou l’adresse du foyer.
+PARCOURS 3/6 · 28/82
+=== 30
+PARCOURS UTILISATEUR
+PLANCHE 29 / 82  ·  P0
+Accepter, demander une précision ou refuser
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Réponse à la demande
+Trois issues distinctes
+PLACE / PROPOSITION
+À FAIRE
+Je peux discuter
+Il me manque une information
+Je ne peux pas assurer ce trajet
+Refus sans motif obligatoire
+Choisir une réponse
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La proposition
+ÉTAPE À RÉALISER
+Je peux discuter
+Il me manque une information
+Je ne peux pas assurer ce trajet
+Choisir une réponse
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Réponse enregistrée
+Autres choix conservés
+PLACE / PROPOSITION
+ÉTAPE SUIVANTE
+Contact demandé / question envoyée / refusé
+Autre parent informé
+Aucune place réservée
+Retour aux demandes
+Besoin d’aide ?
+À GARDER EN TÊTE
+Une réponse positive ouvre une négociation; elle ne réserve pas. Le refus ne supprime pas la demande du parent.
+PARCOURS 3/6 · 29/82
+=== 31
+PARCOURS UTILISATEUR
+PLANCHE 30 / 82  ·  P0
+Demander l’ouverture du contact
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Contacter Sophie ?
+Avant partage des coordonnées
+PLACE / PROPOSITION
+À FAIRE
+Motif : trajet mercredi
+Nom et hub visibles
+Coordonnées non partagées
+Demande expire à une échéance visible
+Envoyer la demande
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La proposition
+ÉTAPE À RÉALISER
+Motif : trajet mercredi
+Nom et hub visibles
+Coordonnées non partagées
+Envoyer la demande
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Contact en attente
+Pas encore d’échange
+PLACE / PROPOSITION
+ÉTAPE SUIVANTE
+Échéance affichée
+Autres possibilités accessibles
+Annuler
+Voir le statut
+Besoin d’aide ?
+À GARDER EN TÊTE
+L’accord au contact est séparé de l’accord de transport. Le silence ne déclenche pas des relances sans fin.
+PARCOURS 3/6 · 30/82
+=== 32
+PARCOURS UTILISATEUR
+PLANCHE 31 / 82  ·  P0
+Accepter ou refuser le contact
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Marc demande le contact
+Décision sans obligation de trajet
+PLACE / PROPOSITION
+À FAIRE
+Partager le chat Mooveee
+Partager téléphone / WhatsApp facultativement
+Refuser sans publier mon numéro
+Accepter ne réserve rien
+Accepter le contact
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La proposition
+ÉTAPE À RÉALISER
+Partager le chat Mooveee
+Partager téléphone / WhatsApp facultativement
+Refuser sans publier mon numéro
+Accepter le contact
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Contact ouvert
+Trajet à convenir séparément
+PLACE / PROPOSITION
+ÉTAPE SUIVANTE
+Conversation disponible
+Proposition structurée ensuite
+Offre encore non réservée
+Fermer
+Besoin d’aide ?
+À GARDER EN TÊTE
+Les coordonnées externes ne s’affichent que selon le choix explicite de la personne.
+PARCOURS 3/6 · 31/82
+=== 33
+PARCOURS UTILISATEUR
+PLANCHE 32 / 82  ·  P0
+Poursuivre après refus ou silence
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Contact refusé / expiré
+Le besoin demeure
+PLACE / PROPOSITION
+À FAIRE
+Aucune coordonnée révélée
+Demande encore non réservée
+Rechercher Claire ou Thomas
+Ajuster les horaires
+Voir les autres possibilités
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La proposition
+ÉTAPE À RÉALISER
+Aucune coordonnée révélée
+Demande encore non réservée
+Rechercher Claire ou Thomas
+Voir les autres possibilités
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Recherche reprise
+État de départ conservé
+PLACE / PROPOSITION
+ÉTAPE SUIVANTE
+Carte et filtres conservés
+Demander une autre piste
+Prévenir le hub
+Ne plus chercher
+Besoin d’aide ?
+À GARDER EN TÊTE
+Le refus ne bloque pas la recherche. Après expiration, retirer l’attente et libérer toute capacité éventuelle.
+PARCOURS 3/6 · 32/82
+=== 34
+PARCOURS UTILISATEUR
+PLANCHE 33 / 82  ·  P0
+Discuter puis revenir à l’accord canonique
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Conversation Mooveee
+Ou appel / WhatsApp facultatif
+PLACE / PROPOSITION
+À FAIRE
+Détails utiles au trajet
+Pas de partage de dossier privé
+Bouton « préparer le récapitulatif »
+Liens externes quittent l’app
+Préparer le trajet
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La proposition
+ÉTAPE À RÉALISER
+Détails utiles au trajet
+Pas de partage de dossier privé
+Bouton « préparer le récapitulatif »
+Préparer le trajet
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Proposition à compléter
+Un seul dossier de trajet
+PLACE / PROPOSITION
+ÉTAPE SUIVANTE
+Date et sens
+Enfant(s)
+Points et plages
+Adultes responsables
+Préparer le trajet
+Besoin d’aide ?
+À GARDER EN TÊTE
+Le récapitulatif dans Mooveee est la version de référence; l’app ne prétend pas lire les échanges externes.
+PARCOURS 3/6 · 33/82
+=== 35
+PARCOURS UTILISATEUR
+PLANCHE 34 / 82  ·  P0
+Construire la proposition structurée
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Proposition de trajet
+Informations communes
+PLACE / PROPOSITION
+À FAIRE
+Enfants et capacité
+Conducteur et adulte receveur
+Segments, points et heures
+Retenue enfant convenue
+Marge et canal d’urgence
+Envoyer à Sophie
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La proposition
+ÉTAPE À RÉALISER
+Enfants et capacité
+Conducteur et adulte receveur
+Segments, points et heures
+Envoyer à Sophie
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Proposition version 1
+Accord de Sophie demandé
+PLACE / PROPOSITION
+ÉTAPE SUIVANTE
+Récapitulatif complet
+Modifier avant validation
+Ancienne version absente
+Refuser / demander correction
+Besoin d’aide ?
+À GARDER EN TÊTE
+Aucune donnée essentielle ne doit rester implicite. Chaque relais affiche l’adulte suivant et son accord.
+PARCOURS 3/6 · 34/82
+=== 36
+PARCOURS UTILISATEUR
+PLANCHE 35 / 82  ·  P0
+Relire le même récapitulatif des deux côtés
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Trajet à valider
+Même version visible
+PLACE / PROPOSITION
+À FAIRE
+Emma · aller · mercredi
+Sophie conduit école → place
+Marc reçoit puis marche au club
+16 h 15 / 16 h 40 / 16 h 50
+Une place, équipement convenu
+Confirmer mon accord
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La proposition
+ÉTAPE À RÉALISER
+Emma · aller · mercredi
+Sophie conduit école → place
+Marc reçoit puis marche au club
+Confirmer mon accord
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Accord de Marc enregistré
+Accord de Sophie attendu
+PLACE / PROPOSITION
+ÉTAPE SUIVANTE
+État : en attente du second accord
+Capacité non encore finale
+Échéance visible
+Retirer mon accord
+Besoin d’aide ?
+À GARDER EN TÊTE
+Chaque acceptation est liée au numéro de version. Une modification invalide les confirmations concernées.
+PARCOURS 3/6 · 35/82
+=== 37
+PARCOURS UTILISATEUR
+PLANCHE 36 / 82  ·  P0
+Finaliser la réservation et la capacité
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Accords prêts
+Contrôle atomique côté serveur
+PLACE / PROPOSITION
+À FAIRE
+Version identique des deux côtés
+Place recontrôlée
+Pas de trajet en double
+Journal de réservation écrit
+Réserver si disponible
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La proposition
+ÉTAPE À RÉALISER
+Version identique des deux côtés
+Place recontrôlée
+Pas de trajet en double
+Réserver si disponible
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Trajet réservé
+Confirmation aux deux foyers
+PLACE / PROPOSITION
+ÉTAPE SUIVANTE
+Place verrouillée
+Résumé accessible hors ligne si possible
+Contacts disponibles
+Ajouter au calendrier
+Besoin d’aide ?
+À GARDER EN TÊTE
+Ne montrer `Réservé` qu’après deux accords valides et verrouillage de capacité. Définir une politique visible de maintien temporaire ou de vérification finale.
+PARCOURS 3/6 · 36/82
+=== 38
+PARCOURS UTILISATEUR
+PLANCHE 37 / 82  ·  P0
+Gérer conflit de capacité et expiration
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+La place a changé
+Aucune fausse confirmation
+PLACE / PROPOSITION
+À FAIRE
+Dernière place prise ailleurs
+Accord non finalisé
+Demande et horaires conservés
+Alternatives proposées
+Rechercher une alternative
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+La proposition
+ÉTAPE À RÉALISER
+Dernière place prise ailleurs
+Accord non finalisé
+Demande et horaires conservés
+Rechercher une alternative
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Nouvelle recherche
+État sans engagement
+PLACE / PROPOSITION
+ÉTAPE SUIVANTE
+Sophie indisponible
+Claire compatible
+Contacter / garder le besoin
+Annuler
+Besoin d’aide ?
+À GARDER EN TÊTE
+Libérer les places expirées; rendre l’heure d’expiration visible; ne jamais laisser une offre bloquée par une demande silencieuse.
+PARCOURS 3/6 · 37/82
+=== 39
+PARCOURS UTILISATEUR
+PLANCHE 38 / 82  ·  P0
+Ouvrir la fiche du trajet du jour
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Aujourd’hui · Emma
+Résumé partagé aux seuls adultes concernés
+JOUR DU TRAJET
+À FAIRE
+Aller réservé · mercredi
+Conducteur : Sophie
+Responsable avant départ : Marc
+Prochaine remise : Sophie → Marc
+Retour séparé : à organiser
+Voir les étapes
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Aller réservé · mercredi
+Conducteur : Sophie
+Responsable avant départ : Marc
+Voir les étapes
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Trajet actif
+Appel rapide disponible
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Itinéraire convenu
+Adresse précise selon autorisation
+Plan B / adulte de secours
+Signaler un problème
+Besoin d’aide ?
+À GARDER EN TÊTE
+Toujours afficher l’adulte actuellement responsable et la prochaine transition. Le calendrier seul n’est pas le registre de transfert.
+PARCOURS 4/6 · 38/82
+=== 40
+PARCOURS UTILISATEUR
+PLANCHE 39 / 82  ·  P0
+Déclarer son arrivée au rendez-vous
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Rendez-vous école
+Événement déclaré par soi-même
+JOUR DU TRAJET
+À FAIRE
+Point convenu
+Heure réelle
+Enfant pas encore pris en charge
+Marc reçoit une notification
+Je suis au rendez-vous
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Point convenu
+Heure réelle
+Enfant pas encore pris en charge
+Je suis au rendez-vous
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Conducteur présent
+Marc doit encore remettre Emma
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+État : attente de l’enfant
+Appeler Marc
+Retard / absence
+Ne pas fermer le trajet
+Je suis au rendez-vous
+Besoin d’aide ?
+À GARDER EN TÊTE
+Présence déclarée n’est pas prise en charge. Ne pas changer le responsable tant que l’enfant n’est pas effectivement remis au conducteur.
+PARCOURS 4/6 · 39/82
+=== 41
+PARCOURS UTILISATEUR
+PLANCHE 40 / 82  ·  P0
+Réagir si le conducteur ou le parent est absent
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+L’autre adulte n’est pas là
+Choix depuis le trajet actif
+JOUR DU TRAJET
+À FAIRE
+Attendre jusqu’à l’échéance convenue
+Appeler directement
+Contacter l’adulte de secours autorisé
+Annuler avant prise en charge
+Signaler une absence
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Attendre jusqu’à l’échéance convenue
+Appeler directement
+Contacter l’adulte de secours autorisé
+Signaler une absence
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Incident d’absence
+Trajet toujours ouvert
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Responsable actuel visible
+Heure de signalement
+Décider : attendre / secours / annuler
+Historique partagé
+Signaler une absence
+Besoin d’aide ?
+À GARDER EN TÊTE
+L’absence ne transfère aucune responsabilité. Garder l’enfant avec l’adulte actuel; pas d’auto-clôture ni de remise implicite.
+PARCOURS 4/6 · 40/82
+=== 42
+PARCOURS UTILISATEUR
+PLANCHE 41 / 82  ·  P0
+Confirmer la prise en charge réelle
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Emma monte dans le véhicule
+Action située au départ
+JOUR DU TRAJET
+À FAIRE
+Adulte qui confie : Marc
+Conductrice : Sophie
+Heure réelle déclarée
+Accord de siège confirmé
+Confirmer la prise en charge
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Adulte qui confie : Marc
+Conductrice : Sophie
+Heure réelle déclarée
+Confirmer la prise en charge
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Enfant avec Sophie
+Responsable actuel mis à jour
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Marc informé
+Prochaine étape : place à 16 h 40
+Appel et itinéraire
+Incident si problème
+Confirmer la prise en charge
+Besoin d’aide ?
+À GARDER EN TÊTE
+Étiqueter qui a déclaré. L’app ne peut pas vérifier physiquement l’enfant; l’autre adulte reçoit l’événement et peut signaler une erreur.
+PARCOURS 4/6 · 41/82
+=== 43
+PARCOURS UTILISATEUR
+PLANCHE 42 / 82  ·  P2
+Activer le suivi en direct facultatif
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Partager ma progression ?
+Permission limitée à ce trajet
+JOUR DU TRAJET
+À FAIRE
+Partager position durant ce segment
+Visible aux adultes autorisés du trajet
+Arrêt automatique à la remise
+Refus sans annuler le trajet
+Activer pour ce trajet
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Partager position durant ce segment
+Visible aux adultes autorisés du trajet
+Arrêt automatique à la remise
+Activer pour ce trajet
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Partage actif
+Position du conducteur seulement
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Début horodaté
+Dernière actualisation / précision
+Arrêter le partage
+Le statut enfant reste déclaré séparément
+Activer pour ce trajet
+Besoin d’aide ?
+À GARDER EN TÊTE
+Ne jamais activer en permanence. La localisation est une donnée personnelle; minimiser accès, durée et conservation. Accord explicite et option sans suivi.
+PARCOURS 4/6 · 42/82
+=== 44
+PARCOURS UTILISATEUR
+PLANCHE 43 / 82  ·  P0
+Afficher l’itinéraire et les lieux autorisés
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+École → point de remise
+Détails du trajet réservé
+JOUR DU TRAJET
+À FAIRE
+Point exact école
+Destination précise de Sophie
+Point de remise convenu
+Suite vers le club par Marc
+Ouvrir la carte
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Point exact école
+Destination précise de Sophie
+Point de remise convenu
+Ouvrir la carte
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Progression
+Segment de Sophie seulement
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Trafic : estimation si intégrée
+Pas de promesse d’arrivée
+Appeler Marc
+Déclarer un retard
+Besoin d’aide ?
+À GARDER EN TÊTE
+Un changement de destination ou de remise est une modification de l’accord; demander les nouveaux accords nécessaires.
+PARCOURS 4/6 · 43/82
+=== 45
+PARCOURS UTILISATEUR
+PLANCHE 44 / 82  ·  P2
+Utiliser le QR comme aide, pas comme preuve
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Code de remise
+Jeton temporaire pour ce trajet
+JOUR DU TRAJET
+À FAIRE
+Marc ouvre son QR
+Sophie scanne ou compare
+Code expire après usage
+Option de confirmation manuelle
+Confirmer par QR
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Marc ouvre son QR
+Sophie scanne ou compare
+Code expire après usage
+Confirmer par QR
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Transfert déclaré
+Confirmation humaine encore requise
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Sophie : enfant remis
+Marc : enfant reçu
+Heure réelle enregistrée
+Erreur ? ouvrir incident
+Confirmer par QR
+Besoin d’aide ?
+À GARDER EN TÊTE
+Un QR ne prouve pas identité, présence ou remise à lui seul. Prévoir code verbal / bouton de secours et tracer qui confirme.
+PARCOURS 4/6 · 44/82
+=== 46
+PARCOURS UTILISATEUR
+PLANCHE 45 / 82  ·  P0
+Confirmer la remise au parent receveur
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Point de remise · 16 h 40
+Responsabilité change seulement ici
+JOUR DU TRAJET
+À FAIRE
+Sophie déclare « remis à Marc »
+Marc confirme « reçu »
+L’heure réelle est affichée
+Le trajet de Sophie se termine
+Confirmer la réception
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Sophie déclare « remis à Marc »
+Marc confirme « reçu »
+L’heure réelle est affichée
+Confirmer la réception
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Emma avec Marc
+Nouvel adulte responsable
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Trajet Sophie terminé
+Suite vers le club par Marc
+Événement visible aux deux
+Arrivée club encore distincte
+Confirmer la réception
+Besoin d’aide ?
+À GARDER EN TÊTE
+Si Marc ne confirme pas, afficher `Remise déclarée par Sophie — réception à confirmer`; garder les adultes en contact.
+PARCOURS 4/6 · 45/82
+=== 47
+PARCOURS UTILISATEUR
+PLANCHE 46 / 82  ·  P0
+Gérer un receveur absent au relais
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Marc absent à la place
+Emma est toujours avec Sophie
+JOUR DU TRAJET
+À FAIRE
+Ne pas partir sans accord sur la suite
+Appeler Marc
+Contacter Julie si autorisée
+Nouvel endroit seulement par accord
+Ouvrir le plan de secours
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Ne pas partir sans accord sur la suite
+Appeler Marc
+Contacter Julie si autorisée
+Ouvrir le plan de secours
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Incident ouvert
+Aucun transfert enregistré
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Emma avec Sophie
+Heure / lieu de garde temporaire
+Appeler l’adulte secours
+Confirmer nouvelle remise
+Besoin d’aide ?
+À GARDER EN TÊTE
+L’adulte qui a l’enfant reste responsable. Un tiers ne reçoit l’enfant que s’il est préautorisé ou explicitement approuvé.
+PARCOURS 4/6 · 46/82
+=== 48
+PARCOURS UTILISATEUR
+PLANCHE 47 / 82  ·  P0
+Séparer remise et arrivée finale
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Emma remise à Marc
+Suite de trajet distincte
+JOUR DU TRAJET
+À FAIRE
+Remise parentale à 16 h 40
+Marche vers le club · 10 min
+Arrivée prévue 16 h 50
+Activité commence à 17 h
+Déclarer l’arrivée au club
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Remise parentale à 16 h 40
+Marche vers le club · 10 min
+Arrivée prévue 16 h 50
+Déclarer l’arrivée au club
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Arrivée au club
+Statut séparé
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+À l’activité · heure déclarée
+Par Marc ou adulte autorisé
+Trajet aller terminé
+Retour toujours à organiser
+Besoin d’aide ?
+À GARDER EN TÊTE
+La remise à Marc ne clôt pas le besoin d’arrivée. Si l’arrivée est confirmée par le club, créer un événement séparé et autorisé.
+PARCOURS 4/6 · 47/82
+=== 49
+PARCOURS UTILISATEUR
+PLANCHE 48 / 82  ·  P0
+Déclarer un retard avec heure estimée
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+J’ai du retard
+Par rapport au point convenu
+JOUR DU TRAJET
+À FAIRE
+Heure prévue : 16 h 40
+Retard estimé : +10 min
+Nouvelle estimation : 16 h 50
+Fiabilité : estimation du conducteur
+Prévenir Marc
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Heure prévue : 16 h 40
+Retard estimé : +10 min
+Nouvelle estimation : 16 h 50
+Prévenir Marc
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Retard envoyé
+Plan initial encore visible
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Envoyé / reçu / consulté séparés
+Appeler Marc
+Si changement essentiel : nouvelle proposition
+Responsable actuel reste Sophie
+Prévenir Marc
+Besoin d’aide ?
+À GARDER EN TÊTE
+Distinguer durée restante et retard par rapport à l’heure convenue. Une notification consultée ne confirme pas que Marc a accepté le nouveau plan.
+PARCOURS 4/6 · 48/82
+=== 50
+PARCOURS UTILISATEUR
+PLANCHE 49 / 82  ·  P0
+Annuler avant la prise en charge
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Confirmer l’annulation ?
+L’enfant n’est pas avec Sophie
+JOUR DU TRAJET
+À FAIRE
+Aucune prise en charge déclarée
+Motif facultatif
+Marc averti après validation
+Recherche de remplacement disponible
+Annuler ce trajet
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Aucune prise en charge déclarée
+Motif facultatif
+Marc averti après validation
+Annuler ce trajet
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Trajet annulé
+Demande conservée
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Emma jamais confiée à Sophie
+Relancer la recherche
+Appeler Marc
+Historique d’annulation
+Annuler ce trajet
+Besoin d’aide ?
+À GARDER EN TÊTE
+Annulation unilatérale permise avant prise en charge; aucun événement de remise n’est créé. Informer les deux foyers et libérer la place.
+PARCOURS 4/6 · 49/82
+=== 51
+PARCOURS UTILISATEUR
+PLANCHE 50 / 82  ·  P0
+Gérer panne ou urgence après prise en charge
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Problème en cours
+Enfant déjà à bord
+JOUR DU TRAJET
+À FAIRE
+Enfant avec Sophie · état maintenu
+Appeler le parent maintenant
+Choisir lieu sûr de rendez-vous
+Adulte de secours autorisé
+Ouvrir le mode incident
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Enfant avec Sophie · état maintenu
+Appeler le parent maintenant
+Choisir lieu sûr de rendez-vous
+Ouvrir le mode incident
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Incident suivi
+Transfert en attente
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Appel parent / secours
+Lieu convenu à revalider
+Aucune arrivée déclarée
+Clôturer après remise
+Besoin d’aide ?
+À GARDER EN TÊTE
+Ne jamais offrir un simple bouton `Annuler` après prise en charge. Garder le responsable courant; l’app n’est pas un service d’urgence.
+PARCOURS 4/6 · 50/82
+=== 52
+PARCOURS UTILISATEUR
+PLANCHE 51 / 82  ·  P0
+Continuer sans réseau ou batterie
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Fiche hors connexion
+Trajet préchargé avant le départ
+JOUR DU TRAJET
+À FAIRE
+Résumé, lieux et adultes
+Numéros de contact nécessaires
+QR non indispensable
+Horaires et plan B enregistrés
+Appeler le contact
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Résumé, lieux et adultes
+Numéros de contact nécessaires
+QR non indispensable
+Appeler le contact
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Mode déconnecté
+Pas de nouvelles confirmations serveur
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Afficher dernière version horodatée
+Ne pas présenter une action non synchronisée comme enregistrée
+Appeler / SMS
+Synchroniser plus tard
+Besoin d’aide ?
+À GARDER EN TÊTE
+Définir quelles données sont disponibles hors ligne, chiffrées localement et supprimées après expiration du trajet. Tester le mode avion et réseau faible.
+PARCOURS 4/6 · 51/82
+=== 53
+PARCOURS UTILISATEUR
+PLANCHE 52 / 82  ·  P0
+Terminer le trajet et le journal d’événements
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Trajet terminé ?
+Résumé de qui a déclaré chaque étape
+JOUR DU TRAJET
+À FAIRE
+Prise en charge · Sophie · 16 h 15
+Remise · Sophie puis Marc · 16 h 40
+Arrivée club · Marc · 16 h 50
+Retours séparés
+Confirmer la fin
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Prise en charge · Sophie · 16 h 15
+Remise · Sophie puis Marc · 16 h 40
+Arrivée club · Marc · 16 h 50
+Confirmer la fin
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Trajet clos
+Mooves en attente éventuelle
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Résumé aux participants
+Signaler une erreur
+Garder le lien facultativement
+Revenir au calendrier
+Besoin d’aide ?
+À GARDER EN TÊTE
+Une timeline garde les événements et auteurs distincts; un désaccord ouvre une correction traçable, jamais une modification silencieuse.
+PARCOURS 4/6 · 52/82
+=== 54
+PARCOURS UTILISATEUR
+PLANCHE 53 / 82  ·  P0
+Organiser le retour comme une demande séparée
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Calendrier du foyer
+Le retour n’est pas inclus dans l’aller
+JOUR DU TRAJET
+À FAIRE
+Emma · club · 18 h
+Retour : à organiser
+Besoin, conducteur et destination distincts
+Relier à l’aller facultativement
+Organiser le retour
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Emma · club · 18 h
+Retour : à organiser
+Besoin, conducteur et destination distincts
+Organiser le retour
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Nouvelle demande retour
+Dossier indépendant
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Départ club vers domicile
+Adultes autorisés à recevoir
+Places et horaire à confirmer
+Créer la demande
+Besoin d’aide ?
+À GARDER EN TÊTE
+Un trajet aller terminé ne crée ni n’accepte un retour. Les dates, adultes et confirmations sont propres au retour.
+PARCOURS 4/6 · 53/82
+=== 55
+PARCOURS UTILISATEUR
+PLANCHE 54 / 82  ·  P0
+Signaler un incident, bloquer et demander de l’aide
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Signaler un problème
+Accessible depuis toute fiche trajet
+JOUR DU TRAJET
+À FAIRE
+Problème de sécurité
+Mauvaise remise ou statut erroné
+Bloquer un membre / trajet futur
+Contacter l’équipe support
+Envoyer le signalement
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le trajet
+ÉTAPE À RÉALISER
+Problème de sécurité
+Mauvaise remise ou statut erroné
+Bloquer un membre / trajet futur
+Envoyer le signalement
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Signalement reçu
+Confidentiel
+JOUR DU TRAJET
+ÉTAPE SUIVANTE
+Référence et heure
+Trajets affectés visibles à l’équipe autorisée
+Appel immédiat disponible
+Suivre la résolution
+Besoin d’aide ?
+À GARDER EN TÊTE
+Masquer l’utilisateur des futurs appariements immédiatement selon la règle décidée; ne pas effacer l’historique du trajet litigieux. Procédure humaine à définir.
+PARCOURS 4/6 · 54/82
+=== 56
+PARCOURS UTILISATEUR
+PLANCHE 55 / 82  ·  P0
+Proposer un changement essentiel
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Modifier le rendez-vous
+Ancienne version conservée
+MISE À JOUR
+À FAIRE
+Nouveau point / adulte / enfant / horaire
+Impact sur les autres segments
+Motif facultatif
+Ancien accord toujours affiché
+Envoyer la modification
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le changement
+ÉTAPE À RÉALISER
+Nouveau point / adulte / enfant / horaire
+Impact sur les autres segments
+Motif facultatif
+Envoyer la modification
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Modification en attente
+Accord demandé aux concernés
+MISE À JOUR
+ÉTAPE SUIVANTE
+Version 2 proposée
+Ancien accord visible
+Aucun nouvel horaire confirmé
+Échéance de réponse
+Envoyer la modification
+Besoin d’aide ?
+À GARDER EN TÊTE
+Créer une nouvelle version. L’ancien arrangement reste l’état de référence tant que le nouveau n’est pas accepté, sauf s’il est impossible et doit être annulé.
+PARCOURS 5/6 · 55/82
+=== 57
+PARCOURS UTILISATEUR
+PLANCHE 56 / 82  ·  P0
+Accepter la nouvelle version
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Comparer les versions
+Différences surlignées en texte
+MISE À JOUR
+À FAIRE
+Lieu : entrée B au lieu de l’entrée A
+Heure : 16 h 50 au lieu de 16 h 40
+Responsable inchangé
+Conséquence : marge réduite
+Accepter la version 2
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le changement
+ÉTAPE À RÉALISER
+Lieu : entrée B au lieu de l’entrée A
+Heure : 16 h 50 au lieu de 16 h 40
+Responsable inchangé
+Accepter la version 2
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Version 2 active
+Accords complets
+MISE À JOUR
+ÉTAPE SUIVANTE
+Ancienne version archivée
+Nouveau point clair
+Notification envoyée
+Calendrier mis à jour
+Accepter la version 2
+Besoin d’aide ?
+À GARDER EN TÊTE
+L’acceptation porte sur la même version et le changement affiché. Tous les adultes dont la responsabilité change doivent accepter.
+PARCOURS 5/6 · 56/82
+=== 58
+PARCOURS UTILISATEUR
+PLANCHE 57 / 82  ·  P0
+Refuser une modification sans perdre le plan
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Modification refusée
+Plan de départ encore possible ?
+MISE À JOUR
+À FAIRE
+Sophie refuse 16 h 35
+Ancien 16 h 40 reste proposé
+Si impossible : annuler clairement
+Aucun accord inventé
+Garder l’ancien / annuler
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le changement
+ÉTAPE À RÉALISER
+Sophie refuse 16 h 35
+Ancien 16 h 40 reste proposé
+Si impossible : annuler clairement
+Garder l’ancien / annuler
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Suite à choisir
+Aucune ambiguïté
+MISE À JOUR
+ÉTAPE SUIVANTE
+Ancien plan confirmé si faisable
+Sinon annulé et recherche relancée
+Contacter l’autre adulte
+Historique conservé
+Garder l’ancien / annuler
+Besoin d’aide ?
+À GARDER EN TÊTE
+L’interface ne doit jamais dire `Date mise à jour` si un accord manque. L’état dépend de la faisabilité réelle du plan initial.
+PARCOURS 5/6 · 57/82
+=== 59
+PARCOURS UTILISATEUR
+PLANCHE 58 / 82  ·  P0
+Traiter un retard sans refaire la réservation
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Retard dans la marge ?
+Mise à jour informative
+MISE À JOUR
+À FAIRE
+Nouvelle heure estimée
+Plan convenu toujours réalisable
+L’autre adulte averti
+Retard hors marge : proposer un changement
+Envoyer l’estimation
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le changement
+ÉTAPE À RÉALISER
+Nouvelle heure estimée
+Plan convenu toujours réalisable
+L’autre adulte averti
+Envoyer l’estimation
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Retard visible
+État réservé inchangé
+MISE À JOUR
+ÉTAPE SUIVANTE
+Heure estimée marquée comme telle
+Appel rapide
+Accepter une nouvelle proposition si besoin
+Pas de reconfirmation inutile
+Envoyer l’estimation
+Besoin d’aide ?
+À GARDER EN TÊTE
+Un retard estimé n’est pas un nouveau consentement. Si le retard remet en cause la remise ou l’activité, demander une nouvelle décision explicite.
+PARCOURS 5/6 · 58/82
+=== 60
+PARCOURS UTILISATEUR
+PLANCHE 59 / 82  ·  P1
+Proposer de garder un lien
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Garder le lien ?
+Facultatif et réciproque
+MISE À JOUR
+À FAIRE
+Aucun trajet futur réservé
+Pas d’accès au calendrier privé
+Demande adressée à Sophie
+Chaque demande future reste séparée
+Proposer le lien
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le changement
+ÉTAPE À RÉALISER
+Aucun trajet futur réservé
+Pas d’accès au calendrier privé
+Demande adressée à Sophie
+Proposer le lien
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Lien en attente
+Aucune donnée additionnelle partagée
+MISE À JOUR
+ÉTAPE SUIVANTE
+Accepter / refuser / plus tard
+Retirer ensuite sans permission
+Trajets existants inchangés
+Gérer mes liens
+Besoin d’aide ?
+À GARDER EN TÊTE
+Un lien facilite la découverte; ce n’est ni une autorisation de transport, ni un consentement futur.
+PARCOURS 5/6 · 59/82
+=== 61
+PARCOURS UTILISATEUR
+PLANCHE 60 / 82  ·  P1
+Accepter le lien sans réserver
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Sophie accepte le lien
+Réseau de familles
+MISE À JOUR
+À FAIRE
+Sophie et Marc reliés
+Aucun trajet futur accepté
+Offres restent à publier
+Calendriers toujours privés
+Ajouter aux liens
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le changement
+ÉTAPE À RÉALISER
+Sophie et Marc reliés
+Aucun trajet futur accepté
+Offres restent à publier
+Ajouter aux liens
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Lien actif
+Règle de confiance inchangée
+MISE À JOUR
+ÉTAPE SUIVANTE
+Contacter
+Proposer un trajet
+Retirer le lien
+Bloquer / signaler
+Besoin d’aide ?
+À GARDER EN TÊTE
+L’ouverture d’un lien ne révèle pas les trajets ou coordonnées; chaque partage se fait par une demande explicite.
+PARCOURS 5/6 · 60/82
+=== 62
+PARCOURS UTILISATEUR
+PLANCHE 61 / 82  ·  P1
+Retirer un lien ou bloquer un membre
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Retirer Sophie ?
+Effets séparés
+MISE À JOUR
+À FAIRE
+Retirer le lien facultativement
+Bloquer les futurs contacts
+Trajet réservé géré séparément
+Coordonnées déjà partagées restent connues
+Confirmer le retrait
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le changement
+ÉTAPE À RÉALISER
+Retirer le lien facultativement
+Bloquer les futurs contacts
+Trajet réservé géré séparément
+Confirmer le retrait
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Lien retiré
+Appariements futurs filtrés
+MISE À JOUR
+ÉTAPE SUIVANTE
+Trajets existants listés à part
+Débloquer / support
+Historique conservé
+Retour au calendrier
+Besoin d’aide ?
+À GARDER EN TÊTE
+Ne pas promettre d’effacer une information déjà vue. Un trajet en cours ou confirmé nécessite son propre traitement.
+PARCOURS 5/6 · 61/82
+=== 63
+PARCOURS UTILISATEUR
+PLANCHE 62 / 82  ·  P1
+Configurer une série récurrente
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Répéter ce trajet ?
+D’abord un trajet ponctuel sélectionné
+MISE À JOUR
+À FAIRE
+Chaque mercredi jusqu’au…
+Aller uniquement ou deux demandes
+Conducteur et capacité par date
+Vacances / dates exclues
+Préparer la série
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le changement
+ÉTAPE À RÉALISER
+Chaque mercredi jusqu’au…
+Aller uniquement ou deux demandes
+Conducteur et capacité par date
+Préparer la série
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Série proposée
+Chaque date a un statut
+MISE À JOUR
+ÉTAPE SUIVANTE
+4 nov · à valider
+11 nov · à valider
+18 nov · à valider
+Retour indépendant
+Besoin d’aide ?
+À GARDER EN TÊTE
+Une série est une collection de dates à confirmer et gérer séparément, pas un accord illimité. Toujours montrer la portée et les exceptions.
+PARCOURS 5/6 · 62/82
+=== 64
+PARCOURS UTILISATEUR
+PLANCHE 63 / 82  ·  P1
+Accepter les dates d’une série
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Série à relire
+Avant d’accepter
+MISE À JOUR
+À FAIRE
+Liste des dates exactes
+Conducteur / places / rendez-vous
+Dates manquantes signalées
+Une exception peut être refusée
+Confirmer les dates
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le changement
+ÉTAPE À RÉALISER
+Liste des dates exactes
+Conducteur / places / rendez-vous
+Dates manquantes signalées
+Confirmer les dates
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Série confirmée
+Sept trajets liés
+MISE À JOUR
+ÉTAPE SUIVANTE
+Chaque date consultable
+Absence et annulation isolées
+Pause série disponible
+Modifier une date
+Besoin d’aide ?
+À GARDER EN TÊTE
+Acceptation possible en une fois si la liste complète est explicite. Générer un statut et un historique par date.
+PARCOURS 5/6 · 63/82
+=== 65
+PARCOURS UTILISATEUR
+PLANCHE 64 / 82  ·  P1
+Modifier une seule date de la série
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Mercredi 18 novembre
+Pas toute la série
+MISE À JOUR
+À FAIRE
+Absence ou heure à changer
+Date sélectionnée surlignée
+Accord requis si modalité essentielle change
+Les autres dates restent identiques
+Modifier cette date
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le changement
+ÉTAPE À RÉALISER
+Absence ou heure à changer
+Date sélectionnée surlignée
+Accord requis si modalité essentielle change
+Modifier cette date
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Date 18 nov en attente
+Série inchangée ailleurs
+MISE À JOUR
+ÉTAPE SUIVANTE
+4 nov · confirmé
+11 nov · confirmé
+18 nov · proposition
+25 nov · confirmé
+Modifier cette date
+Besoin d’aide ?
+À GARDER EN TÊTE
+Tant que l’autre n’a pas accepté, afficher `Proposition pour le 18 nov`; pas `Date mise à jour`.
+PARCOURS 5/6 · 64/82
+=== 66
+PARCOURS UTILISATEUR
+PLANCHE 65 / 82  ·  P1
+Modifier ou arrêter toutes les dates futures
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Portée de la série
+Dates futures seulement
+MISE À JOUR
+À FAIRE
+Dates touchées listées une par une
+Trajets passés verrouillés
+Nouveaux accords si modalités changent
+Option suspendre la série
+Confirmer la portée
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le changement
+ÉTAPE À RÉALISER
+Dates touchées listées une par une
+Trajets passés verrouillés
+Nouveaux accords si modalités changent
+Confirmer la portée
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Série mise à jour
+Historique conservé
+MISE À JOUR
+ÉTAPE SUIVANTE
+Dates passées inchangées
+Dates futures nouvel état
+Participants avertis
+Réactiver / arrêter
+Confirmer la portée
+Besoin d’aide ?
+À GARDER EN TÊTE
+L’écran doit montrer exactement les dates affectées et les accords encore requis avant d’appliquer le changement.
+PARCOURS 5/6 · 65/82
+=== 67
+PARCOURS UTILISATEUR
+PLANCHE 66 / 82  ·  P1
+Relier deux hubs avec autorisations
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Relier un club et une école ?
+Demande bilatérale
+MOOVEEE · OUTILS
+POINT CLÉ
+But du lien et zones concernées
+Responsables des deux hubs approuvent
+Familles choisissent leur participation
+Aucun calendrier exposé par défaut
+Proposer la liaison
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+But du lien et zones concernées
+Responsables des deux hubs approuvent
+Familles choisissent leur participation
+Proposer la liaison
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Hubs reliés
+Familles restent maîtresses
+MOOVEEE · OUTILS
+POINT CLÉ
+Tennis Club ↔ école
+Activer pour mon foyer
+Retirer l’accès
+Voir les règles
+Besoin d’aide ?
+À GARDER EN TÊTE
+Le lien entre hubs élargit les résultats autorisés; il ne donne pas accès aux comptes ou trajets des familles sans consentement.
+PARCOURS 6/6 · 66/82
+=== 68
+PARCOURS UTILISATEUR
+PLANCHE 67 / 82  ·  P1
+Afficher un résultat venant d’un autre hub
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Possibilité d’un hub relié
+Périmètre affiché explicitement
+MOOVEEE · OUTILS
+POINT CLÉ
+Hub d’origine : école
+Hub relié : club
+Famille a autorisé l’offre
+Domicile toujours approximatif
+Voir la liste
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Hub d’origine : école
+Hub relié : club
+Famille a autorisé l’offre
+Voir la liste
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Résultats combinés
+Filtres conservés
+MOOVEEE · OUTILS
+POINT CLÉ
+Origine de chaque offre
+Masquer ce hub
+Demander le contact
+Changer de périmètre
+Voir la liste
+Besoin d’aide ?
+À GARDER EN TÊTE
+La couleur seule ne suffit pas; texte et raison d’accès visibles. Ne pas faire passer le lien de hub pour une validation de confiance individuelle.
+PARCOURS 6/6 · 67/82
+=== 69
+PARCOURS UTILISATEUR
+PLANCHE 68 / 82  ·  P1
+Envoyer une demande urgente ciblée
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Besoin rapide
+SOS de trajet, pas service d’urgence
+MOOVEEE · OUTILS
+POINT CLÉ
+Date et heure limites visibles
+Destinataires : hub autorisé seulement
+Aucune adresse précise dans l’alerte
+Bouton appel famille / secours séparé
+Envoyer la demande urgente
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Date et heure limites visibles
+Destinataires : hub autorisé seulement
+Aucune adresse précise dans l’alerte
+Envoyer la demande urgente
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+SOS envoyé
+Aucune réponse garantie
+MOOVEEE · OUTILS
+POINT CLÉ
+Réponses possibles dans l’app
+Annuler la demande
+Voir alternatives
+Appeler un contact
+Besoin d’aide ?
+À GARDER EN TÊTE
+Le mot SOS ne doit pas faire croire qu’un opérateur d’urgence répond. Délai, destinataires, arrêt des notifications et absence de réponse sont explicites.
+PARCOURS 6/6 · 68/82
+=== 70
+PARCOURS UTILISATEUR
+PLANCHE 69 / 82  ·  P1
+Modérer un hub et retirer un accès
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Membre signalé
+Actions journalisées
+MOOVEEE · OUTILS
+POINT CLÉ
+Suspendre nouvelles demandes
+Protéger les trajets en cours
+Prévenir les responsables concernés
+Réexamen humain requis
+Suspendre l’accès
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Suspendre nouvelles demandes
+Protéger les trajets en cours
+Prévenir les responsables concernés
+Suspendre l’accès
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Accès suspendu
+Trajets actifs traités séparément
+MOOVEEE · OUTILS
+POINT CLÉ
+Nouvelles demandes bloquées
+Responsable actuel visible
+Contacter support
+Historique protégé
+Suspendre l’accès
+Besoin d’aide ?
+À GARDER EN TÊTE
+Une suspension ne doit ni supprimer silencieusement un enfant d’un trajet en cours ni effacer le journal d’incident. Prévoir une procédure de contestation.
+PARCOURS 6/6 · 69/82
+=== 71
+PARCOURS UTILISATEUR
+PLANCHE 70 / 82  ·  P1
+Consulter le solde Mooves et le journal
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Mes Mooves
+Solde explicable
+MOOVEEE · OUTILS
+POINT CLÉ
+Solde de départ prévu : 100
+Crédits en attente après trajets
+Transactions avec date et motif
+Pas de classement de parents
+Ouvrir le journal
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Solde de départ prévu : 100
+Crédits en attente après trajets
+Transactions avec date et motif
+Ouvrir le journal
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Journal Mooves
+Traçabilité
+MOOVEEE · OUTILS
+POINT CLÉ
+Trajet terminé · +x Mooves
+Correction · motif et date
+Crédits suspendus si contestation
+Demander vérification
+Besoin d’aide ?
+À GARDER EN TÊTE
+Le solde n’est pas un score de valeur parentale et ne doit jamais réduire l’accès à une demande de sécurité. Règles de crédit visibles.
+PARCOURS 6/6 · 70/82
+=== 72
+PARCOURS UTILISATEUR
+PLANCHE 71 / 82  ·  P1
+Créditer une contribution après le trajet
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Trajet achevé
+Pas sur une simple promesse
+MOOVEEE · OUTILS
+POINT CLÉ
+Événements de transfert traités
+Aucune contestation ouverte
+Crédit provisoire puis validé selon règle
+Deux foyers reçoivent un reçu
+Valider les Mooves
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Événements de transfert traités
+Aucune contestation ouverte
+Crédit provisoire puis validé selon règle
+Valider les Mooves
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Contribution créditée
+Solde mis à jour
+MOOVEEE · OUTILS
+POINT CLÉ
+Montant et règle affichés
+Reçu lié au trajet
+Contester une erreur
+Aucun classement
+Valider les Mooves
+Besoin d’aide ?
+À GARDER EN TÊTE
+Pas de crédit basé sur un QR ou un événement isolé. Empêcher les doublons et prévoir correction traçable.
+PARCOURS 6/6 · 71/82
+=== 73
+PARCOURS UTILISATEUR
+PLANCHE 72 / 82  ·  P2
+Gérer solde déficitaire et achat
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Solde insuffisant ?
+Option financière à valider
+MOOVEEE · OUTILS
+POINT CLÉ
+Prix et frais affichés avant paiement
+Moyen de paiement sécurisé
+Confirmation et reçu
+Utiliser bon ou acheter
+Continuer vers paiement
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Prix et frais affichés avant paiement
+Moyen de paiement sécurisé
+Confirmation et reçu
+Continuer vers paiement
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Paiement confirmé
+Historique disponible
+MOOVEEE · OUTILS
+POINT CLÉ
+Mooves ajoutés
+Facture / reçu
+Remboursement selon règles
+Support paiement
+Continuer vers paiement
+Besoin d’aide ?
+À GARDER EN TÊTE
+La partie argent exige des règles de paiement, remboursement, réconciliation et support. Elle ne doit pas bloquer un secours ni créer de dette opaque.
+PARCOURS 6/6 · 72/82
+=== 74
+PARCOURS UTILISATEUR
+PLANCHE 73 / 82  ·  P2
+Transformer un excédent en bon d’achat
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Convertir l’excédent ?
+Choix volontaire
+MOOVEEE · OUTILS
+POINT CLÉ
+Montant convertible affiché
+Partenaires disponibles
+Conditions et expiration visibles
+Garder les Mooves reste possible
+Choisir un bon
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Montant convertible affiché
+Partenaires disponibles
+Conditions et expiration visibles
+Choisir un bon
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Bon disponible
+Échange enregistré
+MOOVEEE · OUTILS
+POINT CLÉ
+Code utilisable
+Date et conditions
+Partager / utiliser
+Historique
+Choisir un bon
+Besoin d’aide ?
+À GARDER EN TÊTE
+Ne pas convertir automatiquement; afficher la valeur, les conditions et l’effet sur le solde avant validation.
+PARCOURS 6/6 · 73/82
+=== 75
+PARCOURS UTILISATEUR
+PLANCHE 74 / 82  ·  P0
+Comprendre l’état d’une notification
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Message envoyé
+État technique et accord séparés
+MOOVEEE · OUTILS
+POINT CLÉ
+Envoyé à 16 h 31
+Reçu si confirmation disponible
+Consulté à 16 h 42
+Aucun accord donné
+Appeler si urgent
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Envoyé à 16 h 31
+Reçu si confirmation disponible
+Consulté à 16 h 42
+Appeler si urgent
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Action recommandée
+Appel ou attente
+MOOVEEE · OUTILS
+POINT CLÉ
+Accord explicite requis
+Échéance visible
+Renvoyer sans spam
+Modifier canal
+Besoin d’aide ?
+À GARDER EN TÊTE
+La lecture ne signifie pas compréhension ou consentement; jamais libérer une place sur un simple accusé de lecture.
+PARCOURS 6/6 · 74/82
+=== 76
+PARCOURS UTILISATEUR
+PLANCHE 75 / 82  ·  P2
+Relire et corriger une demande dictée
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Résumé vocal
+Toutes les valeurs à vérifier
+MOOVEEE · OUTILS
+POINT CLÉ
+Enfant · Emma
+Jour · mercredi
+Heure · 16 h 15
+Lieu · entrée de l’école
+Corriger puis publier
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Enfant · Emma
+Jour · mercredi
+Heure · 16 h 15
+Corriger puis publier
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Demande relue
+Enregistrée uniquement après validation
+MOOVEEE · OUTILS
+POINT CLÉ
+Transcription modifiable
+Micro fermé ensuite
+Données vocales selon politique
+Publier / enregistrer brouillon
+Besoin d’aide ?
+À GARDER EN TÊTE
+La reconnaissance vocale peut mal entendre enfant, lieu ou heure. Aucune publication ni réservation automatique par dictée.
+PARCOURS 6/6 · 75/82
+=== 77
+PARCOURS UTILISATEUR
+PLANCHE 76 / 82  ·  P2
+Gérer le code QR de transfert
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Mon code du trajet
+Usage unique et durée limitée
+MOOVEEE · OUTILS
+POINT CLÉ
+Code lié au trajet et au transfert
+Expire automatiquement
+Ne révèle pas d’autres trajets
+Bouton code manuel alternatif
+Afficher le code
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Code lié au trajet et au transfert
+Expire automatiquement
+Ne révèle pas d’autres trajets
+Afficher le code
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+QR utilisé
+Événement à confirmer par les deux
+MOOVEEE · OUTILS
+POINT CLÉ
+Heure du scan
+Qui a scanné
+Confirmation receveur
+Erreur / nouveau code
+Afficher le code
+Besoin d’aide ?
+À GARDER EN TÊTE
+Le code ne remplace ni l’autorisation préalable, ni la présence de l’adulte, ni la confirmation de réception.
+PARCOURS 6/6 · 76/82
+=== 78
+PARCOURS UTILISATEUR
+PLANCHE 77 / 82  ·  P2
+Arrêter la localisation en direct
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Partage actif
+Contrôle visible en permanence
+MOOVEEE · OUTILS
+POINT CLÉ
+Segment en cours
+Adultes qui voient la position
+Temps de dernière mise à jour
+Arrêt à remise / fin / annulation
+Arrêter maintenant
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Segment en cours
+Adultes qui voient la position
+Temps de dernière mise à jour
+Arrêter maintenant
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Partage arrêté
+Reste du trajet inchangé
+MOOVEEE · OUTILS
+POINT CLÉ
+Heure d’arrêt
+Dernier point n’est pas position actuelle
+Continuer sans GPS
+Voir confidentialité
+Besoin d’aide ?
+À GARDER EN TÊTE
+Arrêter automatiquement et supprimer la visibilité après le besoin. Une position absente ne bloque pas les confirmations manuelles.
+PARCOURS 6/6 · 77/82
+=== 79
+PARCOURS UTILISATEUR
+PLANCHE 78 / 82  ·  P0
+Faire fonctionner le mode accessible
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Réglages d’accessibilité
+Conçu pour l’usage pressé
+MOOVEEE · OUTILS
+POINT CLÉ
+Texte clair et boutons larges
+Contraste et labels textuels
+Pas d’état indiqué par la couleur seule
+Lecture écran et langue choisie
+Choisir mes réglages
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Texte clair et boutons larges
+Contraste et labels textuels
+Pas d’état indiqué par la couleur seule
+Choisir mes réglages
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Interface adaptée
+Même sécurité fonctionnelle
+MOOVEEE · OUTILS
+POINT CLÉ
+Réduire animation
+Augmenter texte
+Langue
+Contacter support
+Besoin d’aide ?
+À GARDER EN TÊTE
+Le parent doit pouvoir accomplir les actions critiques d’une main et sans interpréter une carte seule. Tester avec des familles aux habitudes numériques variées.
+PARCOURS 6/6 · 78/82
+=== 80
+PARCOURS UTILISATEUR
+PLANCHE 79 / 82  ·  P0
+Consulter le tableau du gestionnaire de hub
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Gestion du hub
+Accès minimal aux données
+MOOVEEE · OUTILS
+POINT CLÉ
+Membres et invitations
+Signalements à traiter
+Offres publiées avec visibilité autorisée
+Aucune carte des domiciles privés
+Ouvrir une demande
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Membres et invitations
+Signalements à traiter
+Offres publiées avec visibilité autorisée
+Ouvrir une demande
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Vue hub
+Données minimisées
+MOOVEEE · OUTILS
+POINT CLÉ
+Membres actifs
+Demandes non résolues
+Statistiques agrégées
+Exporter selon autorisation
+Besoin d’aide ?
+À GARDER EN TÊTE
+Les rapports de trajet sont individuels uniquement quand autorisés; les indicateurs d’impact sont agrégés et ne réidentifient pas les enfants.
+PARCOURS 6/6 · 79/82
+=== 81
+PARCOURS UTILISATEUR
+PLANCHE 80 / 82  ·  P1
+Voir les indicateurs collectifs anonymisés
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Impact du hub
+Tendances, pas personnes
+MOOVEEE · OUTILS
+POINT CLÉ
+Nombre de trajets terminés
+Distance partagée estimée
+Émissions estimées · méthode affichée
+Taille minimale de groupe avant affichage
+Voir la période
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Nombre de trajets terminés
+Distance partagée estimée
+Émissions estimées · méthode affichée
+Voir la période
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Résumé collectif
+Période sélectionnée
+MOOVEEE · OUTILS
+POINT CLÉ
+Valeurs arrondies
+Méthode consultable
+Pas de suivi individuel
+Exporter si autorisé
+Besoin d’aide ?
+À GARDER EN TÊTE
+Afficher la méthode et l’incertitude des estimations. Aucun trajet individuel, adresse ou enfant dans le tableau agrégé.
+PARCOURS 6/6 · 80/82
+=== 82
+PARCOURS UTILISATEUR
+PLANCHE 81 / 82  ·  P0
+Gérer les données et supprimer un compte
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Vie privée
+Contrôles compréhensibles
+MOOVEEE · OUTILS
+POINT CLÉ
+Voir données du foyer
+Télécharger mes informations
+Retirer un consentement optionnel
+Demander suppression / fermer compte
+Gérer mes données
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Voir données du foyer
+Télécharger mes informations
+Retirer un consentement optionnel
+Gérer mes données
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Demande enregistrée
+Accusé et suivi
+MOOVEEE · OUTILS
+POINT CLÉ
+Accès révoqué selon étape
+Trajets en cours traités d’abord
+Date de suppression indiquée
+Contacter responsable données
+Besoin d’aide ?
+À GARDER EN TÊTE
+La suppression doit suivre une politique validée et conserver seulement ce qui est nécessaire aux obligations applicables; expliquer délais et limites sans promesse générique.
+PARCOURS 6/6 · 81/82
+=== 83
+PARCOURS UTILISATEUR
+PLANCHE 82 / 82  ·  P0
+Se préparer à un trajet sans notification
+Accès au foyer
+Besoin & recherche
+Proposer une place
+Jour du trajet
+Ajuster & répéter
+Vie du hub
+9:41
+●  ◔  ▰
+ÉCRAN 1 · AVANT
+Un message n’est pas consulté
+Plan B accessible
+MOOVEEE · OUTILS
+POINT CLÉ
+Coordonnées du trajet réservé
+Heure limite de confirmation
+Appel direct et adulte secours
+Pas de réponse : rechercher autre solution
+Appeler l’adulte
+Besoin d’aide ?
+9:41
+●  ◔  ▰
+ÉCRAN 2 · ACTION
+Votre prochaine étape
+Le hub
+ÉTAPE À RÉALISER
+Coordonnées du trajet réservé
+Heure limite de confirmation
+Appel direct et adulte secours
+Appeler l’adulte
+Chaque choix reste modifiable
+9:41
+●  ◔  ▰
+ÉCRAN 3 · APRÈS
+Solution de secours
+État visible
+MOOVEEE · OUTILS
+POINT CLÉ
+Appel tenté / heure
+Plan initial encore ou plus valide
+Incident ouvert si enfant pris en charge
+Étape suivante claire
+Appeler l’adulte
+Besoin d’aide ?
+À GARDER EN TÊTE
+Aucune fonction critique ne doit supposer que push, SMS, accusé de lecture ou GPS fonctionne toujours.
+PARCOURS 6/6 · 82/82

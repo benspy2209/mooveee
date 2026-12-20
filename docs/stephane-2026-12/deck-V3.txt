@@ -1,0 +1,1533 @@
+=== 1
+Parcours utilisateur
+L'accueil adaptatif · modèle visuel de toutes les planches
+91 planches, 6 parcours, une seule famille et un mode vocal intégré, du premier code d'invitation à la fin de saison.
+Trouver une place
+Proposer une place
+Dire ma demande
+VERSION 2 · DÉCEMBRE 2026
+=== 2
+Une famille, un jeudi, un fil horaire
+Toutes les planches racontent la même histoire. Les horaires se tiennent du début à la fin.
+M
+Marc
+Papa d'Emma et Léo. Travaille jusqu'à 18 h.
+J
+Julie
+Co-responsable. Reçoit Emma à 18 h 20.
+E
+Emma · 9 ans
+Tennis le jeudi 17 h–18 h. Rehausseur.
+L
+Léo · 6 ans
+Natation le jeudi 17 h 30.
+S
+Sophie
+Maman de Tom. Conduit l'aller.
+T
+Thomas
+Papa de Nora, voisin. Fait le retour.
+G
+Josée
+Mamie. Adulte de secours.
+A
+Anne
+Gestionnaire du Tennis Club.
+JEUDI 26 NOVEMBRE
+16:30
+Garderie
+confie Emma à Sophie
+16:50
+Club
+Sophie confie Emma au moniteur
+17:00
+Cours
+10 min de marge
+18:05
+Club
+le moniteur confie Emma à Thomas
+18:20
+Maison
+Thomas confie Emma à Julie
+=== 3
+Six parcours
+1
+Accès au foyer
+Du téléchargement au foyer prêt : le calendrier du foyer d'abord, les cercles de confiance ensuite.
+Planches 1–12 · 12 planches
+2
+Besoin & recherche
+Marc dit son besoin, à la voix ou au doigt. Mooveee cherche au club et dans le quartier.
+Planches 13–32 · 20 planches · 6 vocales
+3
+Proposer une place
+Sophie propose sa place, puis les deux familles construisent un accord vérifiable.
+Planches 33–47 · 15 planches · 1 vocale
+4
+Jour du trajet
+Le jeudi 26 novembre, de la garderie au club, puis du club à la maison.
+Planches 48–65 · 18 planches · 1 vocale
+5
+Ajuster & répéter
+Changer un accord, garder un lien de confiance, répéter un trajet jusqu'aux vacances.
+Planches 66–77 · 12 planches · 2 vocales
+6
+Vie du cercle
+Cercles reliés, demande urgente, Mooves, accessibilité, données et impact collectif.
+Planches 78–91 · 14 planches · 1 vocale
+=== 4
+Le mode vocal, partout où il fait gagner du temps
+La voix prépare, le parent confirme. Elle remplit le même formulaire que le doigt, et rien n'est publié, réservé ou modifié sans relecture.
+14
+Dicter son besoin en une phrase
+15
+Relire ce que Mooveee a compris
+16
+Transformer la demande dictée en fiche anonymisée
+17
+Traiter les préférences dites à l'oral
+18
+Choisir où chercher : club, quartier ou les deux
+31
+Demander de l'aide au cercle, à la voix
+33
+Sophie dicte son offre
+56
+Annoncer un retard hors marge, à la voix
+69
+Petit retard dans la marge, à la voix
+73
+Créer une série à la voix
+80
+Demande urgente ciblée, à la voix
+Et dans chaque écran clé : le bouton micro du header (accueil, recherche, annulation, modification) et la commande vocale du mode accessible.
+=== 5
+1
+Accès au foyer
+Du téléchargement au foyer prêt : le calendrier du foyer d'abord, les cercles de confiance ensuite.
+01
+Télécharger Mooveee et créer son compte
+02
+Créer le foyer et choisir les responsables
+03
+Julie accepte de rejoindre le foyer
+04
+Créer une fiche enfant minimale
+05
+Remplir le calendrier du foyer
+06
+Désigner les adultes autorisés
+07
+Organiser son foyer, même seul
+08
+Rejoindre le cercle de son club
+09
+Le club valide l'accès de Marc
+10
+Choisir ses cercles : club et quartier
+11
+Créer un cercle de quartier
+12
+Régler confidentialité, localisation et micro
+=== 6
+AVANT
+APRÈS
+PARCOURS 1 · ACCÈS AU FOYER
+P0 · essentiel
+Télécharger Mooveee et créer son compte
+Planche 01 / 91
+Marc installe l'app librement, sans invitation. Téléphone et courriel vérifiés : son foyer reste privé.
+Vérifier mes coordonnées
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Pas de profil public. Rien n'est visible par d'autres familles tant que Marc ne rejoint pas un cercle. Pas de pièce d'identité par défaut.
+=== 7
+AVANT
+APRÈS
+PARCOURS 1 · ACCÈS AU FOYER
+P0 · essentiel
+Créer le foyer et choisir les responsables
+Planche 02 / 91
+Marc crée le foyer et invite Julie comme co-responsable. Chacun a des droits explicites.
+Inviter Julie
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Seul un adulte qui a le droit d'agir pour ce foyer peut confirmer un trajet. Les désaccords de garde restent entre les adultes concernés.
+=== 8
+AVANT
+APRÈS
+PARCOURS 1 · ACCÈS AU FOYER
+P0 · essentiel
+Julie accepte de rejoindre le foyer
+Planche 03 / 91
+Nouveau : la co-responsable valide elle-même son entrée et voit les droits qu'on lui propose.
+Rejoindre le foyer
+J
+Sur le téléphone de Julie
+À GARDER EN TÊTE
+Un co-responsable n'est jamais ajouté sans son accord. Il peut refuser ou quitter le foyer à tout moment.
+=== 9
+AVANT
+APRÈS
+PARCOURS 1 · ACCÈS AU FOYER
+P0 · essentiel
+Créer une fiche enfant minimale
+Planche 04 / 91
+Prénom, activité, besoin de siège. Rien de médical, rien de visible hors des trajets concernés.
+Enregistrer la fiche
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Ne collecter ni diagnostic ni détail médical sans nécessité démontrée. Le prénom n'apparaît dans aucune demande, offre ou recherche : il est révélé aux seuls adultes du trajet, avec la proposition de trajet.
+=== 10
+AVANT
+APRÈS
+PARCOURS 1 · ACCÈS AU FOYER
+P0 · essentiel
+Remplir le calendrier du foyer
+Planche 05 / 91
+Marc ajoute les activités de la semaine. Pour chaque aller et retour, le foyer note qui s'en charge.
+Ajouter une activité
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Le calendrier reste privé au foyer. Un trajet sans solution s'affiche « à organiser » : c'est seulement là que Mooveee propose de chercher ailleurs.
+=== 11
+AVANT
+APRÈS
+PARCOURS 1 · ACCÈS AU FOYER
+P0 · essentiel
+Désigner les adultes autorisés
+Planche 06 / 91
+Qui peut recevoir Emma ? Le foyer décide, trajet par trajet. Mamie Josée devient adulte de secours.
+Ajouter Mamie Josée
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Un lien dans Mooveee ne vaut jamais autorisation de récupérer un enfant. L'autorisation porte sur un rôle et un trajet.
+=== 12
+AVANT
+APRÈS
+PARCOURS 1 · ACCÈS AU FOYER
+P1 · ensuite
+Organiser son foyer, même seul
+Planche 07 / 91
+Rappels, qui conduit, prochain trajet : Mooveee est utile dès le premier jour, sans autre famille dans l'app.
+Ajouter une activité
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Le mode Solo répond au démarrage à froid : l'app est utile avant le réseau. Rien n'est partagé tant que Marc ne publie pas.
+=== 13
+AVANT
+APRÈS
+PARCOURS 1 · ACCÈS AU FOYER
+P0 · essentiel
+Rejoindre le cercle de son club
+Planche 08 / 91
+Quand le foyer n'a pas de solution, Marc entre le code du Tennis Club. Il voit ce que le cercle ouvre, et ce qu'il n'ouvre pas.
+Ouvrir l'invitation
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Un code valide prouve l'invitation, pas l'identité du parent ni son droit d'agir pour chaque enfant.
+=== 14
+AVANT
+APRÈS
+PARCOURS 1 · ACCÈS AU FOYER
+P0 · essentiel
+Le club valide l'accès de Marc
+Planche 09 / 91
+Anne, gestionnaire du Tennis Club, confirme que Marc est bien parent d'une élève. Elle ne voit aucun trajet.
+Approuver Marc
+A
+Sur le téléphone de Anne
+À GARDER EN TÊTE
+Le gestionnaire valide l'accès au cercle, pas les itinéraires des familles. Toute validation est journalisée et révocable.
+=== 15
+AVANT
+APRÈS
+PARCOURS 1 · ACCÈS AU FOYER
+P0 · essentiel
+Choisir ses cercles : club et quartier
+Planche 10 / 91
+Marc active le cercle officiel du club et le cercle de son quartier. Il voit toujours où il cherche.
+Activer mes cercles
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Cercle officiel = géré par un club ou une école. Cercle de quartier = créé par des parents. Le périmètre actif est affiché avant chaque recherche.
+=== 16
+AVANT
+APRÈS
+PARCOURS 1 · ACCÈS AU FOYER
+P1 · ensuite
+Créer un cercle de quartier
+Planche 11 / 91
+Nouveau : sans invitation d'un club, un parent crée un cercle pour ses voisins et les invite par lien ou QR.
+Créer le cercle
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Un cercle de quartier n'a pas la validation d'un club : il l'affiche clairement. Son créateur valide les entrées et peut transmettre ce rôle.
+=== 17
+AVANT
+APRÈS
+PARCOURS 1 · ACCÈS AU FOYER
+P0 · essentiel
+Régler confidentialité, localisation et micro
+Planche 12 / 91
+Carte approximative, position en direct coupée, micro demandé seulement au premier usage du mode vocal.
+Enregistrer mes choix
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Chaque permission est demandée au moment où elle sert. Expliquer qui voit quoi, quand cela s'arrête et ce qui est conservé.
+=== 18
+2
+Besoin & recherche
+Marc dit son besoin, à la voix ou au doigt. Mooveee cherche au club et dans le quartier.
+13
+L'accueil met en avant le prochain trajet
+14
+Dicter son besoin en une phrase
+15
+Relire ce que Mooveee a compris
+16
+Transformer la demande dictée en fiche anonymisée
+17
+Traiter les préférences dites à l'oral
+18
+Choisir où chercher : club, quartier ou les deux
+19
+Sans la voix : choisir le sens du trajet
+20
+Sélectionner les enfants concernés
+21
+Décider si la fratrie voyage ensemble
+22
+Définir une fenêtre horaire réaliste
+23
+Choisir des points de rendez-vous clairs
+24
+Trajet direct ou relais
+25
+Vérifier les demandes avant publication
+26
+Suivre une recherche en cours
+27
+Lire le macaron de compatibilité
+28
+Explorer carte et liste sans exposer le domicile
+29
+Ouvrir le détail d'une possibilité
+30
+Retour : aucun résultat dans le club
+31
+Demander de l'aide au cercle, à la voix
+32
+Recevoir une réponse du cercle
+=== 19
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P0 · essentiel
+L'accueil met en avant le prochain trajet
+Planche 13 / 91
+L'accueil part de la prochaine activité. L'aller et le retour sont deux trajets suivis séparément.
+Dire ma demande
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Aucune information du calendrier n'est publiée sans action du parent. Le micro et la saisie au doigt mènent au même formulaire.
+=== 20
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P1 · ensuite
+Vocal
+Dicter son besoin en une phrase
+Planche 14 / 91
+Marc parle comme à un ami. Mooveee transcrit en direct, sans rien publier.
+J'ai fini
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+La voix remplit le même formulaire que la saisie. Aucune demande n'est publiée sans relecture et confirmation.
+=== 21
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P1 · ensuite
+Vocal
+Relire ce que Mooveee a compris
+Planche 15 / 91
+Chaque valeur déduite est surlignée. Ce qui est incertain est demandé, jamais deviné.
+Corriger à la voix
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+La reconnaissance vocale peut mal entendre un prénom, un lieu ou une heure. Un champ incertain bloque la publication tant qu'il n'est pas confirmé.
+=== 22
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P1 · ensuite
+Vocal
+Transformer la demande dictée en fiche anonymisée
+Planche 16 / 91
+Ce que Marc a dit reste chez lui. Les autres familles voient une fiche neutre : « Enfant 1 », des zones et des horaires.
+Voir la fiche publique
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Le prénom, l'adresse et les préférences dictées ne sortent dans aucune demande ni aucun résultat. Le prénom n'est révélé qu'aux adultes du trajet, avec la proposition de trajet.
+=== 23
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P1 · ensuite
+Vocal
+Traiter les préférences dites à l'oral
+Planche 17 / 91
+Marc a ajouté « une conductrice, quelqu'un que je connais ». Mooveee les range en critères privés, chacun avec sa règle.
+Garder ces critères
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Règle à valider : une préférence orale n'est jamais publiée ni donnée comme motif à l'autre famille. Mooveee ne déduit pas le genre d'un conducteur : il ne trie que sur ce que chacun a déclaré, et ne masque aucune piste sans le dire.
+=== 24
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P1 · ensuite
+Vocal
+Choisir où chercher : club, quartier ou les deux
+Planche 18 / 91
+La demande dictée précisait « au club ou dans le quartier ». Marc confirme le périmètre avant toute diffusion.
+Chercher dans les deux
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Le périmètre est toujours visible avant l'envoi. Élargir à un autre cercle est un choix explicite, jamais automatique.
+=== 25
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P0 · essentiel
+Sans la voix : choisir le sens du trajet
+Planche 19 / 91
+Le même besoin, au doigt. Cocher aller et retour prépare deux demandes liées, pas une réservation unique.
+Valider aller + retour
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Le parent peut organiser un seul sens et revenir à l'autre plus tard. Chaque sens garde son propre statut.
+=== 26
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P0 · essentiel
+Sélectionner les enfants concernés
+Planche 20 / 91
+Seuls les enfants du foyer apparaissent. Léo a natation à la même heure, ailleurs.
+Emma seulement
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Le choix « ensemble / séparément » n'apparaît que si plusieurs enfants sont sélectionnés.
+=== 27
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P0 · essentiel
+Décider si la fratrie voyage ensemble
+Planche 21 / 91
+Si Marc ajoute Léo : destinations différentes, donc deux demandes liées plutôt qu'un seul trajet.
+Deux demandes liées
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Une seule place libre n'est jamais présentée comme une solution pour deux enfants.
+=== 28
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P0 · essentiel
+Définir une fenêtre horaire réaliste
+Planche 22 / 91
+Sortie de garderie à 16 h 30, arrivée avant 16 h 50 : dix minutes de marge avant le cours.
+Valider la fenêtre
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Séparer l'heure exigée de l'estimation de route. Ne jamais garantir une heure si le trafic n'est pas connu.
+=== 29
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P0 · essentiel
+Choisir des points de rendez-vous clairs
+Planche 23 / 91
+Départ : sortie de la garderie. Arrivée : accueil du club. Des lieux publics, nommés précisément.
+Choisir les points
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+« Près du club » n'est pas une adresse utilisable. Éviter les arrêts dangereux ou ambigus ; le parent choisit le point final.
+=== 30
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P0 · essentiel
+Trajet direct ou relais
+Planche 24 / 91
+Direct par défaut. Un relais n'est possible qu'avec un adulte nommé à chaque bout.
+Trajet direct
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Tout relais nomme qui reprend l'enfant, où et quand. Pilote : un seul transfert planifié, jamais de segment sans adulte responsable.
+=== 31
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P0 · essentiel
+Vérifier les demandes avant publication
+Planche 25 / 91
+Un seul écran pour relire l'aller et le retour, et savoir exactement qui les verra.
+Publier les 2 demandes
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Afficher à qui la demande sera visible. Revenir modifier sans perdre la saisie, qu'elle vienne de la voix ou du doigt.
+=== 32
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P0 · essentiel
+Suivre une recherche en cours
+Planche 26 / 91
+Mooveee cherche dans les deux cercles. L'aller trouve vite, le retour pas encore.
+Voir les possibilités
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Une demande envoyée n'est ni une réponse ni une offre. Afficher l'heure de la dernière mise à jour.
+=== 33
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P0 · essentiel
+Lire le macaron de compatibilité
+Planche 27 / 91
+Deux axes : détour et écart horaire. Au-delà de 15 minutes d'écart, la piste est exclue, quel que soit le détour.
+Voir Sophie
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Le macaron montre un compromis de trajet, jamais la fiabilité d'une personne. Le delta temps est éliminatoire : il n'est pas un critère parmi d'autres.
+=== 34
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P0 · essentiel
+Explorer carte et liste sans exposer le domicile
+Planche 28 / 91
+Les repères sont arrondis : on voit une zone, jamais une adresse. La liste montre les mêmes résultats.
+Passer à la liste
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Le zoom ne dévoile jamais une coordonnée privée. Carte et liste utilisent les mêmes résultats et les mêmes filtres.
+=== 35
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P0 · essentiel
+Ouvrir le détail d'une possibilité
+Planche 29 / 91
+Sophie fait déjà ce trajet avec son propre enfant. Elle a une place et un rehausseur.
+Demander le contact
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Le parent voit tout le trajet proposé et qui en est responsable. Rien n'est supposé couvert sans accord.
+=== 36
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P0 · essentiel
+Retour : aucun résultat dans le club
+Planche 30 / 91
+Personne au club ne fait le retour vers le quartier. Mooveee propose des pistes, sans changer la demande.
+Prévenir le quartier
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Ne pas culpabiliser, ne pas modifier la destination en silence. La demande d'origine est conservée.
+=== 37
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P1 · ensuite
+Vocal
+Demander de l'aide au cercle, à la voix
+Planche 31 / 91
+Marc dicte un message court. Mooveee retire le détail privé avant l'envoi.
+Envoyer au quartier
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Ne jamais diffuser le domicile ni le détail de l'enfant à tout le cercle. Afficher les destinataires et l'échéance.
+=== 38
+AVANT
+APRÈS
+PARCOURS 2 · BESOIN & RECHERCHE
+P1 · ensuite
+Recevoir une réponse du cercle
+Planche 32 / 91
+Thomas, un voisin, rentre du même cours vers le quartier. Sa réponse devient une piste, pas une réservation.
+Demander le contact
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Une réponse solidaire n'est ni un contact accepté, ni une place disponible, ni un trajet réservé.
+=== 39
+3
+Proposer une place
+Sophie propose sa place, puis les deux familles construisent un accord vérifiable.
+33
+Sophie dicte son offre
+34
+Publier volontairement un trajet
+35
+Déclarer places et siège adapté
+36
+Vérifier ce que les familles verront
+37
+Recevoir une demande côté conducteur
+38
+Accepter, demander une précision ou refuser
+39
+Demander l'ouverture du contact
+40
+Accepter ou refuser le contact
+41
+Continuer après un refus ou un silence
+42
+Discuter, puis revenir à l'accord
+43
+Construire la proposition structurée
+44
+Relire le même récapitulatif des deux côtés
+45
+Finaliser la réservation
+46
+Gérer un conflit de place ou une expiration
+47
+Participer aux frais du trajet
+=== 40
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P1 · ensuite
+Vocal
+Sophie dicte son offre
+Planche 33 / 91
+Sophie fait déjà le trajet. Elle le dit en une phrase ; Mooveee prépare une offre qu'elle relira.
+Relire l'offre
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Un trajet du calendrier n'est jamais publié seul. La voix prépare un brouillon, la publication reste un geste explicite.
+=== 41
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P0 · essentiel
+Publier volontairement un trajet
+Planche 34 / 91
+Sophie choisit le trajet, la période et le cercle. Son calendrier reste privé.
+Enregistrer le brouillon
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Le conducteur contrôle ce qui est partagé, vers quel cercle et pour quelle période. Jamais d'import de tout le calendrier.
+=== 42
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P0 · essentiel
+Déclarer places et siège adapté
+Planche 35 / 91
+Une place utilisable, pas seulement libre : rehausseur fourni et installé par Sophie.
+Confirmer ma capacité
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+En Belgique, un enfant de moins de 1,35 m voyage dans un dispositif adapté. Une offre sans siège convenu n'est pas compatible.
+=== 43
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P0 · essentiel
+Vérifier ce que les familles verront
+Planche 36 / 91
+Aperçu exact de l'offre côté parent : zone de départ, horaire et le prénom d'usage de Sophie, sans aucun prénom d'enfant.
+Publier l'offre
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+L'offre reste modifiable tant qu'aucune demande n'est en cours. Ensuite, la version négociée est préservée.
+=== 44
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P0 · essentiel
+Recevoir une demande côté conducteur
+Planche 37 / 91
+Sophie voit juste assez pour décider : un enfant, un horaire compatible, un besoin de siège.
+Examiner la demande
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Montrer assez pour décider sans exposer l'enfant ni l'adresse du foyer.
+=== 45
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P0 · essentiel
+Accepter, demander une précision ou refuser
+Planche 38 / 91
+Trois réponses distinctes. Un oui ouvre la discussion, il ne réserve rien.
+Je peux discuter
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Une réponse positive ouvre une négociation, pas une réservation. Un refus ne supprime pas la demande du parent.
+=== 46
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P0 · essentiel
+Demander l'ouverture du contact
+Planche 39 / 91
+Marc demande à Sophie d'échanger. Les coordonnées restent cachées tant qu'elle n'a pas accepté.
+Envoyer la demande
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+L'accord au contact est séparé de l'accord de transport. Le silence ne déclenche pas de relances sans fin.
+=== 47
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P0 · essentiel
+Accepter ou refuser le contact
+Planche 40 / 91
+Sophie choisit le canal : chat Mooveee, et son téléphone si elle le souhaite.
+Accepter le contact
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Les coordonnées externes ne s'affichent que sur choix explicite. Accepter le contact ne réserve rien.
+=== 48
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P0 · essentiel
+Continuer après un refus ou un silence
+Planche 41 / 91
+Si Sophie ne répond pas à temps, la demande expire proprement et la recherche reprend.
+Voir les autres pistes
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Le refus ne bloque pas la recherche. À l'expiration, l'attente est retirée et toute capacité éventuelle est libérée.
+=== 49
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P0 · essentiel
+Discuter, puis revenir à l'accord
+Planche 42 / 91
+Marc et Sophie se mettent d'accord dans le chat. Le récapitulatif dans Mooveee reste la seule version de référence.
+Préparer le récapitulatif
+M
+Sur les téléphones de Marc et Sophie
+À GARDER EN TÊTE
+Mooveee ne lit pas les échanges externes. Tout ce qui compte doit finir dans le récapitulatif.
+=== 50
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P0 · essentiel
+Construire la proposition structurée
+Planche 43 / 91
+Chaque étape a un adulte responsable : la garderie confie Emma, Sophie la conduit, le moniteur l'accueille.
+Envoyer à Sophie
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Aucune donnée essentielle ne reste implicite. Qui confie, qui conduit, qui reçoit : chaque relais est nommé. C'est ici que le prénom de l'enfant est révélé au conducteur.
+=== 51
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P0 · essentiel
+Relire le même récapitulatif des deux côtés
+Planche 44 / 91
+Marc et Sophie valident exactement la même version. Une modification annule les accords concernés.
+Confirmer mon accord
+M
+Sur les téléphones de Marc et Sophie
+À GARDER EN TÊTE
+Chaque accord est lié à un numéro de version. Une modification invalide les confirmations concernées.
+=== 52
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P0 · essentiel
+Finaliser la réservation
+Planche 45 / 91
+La place est rebloquée au moment de réserver. Les deux foyers reçoivent la confirmation.
+Réserver la place
+M
+Sur les téléphones de Marc et Sophie
+À GARDER EN TÊTE
+N'afficher « Réservé » qu'après deux accords valides et la place bloquée. Jamais de trajet en double.
+=== 53
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P0 · essentiel
+Gérer un conflit de place ou une expiration
+Planche 46 / 91
+Si la place part ailleurs avant la réservation, aucune fausse confirmation : la demande revient en recherche.
+Chercher une alternative
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Libérer les places expirées, afficher l'heure d'expiration, ne jamais laisser une offre bloquée par une demande silencieuse.
+=== 54
+AVANT
+APRÈS
+PARCOURS 3 · PROPOSER UNE PLACE
+P1 · ensuite
+Participer aux frais du trajet
+Planche 47 / 91
+Nouveau : la participation suit l'indemnité kilométrique belge. Sophie reçoit des Mooves, jamais d'argent liquide.
+Valider la participation
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Règle à valider : 0,43 €/km, 10 Mooves = 1 €, frais de service de 15 %. Le conducteur est crédité en Mooves, convertibles en bons partenaires.
+=== 55
+4
+Jour du trajet
+Le jeudi 26 novembre, de la garderie au club, puis du club à la maison.
+48
+Ouvrir la fiche du jour
+49
+Arriver au rendez-vous
+50
+Confirmer la prise en charge
+51
+Partager sa progression (facultatif)
+52
+Suivre l'itinéraire convenu
+53
+Le QR, une aide et pas une preuve
+54
+Arriver au club et confier Emma
+55
+Le conducteur n'est pas là
+56
+Annoncer un retard hors marge, à la voix
+57
+Retour : récupérer Emma au club
+58
+Recevoir Emma à la maison
+59
+Le receveur est absent
+60
+Annuler avant la prise en charge (conducteur)
+61
+Annuler côté parent : Emma est malade
+62
+Panne ou urgence après la prise en charge
+63
+Continuer sans réseau ni batterie
+64
+Clore la journée et son journal
+65
+Signaler un incident et bloquer
+=== 56
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Ouvrir la fiche du jour
+Planche 48 / 91
+Jeudi 26 novembre. Aller avec Sophie, retour avec Thomas : deux trajets, deux responsables.
+Voir les étapes
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Toujours afficher l'adulte actuellement responsable et la prochaine transition. Le calendrier seul n'est pas le registre de transfert.
+=== 57
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Arriver au rendez-vous
+Planche 49 / 91
+Sophie arrive à la garderie. Elle se déclare présente ; Emma est encore sous la garde de l'école.
+Je suis arrivée
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Présence déclarée n'est pas prise en charge. Le responsable ne change pas tant que l'enfant n'est pas effectivement confié.
+=== 58
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Confirmer la prise en charge
+Planche 50 / 91
+La garderie confie Emma à Sophie, autorisée par Marc auprès de l'école. Le responsable change à cet instant.
+Emma est avec moi
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+L'app ne voit pas l'enfant : elle enregistre qui déclare. L'école applique sa propre liste d'adultes autorisés ; l'autre parent reçoit l'événement et peut signaler une erreur.
+=== 59
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P2 · plus tard
+Partager sa progression (facultatif)
+Planche 51 / 91
+Sophie peut partager sa position pendant ce seul trajet. Elle peut refuser sans rien annuler.
+Partager ce trajet
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Jamais de suivi permanent. Position limitée au segment, aux adultes du trajet, arrêt automatique à la remise.
+=== 60
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Suivre l'itinéraire convenu
+Planche 52 / 91
+Les points exacts sont visibles par les adultes du trajet. Tout changement de lieu passe par un nouvel accord.
+Ouvrir l'itinéraire
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Changer de destination ou de point de remise, c'est modifier l'accord : il faut de nouveaux accords.
+=== 61
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P2 · plus tard
+Le QR, une aide et pas une preuve
+Planche 53 / 91
+À la remise, un code temporaire évite les erreurs de saisie. La confirmation humaine reste obligatoire.
+Scanner le code
+M
+Sur les téléphones de Marc et Sophie
+À GARDER EN TÊTE
+Un QR ne prouve ni l'identité, ni la présence, ni la remise. Prévoir un code verbal et tracer qui confirme.
+=== 62
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Arriver au club et confier Emma
+Planche 54 / 91
+16 h 50 : Sophie confie Emma au moniteur. Le trajet aller se termine, le cours peut commencer.
+Emma confiée au club
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+La remise à l'accueil du club clôt l'aller. Si le club confirme dans l'app (cercle officiel), c'est un événement séparé et autorisé.
+=== 63
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Le conducteur n'est pas là
+Planche 55 / 91
+16 h 40, pas de Sophie. Emma reste à la garderie : rien ne change de mains sans quelqu'un pour la recevoir.
+Appeler Sophie
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Une absence ne transfère aucune responsabilité. Pas de clôture automatique, pas de remise implicite.
+=== 64
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Vocal
+Annoncer un retard hors marge, à la voix
+Planche 56 / 91
+Sophie conduit : elle annonce son retard sans toucher l'écran. +15 min, c'est au-delà des 10 min de marge.
+Prévenir Marc
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Distinguer retard et durée restante. Hors marge, Marc doit décider (prévenir le club, plan B). Une notification lue n'est pas un accord.
+=== 65
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Retour : récupérer Emma au club
+Planche 57 / 91
+18 h 05 : le moniteur confie Emma et Nora à Thomas. Le retour commence.
+Emma est avec moi
+T
+Sur le téléphone de Thomas
+À GARDER EN TÊTE
+Le retour est un trajet séparé de l'aller : ses adultes et ses confirmations lui sont propres.
+=== 66
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Recevoir Emma à la maison
+Planche 58 / 91
+18 h 20 : Thomas déclare la remise, Julie confirme la réception. Le trajet se clôt à ce moment.
+Emma est arrivée
+J
+Sur le téléphone de Julie
+À GARDER EN TÊTE
+Tant que le receveur ne confirme pas, afficher « Remise déclarée par Thomas — réception à confirmer ».
+=== 67
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Le receveur est absent
+Planche 59 / 91
+Personne à la maison. Emma reste avec Thomas tant qu'un adulte autorisé ne la reçoit pas.
+Appeler Julie
+T
+Sur le téléphone de Thomas
+À GARDER EN TÊTE
+L'adulte qui a l'enfant reste responsable. Un tiers ne reçoit l'enfant que s'il est pré-autorisé (Josée) ou explicitement approuvé.
+=== 68
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Annuler avant la prise en charge (conducteur)
+Planche 60 / 91
+Sophie a un empêchement à midi. Emma n'est pas encore avec elle : l'annulation est simple et la place est libérée.
+Annuler ce trajet
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Avant la prise en charge, l'annulation unilatérale est permise et ne crée aucun événement de remise. Les deux foyers sont informés.
+=== 69
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Annuler côté parent : Emma est malade
+Planche 61 / 91
+Nouveau : 7 h 45, Emma a de la fièvre. Marc annule l'aller et le retour ; Sophie et Thomas sont prévenus.
+Annuler pour aujourd'hui
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Le parent peut toujours annuler avant la prise en charge. Les places sont libérées, aucun Moove n'est débité.
+=== 70
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Panne ou urgence après la prise en charge
+Planche 62 / 91
+Emma est déjà à bord. Pas de bouton « Annuler » : on ouvre un incident et on garde le responsable.
+Ouvrir le mode incident
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Jamais de simple « Annuler » après la prise en charge. L'app n'est pas un service d'urgence : en danger, appeler le 112.
+=== 71
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Continuer sans réseau ni batterie
+Planche 63 / 91
+La fiche du trajet est chargée avant le départ. Sans réseau, les appels et le plan B restent accessibles.
+Appeler le contact
+M
+Sur les téléphones de Marc et Sophie
+À GARDER EN TÊTE
+Définir ce qui est disponible hors ligne, chiffré et supprimé après le trajet. Une action non synchronisée n'est jamais affichée comme enregistrée.
+=== 72
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Clore la journée et son journal
+Planche 64 / 91
+Une chronologie de qui a déclaré quoi. Un désaccord ouvre une correction traçable.
+Clore la journée
+M
+Sur les téléphones de Marc et Sophie
+À GARDER EN TÊTE
+Les événements et leurs auteurs restent distincts. Jamais de modification silencieuse.
+=== 73
+AVANT
+APRÈS
+PARCOURS 4 · JOUR DU TRAJET
+P0 · essentiel
+Signaler un incident et bloquer
+Planche 65 / 91
+Depuis n'importe quelle fiche : sécurité, mauvaise remise, comportement. Le signalement est confidentiel.
+Envoyer le signalement
+T
+Sur le téléphone d'un adulte du foyer
+À GARDER EN TÊTE
+Masquer l'utilisateur des appariements selon la règle décidée, sans effacer l'historique. Une personne réexamine.
+=== 74
+5
+Ajuster & répéter
+Changer un accord, garder un lien de confiance, répéter un trajet jusqu'aux vacances.
+66
+Proposer un changement essentiel
+67
+Comparer et accepter la nouvelle version
+68
+Refuser sans perdre le plan
+69
+Petit retard dans la marge, à la voix
+70
+Proposer de garder un lien
+71
+Accepter le lien sans rien réserver
+72
+Retirer un lien ou bloquer
+73
+Créer une série à la voix
+74
+Accepter les dates d'une série
+75
+Modifier une seule date
+76
+Modifier ou arrêter les dates futures
+77
+Fin de saison : tout arrêter proprement
+=== 75
+AVANT
+APRÈS
+PARCOURS 5 · AJUSTER & RÉPÉTER
+P0 · essentiel
+Proposer un changement essentiel
+Planche 66 / 91
+Pour le jeudi 3 décembre, Sophie propose 16 h 35 et la sortie rue de l'Église. L'ancien plan reste valable.
+Proposer la version 2
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Un changement crée une nouvelle version. L'ancien accord reste la référence tant que le nouveau n'est pas accepté.
+=== 76
+AVANT
+APRÈS
+PARCOURS 5 · AJUSTER & RÉPÉTER
+P0 · essentiel
+Comparer et accepter la nouvelle version
+Planche 67 / 91
+Les différences sont surlignées en texte, pas seulement en couleur. Marc accepte en connaissance de cause.
+Accepter la version 2
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+L'accord porte sur la version affichée. Tous les adultes dont la responsabilité change doivent accepter.
+=== 77
+AVANT
+APRÈS
+PARCOURS 5 · AJUSTER & RÉPÉTER
+P0 · essentiel
+Refuser sans perdre le plan
+Planche 68 / 91
+Variante : Marc trouve la marge trop courte et refuse. Le 16 h 30 initial reste en vigueur.
+Garder la version 1
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Ne jamais afficher « date mise à jour » si un accord manque. L'état dépend de la faisabilité du plan initial.
+=== 78
+AVANT
+APRÈS
+PARCOURS 5 · AJUSTER & RÉPÉTER
+P0 · essentiel
+Vocal
+Petit retard dans la marge, à la voix
+Planche 69 / 91
+Sophie annonce 5 minutes de retard. Arrivée 16 h 55, toujours avant le cours : pas de nouvel accord nécessaire.
+Envoyer l'estimation
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Un retard estimé n'est pas un nouveau consentement. S'il remet en cause la remise ou le cours, une décision explicite est demandée.
+=== 79
+AVANT
+APRÈS
+PARCOURS 5 · AJUSTER & RÉPÉTER
+P1 · ensuite
+Proposer de garder un lien
+Planche 70 / 91
+Après trois trajets réussis avec Sophie, Marc propose un lien. La confiance se construit trajet après trajet.
+Proposer le lien
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Un lien facilite les prochaines rencontres. Ce n'est ni une autorisation de transport, ni un consentement futur.
+=== 80
+AVANT
+APRÈS
+PARCOURS 5 · AJUSTER & RÉPÉTER
+P1 · ensuite
+Accepter le lien sans rien réserver
+Planche 71 / 91
+Sophie accepte. Leurs futures demandes se trouveront plus vite, mais chacune restera à accepter.
+Accepter le lien
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Ouvrir un lien ne révèle ni trajets ni coordonnées. Chaque partage passe par une demande explicite.
+=== 81
+AVANT
+APRÈS
+PARCOURS 5 · AJUSTER & RÉPÉTER
+P1 · ensuite
+Retirer un lien ou bloquer
+Planche 72 / 91
+Retirer le lien et bloquer sont deux choix séparés. Un trajet déjà réservé est traité à part.
+Confirmer le retrait
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Ne pas promettre d'effacer une information déjà vue. Un trajet en cours ou confirmé a son propre traitement.
+=== 82
+AVANT
+APRÈS
+PARCOURS 5 · AJUSTER & RÉPÉTER
+P1 · ensuite
+Vocal
+Créer une série à la voix
+Planche 73 / 91
+Après le trajet du 26 novembre : « tous les jeudis jusqu'aux vacances de Noël ». Mooveee liste trois dates et exclut les congés.
+Relire les dates
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Une série est une liste de dates à confirmer une à une, jamais un accord illimité. Afficher la portée et les exceptions.
+=== 83
+AVANT
+APRÈS
+PARCOURS 5 · AJUSTER & RÉPÉTER
+P1 · ensuite
+Accepter les dates d'une série
+Planche 74 / 91
+Sophie accepte les trois dates d'un coup, parce que la liste est complète et explicite.
+Accepter 3 dates
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Accepter en une fois est possible si chaque date est affichée. Chaque date garde son statut et son historique.
+=== 84
+AVANT
+APRÈS
+PARCOURS 5 · AJUSTER & RÉPÉTER
+P1 · ensuite
+Modifier une seule date
+Planche 75 / 91
+Le 10 décembre, Emma a un tournoi : Marc ne touche qu'à cette date.
+Proposer pour le 10 déc
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Tant que l'autre n'a pas accepté, afficher « proposition pour le 10 déc », jamais « date mise à jour ».
+=== 85
+AVANT
+APRÈS
+PARCOURS 5 · AJUSTER & RÉPÉTER
+P1 · ensuite
+Modifier ou arrêter les dates futures
+Planche 76 / 91
+Après le 3 décembre, Marc veut changer l'heure des dates restantes. L'écran montre exactement les dates touchées.
+Confirmer la portée
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Les dates passées sont verrouillées. Tout changement de modalité demande de nouveaux accords pour les dates concernées.
+=== 86
+AVANT
+APRÈS
+PARCOURS 5 · AJUSTER & RÉPÉTER
+P2 · plus tard
+Fin de saison : tout arrêter proprement
+Planche 77 / 91
+Nouveau : en juin, Emma arrête le tennis. Séries, offres et accès au cercle se ferment sans rien oublier.
+Clore la saison
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Fermer une activité arrête les séries futures, libère les places et propose de quitter le cercle. L'historique reste consultable.
+=== 87
+6
+Vie du cercle
+Cercles reliés, demande urgente, Mooves, accessibilité, données et impact collectif.
+78
+Relier le club et le quartier
+79
+Voir d'où vient une possibilité
+80
+Demande urgente ciblée, à la voix
+81
+Modérer le cercle et suspendre un accès
+82
+Consulter ses Mooves
+83
+Être créditée après le trajet
+84
+Solde insuffisant
+85
+Convertir ses Mooves en bon
+86
+Comprendre l'état d'une notification
+87
+Le mode accessible, voix comprise
+88
+Le tableau du gestionnaire de cercle
+89
+Mesurer l'impact collectif
+90
+Gérer ses données et supprimer son compte
+91
+Se préparer sans compter sur les notifications
+=== 88
+AVANT
+APRÈS
+PARCOURS 6 · VIE DU CERCLE
+P1 · ensuite
+Relier le club et le quartier
+Planche 78 / 91
+Anne propose de relier les deux cercles, pour que les familles membres d'un seul voient aussi les pistes de l'autre.
+Proposer la liaison
+A
+Sur le téléphone de Anne
+À GARDER EN TÊTE
+Relier deux cercles élargit les résultats autorisés. Cela ne donne accès à aucun compte ni trajet sans le consentement des familles.
+=== 89
+AVANT
+APRÈS
+PARCOURS 6 · VIE DU CERCLE
+P1 · ensuite
+Voir d'où vient une possibilité
+Planche 79 / 91
+Chaque résultat affiche son cercle d'origine en toutes lettres, pas seulement par une couleur.
+Voir la liste
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+La couleur seule ne suffit pas. Un lien entre cercles n'est jamais présenté comme une validation de confiance individuelle.
+=== 90
+AVANT
+APRÈS
+PARCOURS 6 · VIE DU CERCLE
+P1 · ensuite
+Vocal
+Demande urgente ciblée, à la voix
+Planche 80 / 91
+Thomas est malade à 16 h. Marc dicte une demande urgente pour le retour de 18 h 05.
+Envoyer la demande urgente
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+« Urgent » ne veut pas dire service d'urgence. Délai, destinataires, arrêt des notifications et absence de réponse sont explicites.
+=== 91
+AVANT
+APRÈS
+PARCOURS 6 · VIE DU CERCLE
+P1 · ensuite
+Modérer le cercle et suspendre un accès
+Planche 81 / 91
+Un membre est signalé. Anne suspend les nouvelles demandes, sans toucher aux trajets en cours.
+Suspendre l'accès
+A
+Sur le téléphone de Anne
+À GARDER EN TÊTE
+Une suspension ne retire jamais un enfant d'un trajet en cours en silence et n'efface pas le journal. Une contestation est possible.
+=== 92
+AVANT
+APRÈS
+PARCOURS 6 · VIE DU CERCLE
+P1 · ensuite
+Consulter ses Mooves
+Planche 82 / 91
+Un solde lisible, chaque mouvement daté et expliqué. Aucun classement entre parents.
+Ouvrir le journal
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Le solde n'est jamais un score de valeur parentale et ne bloque jamais une demande de sécurité.
+=== 93
+AVANT
+APRÈS
+PARCOURS 6 · VIE DU CERCLE
+P1 · ensuite
+Être créditée après le trajet
+Planche 83 / 91
+Sophie reçoit ses 25 Mooves quand la remise au club est confirmée, pas avant.
+Valider les Mooves
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Pas de crédit sur un QR ou un événement isolé. Doublons empêchés, correction traçable.
+=== 94
+AVANT
+APRÈS
+PARCOURS 6 · VIE DU CERCLE
+P2 · plus tard
+Solde insuffisant
+Planche 84 / 91
+Si le solde ne couvre plus la participation, Marc voit le montant exact avant de payer.
+Continuer vers le paiement
+M
+Sur le téléphone de Marc
+À GARDER EN TÊTE
+Le paiement exige règles de remboursement et support. Il ne bloque jamais un secours ni ne crée de dette opaque.
+=== 95
+AVANT
+APRÈS
+PARCOURS 6 · VIE DU CERCLE
+P2 · plus tard
+Convertir ses Mooves en bon
+Planche 85 / 91
+Sophie échange ses Mooves contre un bon chez un partenaire local. Jamais de retrait en argent.
+Choisir un bon
+S
+Sur le téléphone de Sophie
+À GARDER EN TÊTE
+Pas de conversion automatique, pas de cashback. Valeur, conditions et effet sur le solde affichés avant validation.
+=== 96
+AVANT
+APRÈS
+PARCOURS 6 · VIE DU CERCLE
+P0 · essentiel
+Comprendre l'état d'une notification
+Planche 86 / 91
+Envoyé, reçu, lu : trois états techniques, aucun ne vaut accord.
+Appeler si urgent
+T
+Sur le téléphone d'un adulte du foyer
+À GARDER EN TÊTE
+Une lecture ne signifie ni compréhension ni consentement. Jamais libérer une place sur un simple accusé de lecture.
+=== 97
+AVANT
+APRÈS
+PARCOURS 6 · VIE DU CERCLE
+P0 · essentiel
+Le mode accessible, voix comprise
+Planche 87 / 91
+Grands boutons, contraste, lecteur d'écran, et la voix pour tout dire sans taper.
+Choisir mes réglages
+T
+Sur le téléphone d'un adulte du foyer
+À GARDER EN TÊTE
+Les actions critiques se font d'une main, sans devoir interpréter une carte. Tester avec des familles aux habitudes numériques variées.
+=== 98
+AVANT
+APRÈS
+PARCOURS 6 · VIE DU CERCLE
+P0 · essentiel
+Le tableau du gestionnaire de cercle
+Planche 88 / 91
+Anne voit membres, invitations et signalements. Aucune carte des domiciles, aucun trajet individuel non autorisé.
+Ouvrir le tableau
+A
+Sur le téléphone de Anne
+À GARDER EN TÊTE
+Rapports individuels seulement s'ils sont autorisés. Les indicateurs sont agrégés et ne permettent pas de reconnaître un enfant.
+=== 99
+AVANT
+APRÈS
+PARCOURS 6 · VIE DU CERCLE
+P1 · ensuite
+Mesurer l'impact collectif
+Planche 89 / 91
+Trajets partagés, kilomètres évités, CO₂ estimé : des tendances, jamais des personnes.
+Voir la période
+A
+Sur le téléphone de Anne
+À GARDER EN TÊTE
+Afficher la méthode et l'incertitude. Rien d'individuel dans le tableau agrégé, et un seuil minimal de groupe.
+=== 100
+AVANT
+APRÈS
+PARCOURS 6 · VIE DU CERCLE
+P0 · essentiel
+Gérer ses données et supprimer son compte
+Planche 90 / 91
+Voir, télécharger, retirer un consentement, supprimer. Les trajets en cours sont traités d'abord.
+Demander la suppression
+T
+Sur le téléphone d'un adulte du foyer
+À GARDER EN TÊTE
+La suppression suit une politique validée et ne garde que ce qu'exigent les obligations applicables. Délais et limites expliqués.
+=== 101
+AVANT
+APRÈS
+PARCOURS 6 · VIE DU CERCLE
+P0 · essentiel
+Se préparer sans compter sur les notifications
+Planche 91 / 91
+Si un message n'est pas lu, le plan B est à portée de pouce : appel, adulte de secours, autre piste.
+Appeler l'adulte
+T
+Sur le téléphone d'un adulte du foyer
+À GARDER EN TÊTE
+Aucune fonction critique ne suppose que les notifications, le SMS, l'accusé de lecture ou le GPS marchent toujours.
+=== 102
+Ce qui a été corrigé
+Par rapport à la première version du deck, puis après relecture de la V2.
+Le relais de Marc supprimé | La garderie confie Emma à Sophie, Sophie la confie au moniteur. Marc n'est plus à deux endroits à la fois.
+Plus de mercredi après-midi | Le cours passe au jeudi 17 h : Emma sort de la garderie à 16 h 30.
+Une vraie marge | Arrivée 16 h 50 pour un cours à 17 h. Retards « dans la marge » (+5 min) ou « hors marge » (+15 min).
+Un seul horaire partout | 16 h 30, 16 h 50, 18 h 05, 18 h 20 : mêmes heures dans le fil horaire, les planches et le journal.
+Une seule famille | Emma, tennis, jeudi partout. Léo sert à montrer la fratrie avec deux destinations.
+Le foyer d'abord, le cercle ensuite | Téléchargement libre en 01, calendrier du foyer en 05. Le cercle du club ne s'ouvre qu'en 09, validé par Anne.
+Une série cohérente | Le 26 nov est un trajet ponctuel. La série couvre les jeudis 3, 10 et 17 déc ; le 24 déc est exclu (73–74).
+Une règle pour le prénom | Jamais dans une demande, une offre ou une recherche (« Enfant 1 »). Révélé aux adultes du trajet avec la proposition (43).
+Doublons fusionnés | Vocal, QR et localisation n'apparaissent qu'une fois chacun.
+Plus de jargon technique | Les notes pour développeurs ont quitté les écrans parents.
+Le retour devient un vrai trajet | Thomas, trouvé via le cercle du quartier, ramène Emma ; Julie la reçoit.
+Qui tient le téléphone | Chaque planche dit de qui est l'écran : Marc, Julie, Sophie, Thomas ou Anne.
+=== 103
+Ajouts et décisions à valider
+Ajoutés pour couvrir la vision Mooveee. Les points marqués « à valider » restent des choix produit, pas une spécification arrêtée.
+Mode vocal (11 planches) | Dicter, relire, anonymiser, trier les préférences, choisir le cercle, proposer, annoncer un retard, créer une série, demande urgente.
+Fiche anonymisée (16) | La demande dictée devient « Enfant 1 », des zones et des horaires. Prénom, adresse et préférences restent privés.
+Préférences orales (17) | À valider : critères privés, jamais publiés ; tri seulement sur ce que les conducteurs déclarent.
+Foyer d'abord (05, 07) | Mooveee est utile sans réseau. Il ne propose de chercher ailleurs que si personne du foyer n'est libre.
+Cercle de quartier (11) | Affiché comme non officiel. À valider : qui peut le gérer.
+Julie accepte (03) | Un co-responsable n'est jamais ajouté sans son accord.
+Annulation parent (61) | Emma malade : places libérées, aucun Moove débité.
+Participation aux frais (47) | À valider : 0,43 €/km, 15 % de frais, crédit en Mooves (10 = 1 €).
+Delta temps éliminatoire (27) | Au-delà de 15 min d'écart, une piste est exclue. Seuil à valider.
+Confiance progressive (70) | Le lien se propose après plusieurs trajets réussis. Paliers à définir.
+Fin de saison (77) | Arrêter les séries, libérer les places, quitter le cercle.
+Hors périmètre de ce deck | Conformité juridique (RGPD, données d'enfants) et faisabilité technique de chaque écran : non vérifiées ici.

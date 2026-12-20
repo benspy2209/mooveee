@@ -1,0 +1,1059 @@
+                                                                    MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+Mooveee – Dossier maître de lancement
+Feuille de route stratégique, administrative et financière
+19 décembre 2026 – horizon janvier à juin 2027, puis développement
+Pour Stéphane et Benjamin – version de discussion. Les objectifs et budgets sont des
+hypothèses de travail. La répartition des parts est entièrement ouverte et sera définie
+ensemble.
+
+La stratégie recommandée
+Présenter Mooveee avant le 11 janvier, tester le service à partir du 12 janvier si les conditions
+de sécurité sont remplies, puis transformer le pilote en preuves pour les communes et les
+sponsors. Ne crée pas une société dans la précipitation uniquement pour un concours.
+Prépare-la maintenant avec ton notaire, et constitue-la une fois le modèle, les associés, les
+droits sur le logiciel et les moyens de démarrage clarifiés – ou plus tôt si une obligation
+contractuelle ou une candidature le justifie.
+   Priorité immédiate : 1890, CAP Innove / Inno Hub BW, notaire et comptable, rendez-
+    vous avec Benjamin, prix CEB avant le 14 janvier.
+   Priorité de financement : accompagnement gratuit, prix non dilutifs, premiers contrats
+    communaux, sponsoring, puis aides publiques ciblées.
+   Capital : discuter ensemble de la répartition des parts et des droits de vote, avec l’objectif
+    initial de conserver le capital entre les fondateurs. Le commercial pourrait être un associé
+    stratégique.
+   Pilotage : préparer les concours en parallèle, sans inventer des résultats ni engager des
+    frais non approuvés.
+
+Comment utiliser le dossier
+Suis d’abord le calendrier et la liste d’actions. Chaque fiche explique le montant, les
+conditions, les étapes de candidature et le choix conseillé. Les liens bleus mènent aux sources
+officielles consultées le 19 décembre 2026. Vérifie les dates et règlements avant envoi ; une
+aide annoncée n’est jamais une aide acquise.
+
+Ce qui reste à confirmer
+Le statut exact de ton activité indépendante, la disponibilité de Benjamin, les droits sur le
+code et les outils, le profil du commercial, le budget réel, les assurances, et l’éligibilité de
+Mooveee aux concours. Aucune candidature ni démarche officielle n’a été effectuée dans ce
+dossier.
+
+Repères pour retrouver les fiches
+Pages 2–5 : projet, calendrier, premiers contacts ; 6 : CEB ; 7–12 : SRL, parts, commercial,
+pilote, communes et sponsors ; 13–21 : aides wallonnes et européennes, concours et
+cofinancement ; 22–24 : pièces, messages et tableau de bord.
+
+
+
+
+                           Document de travail – 19 décembre 2026   –   Page 1
+                                                                     MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+1. Le projet et son modèle économique
+Mooveee est une plateforme d’entraide pour faciliter les déplacements des enfants liés à
+l’école, aux clubs sportifs et aux activités extrascolaires. Elle organise des communautés
+fermées de parents, au sein desquelles chacun peut proposer ou rechercher une place, en
+fonction de ses trajets et de ses contraintes.
+
+Ce que le produit apporte
+     Un calendrier familial central qui met en évidence les trajets couverts et ceux à organiser.
+     Des hubs de confiance (club, école, quartier), avec validation des familles et gestion des
+      membres.
+     Un rapprochement de trajets selon horaires, proximité et places disponibles ; une
+      tolérance indicative de ±15 minutes, à valider.
+     Des Mooves : un mécanisme d’équité interne, non monétaire et non échangeable contre
+      de l’argent. Les avantages éventuels de sponsors feront l’objet d’une validation séparée.
+     À terme, un assistant vocal capable de transformer une demande de parent en recherche
+      structurée, avec protection des données des enfants. Ne pas annoncer cette fonction
+      comme disponible tant qu’elle n’est pas opérationnelle.
+
+Qui paie ?
+    Public            Valeur proposée                                Recette envisagée
+    Parents           Simplicité, accès gratuit, entraide            Gratuit pour les familles
+    Communes          Déploiement territorial,                       Hypothèse : 5 000–10 000 €/an par
+                      accompagnement, indicateurs agrégés            commune
+                      de mobilité
+    Écoles et clubs   Déploiement dans leurs communautés,            Licence légère à tester ; pas de prix
+                      gestion des hubs                               fixé
+    Sponsors          Association à un impact local et social        Convention de sponsoring, apport
+                      mesurable                                      financier ou en nature
+
+Ce sont des hypothèses commerciales, pas des revenus engagés. Exemple : trois communes à
+5 000 € représentent 15 000 €/an de chiffre d’affaires brut ; quatre à 10 000 € représentent 40
+000 €/an. Il faut encore déduire les coûts et vérifier le consentement à payer.
+
+Le vrai enjeu du pilote
+Démontrer que des parents s’inscrivent, utilisent le calendrier, acceptent le partage de trajets
+et en retirent un bénéfice, sans compromettre la sécurité. L’impact social (accès aux activités
+et entraide) doit être documenté avant d’être revendiqué comme démontré.
+
+
+
+
+                            Document de travail – 19 décembre 2026   –   Page 2
+                                                                    MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+2. Calendrier opérationnel : décembre et janvier
+ Période             Actions concrètes                                   Résultat à obtenir
+ 21–23 déc.          Appel 1890 ; contact CAP Innove ; rendez-           Orientation écrite ; liste des
+                     vous notaire/comptable ; Benjamin ; ouvrir          pièces ; répartition des tâches.
+                     le formulaire CEB.
+ 24–29 déc.          Finaliser le socle MVP et la démonstration ;        Démo fictive ; preuves de tests
+                     rédiger dossier CEB et présentation ;               ; candidatures au brouillon.
+                     identifier clubs.
+ 30 déc.–4 janv.     Relire le plan financier et la sécurité ;           Accords de principe,
+                     contacter clubs et Waterloo ; préparer              conditions de pilote, devis.
+                     rendez-vous sponsors.
+ 5–10 janv.          StartUp Boost ouvre le 5 ; chèques-                 Réponses sur les aides ; démo
+                     entreprises le 6 ; présentation Mooveee             présentable.
+                     avant le 11 ; demander éligibilité CEB.
+ 11 janv.            EIT Financial Support : date prudente à             Ne postuler que si levée de
+                     retenir (une page annonce le 20).                   fonds acceptée.
+ 12–14 janv.         Démarrage pilote conditionnel dès le 12 ;           Dépôt véridique ; données de
+                     dépôt CEB idéalement le 12 ou 13, au plus           premier test si autorisé.
+                     tard le 14.
+ 20–22 janv.         Participer aux webinaires RAPTOR et                 Décision candidature ou
+                     vérifier les défis.                                 report.
+ 28 janv.            Strategic Innovation : 17 h, si consortium et       Sinon viser le 3 juin.
+                     financement prêts.
+
+Ne confonds pas les dates de travail et les dates officielles. Les fenêtres de travail et le 12
+janvier sont nos objectifs. Les échéances des organismes sont sourcées dans leurs fiches. Une
+présentation est possible avant le 11 même avec des données fictives ; un pilote en conditions
+réelles exige des autorisations, une sécurité et un fonctionnement suffisants.
+
+Le lundi 21 décembre : trois premiers gestes
+1. Appeler le 1890 et demander un contact nominatif.
+2. Écrire à la CEB : stade réel de l’application et démarrage prévu après le 11 janvier.
+3. Bloquer une réunion avec Benjamin et un rendez-vous notarial. Ne pas signer de
+répartition de parts avant d’avoir clarifié les engagements.
+
+
+
+
+                           Document de travail – 19 décembre 2026   –   Page 3
+                                                                      MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+3. Calendrier opérationnel : février à juin
+    Période            Opportunité ou action                               Décision conseillée
+    3 et 8 fév.        Start it @KBC : info en ligne le 3 ; date de        Priorité accompagnement
+                       candidature le 8. Start it @CBC : cohorte           CBC ; vérifier calendrier local.
+                       avril, date de clôture à confirmer.
+    15 fév., 12 h      Interreg France-Wallonie-Vlaanderen,                Uniquement avec partenariat
+                       micro-projets.                                      et impact dans la zone
+                                                                           admissible.
+    23 fév.            Clôture annoncée StartUp Boost.                     Option de prêt convertible
+                                                                           uniquement si tu acceptes ses
+                                                                           conséquences.
+    4 mars, 14 h       Eurostars : projet R&D international.               Option si véritable innovation
+                                                                           technique et partenaires.
+    9 mars, 17 h       Erasmus+ Sport, petits partenariats.                Explorer avec un club et un
+                                                                           partenaire étranger.
+    Mars–avril         Pilote consolidé, prospection                       Vendre une expérimentation
+                       communes/sponsors ; programme KBC dès               puis un contrat annuel.
+                       le 24 mars et CBC cohorte avril.
+    3 juin             EIT Strategic Innovation, prochaine                 Sélectionner un consortium si
+                       échéance annoncée.                                  retour financier acceptable.
+    Dès que prêt       SPW Win4Company/Win4Expertise ;                     Dépôt avant début des
+                       contacts NCP et guichets.                           activités aidées, après
+                                                                           qualification.
+
+
+Règles de décision
+     Vert : dispositif compatible avec les associés actuels et peu d’engagement financier
+      initial (CEB si éligible, accompagnement, contacts clients).
+     Orange : intéressant, mais éligibilité, coût ou partenariat doivent être validés (chèques,
+      RAPTOR, recherche, Erasmus+, Interreg).
+     Rouge pour l’instant : levée de fonds ou conversion potentielle en parts contraire à ta
+      préférence actuelle (Financial Support, StartUp Boost ; Strategic Innovation à négocier).
+Les dates de juin et des prochains appels sont susceptibles d’évoluer. Le dossier ne présume
+pas l’existence d’une future édition ni la sélection de Mooveee.
+
+
+
+
+                             Document de travail – 19 décembre 2026   –   Page 4
+                                                                     MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+4. Premiers interlocuteurs en Wallonie
+1890 – ton premier appel
+Le 1890 est un service d’information et d’orientation des entrepreneurs wallons, pas un
+organisme qui décide à lui seul d’accorder un subside. Il peut t’indiquer les bons guichets et
+les conditions pertinentes à ton statut actuel.
+1. Téléphoner au 1890 (horaires indiqués : jours ouvrables, 9 h–13 h) ou utiliser le
+formulaire.
+2. Dire que tu es indépendant dans le tennis, que Mooveee n’a pas encore de société dédiée et
+que le MVP fonctionne partiellement.
+3. Demander la liste des aides accessibles en personne physique, celles exigeant une société
+et celles exigeant un cofinancement, ainsi que des contacts précis en Brabant wallon.
+4. Noter le nom du conseiller, son email, les documents et la prochaine action.
+Source : 1890 – contact, consultation 19/12/2026.
+
+CAP Innove / Inno Hub BW – réseau et accompagnement
+Demander un rendez-vous d’orientation avec un conseiller spécialisé dans les projets
+innovants du Brabant wallon. Présenter l’application et demander des introductions
+éventuelles auprès de communes, clubs, partenaires techniques ou financeurs. Ils ne peuvent
+pas garantir un rendez-vous ni une commande communale.
+1. Envoyer le résumé d’une page et un lien de démo sans données réelles.
+2. Demander si un programme gratuit, un coaching ou un conseiller dédié existe pour ton
+stade.
+3. Demander comment préparer le dossier et s’il existe des rencontres avec décideurs de
+mobilité.
+4. Inscrire la date de suivi et demander un contact de relais si non éligible.
+Sources : CAP Innove ; Inno Hub BW, consultation 19/12/2026.
+
+NCP Wallonie – pour les dispositifs européens
+Demander une consultation gratuite sur l’éligibilité Eurostars et EIT, les règles de
+cofinancement et la recherche de partenaires. Envoyer un résumé anglais, un premier budget
+et la date de pilote. Ne pas engager un consultant coûteux avant ce rendez-vous.
+Sources : NCP Wallonie ; Enterprise Europe Network, consultation 19/12/2026.
+
+
+
+
+                            Document de travail – 19 décembre 2026   –   Page 5
+                                                                    MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+5. Prix CEB pour la cohésion sociale – priorité immédiate
+La Banque de Développement du Conseil de l’Europe a ouvert le 1er décembre 2026 son prix
+2027, clôture le 14 janvier 2027. Le projet lauréat reçoit 45 000 € ; deux autres projets
+reçoivent chacun 5 000 €. Les personnes physiques majeures et les organisations admissibles
+peuvent se présenter ; il faut au moins un début de mise en œuvre. Le prix récompense
+l’impact social, la pérennité et l’innovation reproductible.
+Sources : Annonce CEB, 1/12/2026 ; conditions et formulaire.
+
+Pourquoi Mooveee est un candidat à examiner
+Mettre l’accent sur les familles sans solution de transport, l’accès aux activités, l’entraide et
+l’inclusion, sans prétendre avoir déjà obtenu des résultats. L’application partiellement
+fonctionnelle pourrait contribuer à établir le début de mise en œuvre, mais je ne sais pas si
+une démo et un pilote en cours suffiront aux critères : demander explicitement à la CEB.
+
+Démarche administrative pas à pas
+1. Dès le 21 décembre, écrire à cebaward@coebank.org : particulier belge, MVP fonctionnant
+partiellement, pilote à partir du 12 janvier sous conditions ; demander confirmation du niveau
+requis et de la nature des dépenses acceptées.
+2. Aller sur la plateforme du concours, créer un compte, lire les principes et télécharger le
+questionnaire de préparation.
+3. Rassembler : identité du porteur, résumé du projet, état réel du développement, captures
+datées, plan de pilote et lettres d’intérêt réellement signées, modèle de pérennité et budget.
+4. Préparer un récit d’impact : problème, solution, bénéficiaires, méthode de mesure,
+réplicabilité. Décrire ce qui est réalisé versus prévu.
+5. Compléter le questionnaire en ligne, sauvegarder le brouillon. Dès le pilote, ajouter
+uniquement des faits démontrés ; viser un dépôt le 12 ou 13 janvier. Conserver accusé et
+copie.
+
+À quoi servent les 45 000 € ?
+Le prix est destiné à soutenir le travail du projet ; ce n’est ni un investissement contre des
+parts annoncé, ni un versement automatique pour une idée, ni un budget libre garanti pour la
+société. Demander si le porteur peut transférer les fonds à une future SRL, financer
+développement, sécurité, rémunération, pilote ou accompagnement, et quelles obligations de
+suivi s’appliquent. Un budget indicatif de 45 000 € peut être préparé, mais il doit respecter le
+règlement et les coûts justifiés.
+
+
+
+
+                           Document de travail – 19 décembre 2026   –   Page 6
+                                                                   MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+6. Préparer la société sans se précipiter
+Tu exerces déjà une activité indépendante de coach de tennis ; la situation précise de ton
+inscription BCE est à vérifier. Il n’est pas nécessaire de constituer Mooveee uniquement pour
+présenter une démo ou demander un accompagnement. En revanche, avant de contracter,
+facturer, embaucher ou déposer une demande exigeant une personne morale, fais déterminer
+la structure adéquate.
+
+La SRL belge : ce que cela signifie
+La société à responsabilité limitée n’a pas de capital minimum légal, mais ses moyens
+initiaux doivent être suffisants au regard de l’activité projetée. Le plan financier couvre au
+moins deux années. Les apports peuvent notamment être en argent, en nature ou en industrie,
+dans les conditions légales ; le notaire et, selon l’apport, le réviseur doivent vérifier les
+formalités. Une SRL ne rend pas un démarrage sans ressources sans risque.
+Sources : Notaire.be – la SRL ; SPF Économie – constitution, consultés le 19/12/2026.
+
+Avant l’acte notarié
+1. Fixer rendez-vous notaire et expert-comptable. Apporter cartes d’identité, numéro BCE
+existant, idée de siège wallon, activité, budget et associés pressentis.
+2. Vérifier disponibilité du nom Mooveee, dénomination et marque (BOIP), domaines et
+droits sur code, maquettes, données et comptes techniques.
+3. Obtenir de Benjamin une liste des contributions, droits d’usage, bibliothèques et accès ;
+convenir par écrit du transfert ou de la licence au profit de la future SRL.
+4. Préparer le plan financier : recettes prudentes (zéro garanti), coût d’hébergement,
+assurance, sécurité, comptabilité, juridique, commercial, trésorerie et scénarios sur deux ans.
+5. Discuter répartition, vote, pouvoirs, rémunération et pacte. Faire estimer les coûts
+d’apports, d’acte et de fonctionnement ; si moyens insuffisants, différer ou adapter le projet.
+
+Lorsque la décision de créer est prise
+Ouvrir le compte professionnel et obtenir l’attestation de dépôt si apport en numéraire requis ;
+signer l’acte et statuts ; le notaire organise les formalités de constitution. Vérifier BCE et
+unité d’établissement, activation TVA si nécessaire, assurances, caisse sociale et UBO.
+Clarifier ce qui reste dans ton activité tennis et ce qui relève de la SRL.
+
+
+
+
+                          Document de travail – 19 décembre 2026   –   Page 7
+                                                                         MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+7. Après l’acte : liste administrative SRL
+    À faire                             Avec qui / preuve à conserver
+    Finaliser compte professionnel      Banque et comptable : mandat, accès, plan comptable, factures
+    et comptabilité                     et relevés.
+    Vérifier BCE et activités           Guichet d’entreprises / notaire : extrait BCE, codes NACE,
+                                        établissements, statut TVA.
+    Registre UBO                        Déclarer les bénéficiaires effectifs dans le délai légal d’un
+                                        mois ; garder preuve et confirmer annuellement.
+    Affiliation sociale de la société   Caisse d’assurances sociales : affiliation dans les trois mois de
+                                        la constitution ; vérifier cotisation annuelle et statut des
+                                        dirigeants.
+    TVA et facturation                  Comptable : régime applicable, facturation électronique B2B si
+                                        concerné, déclarations, éventuelles exonérations.
+    Contrats et assurabilité            Courtier / avocat : couverture RC exploitation et
+                                        professionnelle, cyber, responsabilités, modalités des trajets et
+                                        contrats de pilote.
+    RGPD et accès                       Conseil RGPD : registre des traitements, information parents,
+                                        analyse d’impact, contrats sous-traitants, durées et sécurité.
+    Dossier subventions                 Ranger l’acte, BCE, UBO, compte, plan financier, CV, budget,
+                                        attestation fiscale/sociale si demandée et décisions d’aide.
+
+Sources : SPF Économie – registre UBO ; Business Belgium – caisse sociale, consultés le
+19/12/2026.
+
+Ce qu’il faut demander au comptable
+     Puis-je conserver mon activité de tennis en personne physique tout en étant
+      associé/administrateur de Mooveee ? Quelles obligations nouvelles ?
+     Quel montant de trésorerie faut-il réellement prévoir si aucune vente ni aide ne se
+      concrétise avant six mois ?
+     Comment comptabiliser les dépenses personnelles passées, les apports et les futures
+      dépenses éligibles, sans les déclarer deux fois ?
+     Quel statut pour Benjamin et le commercial (associé actif, indépendant ou salarié selon la
+      réalité du travail) ?
+Ne pas payer des fournisseurs au nom d’une société inexistante en supposant qu’ils seront
+repris ou remboursés. Faire confirmer chaque engagement avant sa signature.
+
+
+
+
+                                Document de travail – 19 décembre 2026   –   Page 8
+                                                                    MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+8. Trois associés : répartition des parts à discuter
+La répartition des parts entre les futurs associés est un sujet de discussion ouvert. Chacun
+pourra proposer sa vision en tenant compte des responsabilités, des contributions, du temps
+investi, des risques assumés et de la rémunération envisagée.
+    Associé envisagé         Rôle envisagé                                       Part du capital
+    Stéphane                 Vision, produit et direction générale               ?%
+    Benjamin                 Direction technique et développement                ?%
+    Commercial               Développement commercial et partenariats            ?%
+    Total                    À répartir entre les associés                       100 %
+
+Aucun pourcentage n’est proposé à ce stade. Stéphane et Benjamin échangeront sur leurs
+attentes et sur la place d’un éventuel associé commercial. Il faudra définir la répartition d’un
+commun accord, une fois les rôles et engagements clarifiés, puis la faire valider avec le
+notaire.
+
+Les responsabilités
+     Stéphane – fondateur / direction générale : vision, produit, usages et lien avec
+      parents/clubs ; présentation et arbitrage stratégique.
+     Benjamin – direction technique : architecture, développement, maintenance, sécurité,
+      continuité et documentation.
+     Commercial – développement : prospection, vente B2G et sponsors, réponses aux
+      appels, négociation et suivi, en coordination avec le fondateur.
+
+Gouvernance et prise de décision : à discuter
+La part du capital, les droits de vote, la gestion quotidienne et les décisions stratégiques sont
+des sujets distincts. Il faudra convenir ensemble de la protection de la vision du projet, du rôle
+de chaque associé, des décisions nécessitant un accord commun et des règles à appliquer si de
+nouveaux associés entrent au capital. Le notaire aidera à formaliser une gouvernance
+équilibrée.
+Source : Notaire.be – pacte d’actionnaires, consultation 19/12/2026.
+Prévoir avec le notaire : acquisition progressive ou conditionnelle des droits, départ d’un
+associé, rachat, transfert des parts, propriété intellectuelle, décisions réservées, conflits et
+règles de dilution. Les modalités et éventuelles conditions d’acquisition progressive seront
+discutées ensemble. Le montage juridique et fiscal est à faire valider et doit rester équitable.
+
+
+
+
+                           Document de travail – 19 décembre 2026   –   Page 9
+                                                                            MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+9. Trouver le commercial et préparer la vente
+Tu n’as pas besoin de devenir un vendeur agressif. Ton rôle est de rendre la vision crédible,
+de montrer le produit et de comprendre les familles. Le commercial qualifie les besoins,
+structure les rendez-vous, porte les négociations et conclut. Vous pouvez intervenir ensemble
+aux premiers rendez-vous.
+
+Profil à rechercher
+     Expérience pertinente de vente aux collectivités, partenariats privés, cycles d’achat et
+      marchés publics ; compréhension de la mobilité et des besoins des familles.
+     Capacité à transformer une démo en offre claire, à suivre un pipeline et à construire des
+      partenariats de long terme.
+     Disponibilité, autonomie, capacité à documenter ses actions et adhésion au principe de
+      gratuité pour les parents.
+     Compatibilité avec Benjamin et toi ; pas de promesses commerciales contraires au RGPD,
+      aux moyens du projet ou à la réalité du pilote.
+
+Processus de recrutement
+1. Rédiger une fiche de mission et la diffuser dans tes réseaux, CAP Innove, Start it et
+contacts professionnels.
+2. Faire un entretien : comment obtiendrait-il un rendez-vous à Waterloo ? Comment
+construit-il une offre pour un sponsor ? Demander des références avec son accord.
+3. Proposer une mise en situation fictive : présenter Mooveee à une commune et préparer un
+devis d’expérimentation. Aucun démarchage gratuit substantiel imposé comme test.
+4. Définir un cadre de collaboration légal, des objectifs mesurables, la rémunération possible
+et la disponibilité. Faire valider contrat et statut.
+5. Convenir de la participation progressive, si véritable associé, uniquement après validation
+avec tout le monde.
+
+Tableau de suivi commercial à remplir chaque semaine
+    Indicateur                        Objectif de travail (à fixer)                      Réel
+    Communes qualifiées               Ex. 10 prospects documentés
+    Rendez-vous /                     Ex. 3 rendez-vous qualifiés
+    démonstrations
+    Clubs pilotes                     2 clubs visés
+    Offres et accords signés          Distinguer devis, lettre d’intérêt et contrat
+    Sponsors                          Contacts et convention négociée
+
+Les objectifs sont des exemples de pilotage et non des engagements déjà obtenus.
+
+
+
+
+                               Document de travail – 19 décembre 2026   –     Page 10
+                                                                         MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+10. Pilote, sécurité et preuve d’impact
+Objectif de travail : une application présentable vers le 29 décembre, présentation avant le 11
+janvier, pilote après le 11. Envisager deux clubs de tennis, 10–12 familles chacun (20–24
+familles visées, inscriptions non confirmées). Si la sécurité n’est pas prête, maintenir la démo
+fictive et décaler le pilote.
+
+Checklist « feu vert » avec Benjamin
+     Authentification, validation des familles par le hub, consentements/informations adaptés
+      et droits d’accès testés.
+     Calendrier, trajets simples et récurrents, recherche/proposition, acceptation, annulation et
+      notifications essentielles testés de bout en bout.
+     Aucune fuite des coordonnées, déplacements ou noms d’enfants vers des utilisateurs non
+      autorisés. Tests sur Android et iPhone, procédure d’assistance et d’incident.
+     Avant de recueillir des données réelles, préparer l’analyse d’impact (AIPD) et faire
+      confirmer par un professionnel RGPD la base légale, les responsabilités, les contrats et la
+      minimisation. Pas de données enfants transmises à une IA externe ; pseudonymiser ne
+      rend pas automatiquement anonyme.
+     Obtenir la validation écrite des conditions d’assurance et des responsabilités pour les
+      trajets entre parents, et un accord de pilote avec le club. Prévoir procédure de retrait et de
+      signalement.
+Source : Autorité de protection des données – analyse d’impact, consultation 19/12/2026.
+
+Mesurer dès le départ
+    Indicateur                 Comment le mesurer
+    Adoption                   Familles inscrites / familles invitées ; actifs hebdomadaires.
+    Utilisation                Demandes, propositions, trajets réellement réalisés, annulations.
+    Mobilité                   Comparer km véhicule avec trajet sans partage ; tenir compte des
+                               détours et retours. CO₂ sur facteur explicité, sans double comptage.
+    Impact social              Accès aux activités auparavant difficile, temps et stress déclarés par
+                               les parents, satisfaction.
+    Qualité et sécurité        Incidents, retours utilisateurs, corrections, taux de réussite des tests.
+
+Préparer une synthèse anonymisée/agrégée avant le pilote ; publier après uniquement les
+chiffres réellement recueillis et leur méthode. Ne pas collecter plus de données pour satisfaire
+un concours.
+
+
+
+
+                            Document de travail – 19 décembre 2026   –     Page 11
+                                                                       MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+11. Communes et sponsors : financer la croissance
+Waterloo : démarche en cinq étapes
+1. Identifier l’échevin compétent et le service mobilité via le site officiel de la commune ;
+demander un rendez-vous de 30 minutes.
+2. Préparer 6–8 slides : besoin local, solution, sécurité, démonstration, pilote, indicateurs,
+coût indicatif et proposition de partenariat.
+3. Proposer un test limité dans des écoles/clubs volontaires, pas une commande présumée.
+Demander qui pilote le projet, quel budget et quelle procédure d’achat seraient nécessaires.
+4. Obtenir, si la commune souhaite avancer, une lettre d’intérêt non contraignante ou une
+convention validée. Fixer la prochaine décision.
+5. Après les résultats, présenter une offre annuelle selon périmètre, accompagnement et
+indicateurs. Respecter les règles de mise en concurrence et de commande publique
+applicables.
+Sources : Commune de Waterloo ; SPW – planification de la mobilité, consultation 19/12/2026.
+
+Sponsors : plusieurs plutôt qu’une exclusivité globale
+Approcher CBC/KBC (sponsoring distinct de l’accélérateur), Nestlé via ton contact
+marketing, Decathlon et assureurs, sans présenter leur intérêt comme établi. Les sponsors
+peuvent apporter financement, avantages aux familles ou soutien à un pilote, selon une
+convention. Proposer un sponsor local ou national par secteur ; éviter de bloquer tous les
+secteurs avec une exclusivité générale.
+   Preuve à vendre : un projet d’accès aux activités et de réduction des contraintes de
+    mobilité. Visibilité respectueuse de la communauté ; pas de publicité intrusive.
+   Exclusivité : uniquement si rémunération suffisante, secteur précis, territoire, durée,
+    objectifs et possibilité de sortie définis.
+   Contrat : montants, échéances, livrables, usage des logos, droits de communication,
+    données agrégées, résiliation, absence de cession de parts si sponsoring pur. Aucun
+    partage de données enfants.
+   Offre de lancement : test sponsorisé à coût chiffré, puis offre annuelle. Faire valider
+    fiscalité/TVA et éventuel cumul avec une aide publique.
+Start it @CBC peut aider au réseau, mais l’accès à l’accélérateur ne garantit aucun
+sponsoring par CBC ou KBC. Négocier les deux dossiers séparément.
+
+
+
+
+                          Document de travail – 19 décembre 2026   –     Page 12
+                                                                       MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+12. Start it @CBC / @KBC – accompagnement
+Start it @CBC est l’accélérateur wallon de l’écosystème Start it @KBC, avec
+accompagnement, ateliers et réseau local. Le programme CBC est annoncé gratuit et sans
+prise de participation. Il n’est pas une subvention en espèces. Les liens entre CBC et KBC
+facilitent l’existence d’un écosystème commun, sans garantir l’appui stratégique ou une
+décision de sponsoring.
+Sources : CBC – Start it @CBC ; 1890 – Start it @CBC, mise à jour 11/07/2026 ; programme
+CBC.
+
+Dates : ne pas confondre les deux programmes
+ Programme                   Calendrier publié au 19/12/2026
+ Start it @CBC               Cohorte annoncée en avril 2027 ; préinscription ouverte. Je ne sais
+                             pas à quelle date exacte se clôture le dossier CBC. Demander au
+                             coach.
+ Start it @KBC               Session en ligne 3 fév. ; candidature 8 fév. ; présélection 24 fév. ;
+                             pitch 10–11 mars ; sélection 12 mars ; programme d’un an dès le 24
+                             mars.
+
+Source : Start it @KBC – calendrier, consultation 19/12/2026.
+
+Étapes
+1. Faire la préinscription sur Start it @CBC ; demander le délai exact, les critères, la langue,
+la disponibilité requise et si la société doit déjà être créée.
+2. Contacter aurelien@startit.be (contact publié par le 1890), demander un entretien sur
+l’adéquation Mooveee.
+3. Préparer un pitch : problème, solution, équipe, marché, modèle économique, stade réel,
+pilote, ambitions et besoin de coaching.
+4. Envoyer le dossier ; préparer un pitch de trois minutes et des questions sur vente B2G,
+sponsors et structuration commerciale.
+5. Si sélection, vérifier le programme complet et les engagements de présence avant
+acceptation. Les conditions publiées de gratuité ne remplacent pas la lecture du contrat.
+Évaluation : très adapté. Tu cherches justement une aide commerciale et stratégique sans
+céder des parts. À faire même en l’absence de sponsor bancaire.
+
+
+
+
+                          Document de travail – 19 décembre 2026   –     Page 13
+                                                                       MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+13. Chèques-entreprises et aides à l’innovation SPW
+Chèques-entreprises : accompagnement ciblé
+La réforme entre en application au 1er janvier 2027 et le service annonce une réouverture des
+demandes le 6 janvier. Les chèques couvrent certaines prestations externes agréées, pas
+librement les frais de société. Ton statut d’indépendant existant peut exclure certaines
+catégories « porteur de projet » (absence d’activité BCE ou indépendant complémentaire) ;
+vérifier l’éligibilité de ton statut et celle d’une éventuelle SRL.
+1. Demander au 1890 quels chèques 2027 s’appliquent à l’accompagnement stratégique,
+juridique, commercial ou numérique.
+2. Créer le dossier sur Chèques-entreprises, choisir un prestataire agréé et obtenir une offre
+détaillée.
+3. Introduire la demande avant la prestation ; attendre décision et verser la quote-part selon
+notification (le dispositif indique 20 jours ouvrables).
+4. Conserver convention, facture, rapport et preuve de paiement ; ne demander aucune
+prestation hors cadre.
+Sources : Wallonie – information chèques ; réforme et reprise des demandes, consultées le
+19/12/2026.
+
+Win4Company – recherche et développement
+Pour une entreprise wallonne qui engage un vrai projet de R&D, et non le simple
+développement normal d’une application. Les taux de base publiés pour une petite entreprise
+incluent 70 % en recherche industrielle (subvention) et 55 % en développement expérimental
+(avance récupérable), sous conditions. Il faut pouvoir financer le solde et démontrer la
+viabilité.
+1. Écrire à win4company.recherche@spw.wallonie.be, exposer les incertitudes techniques
+réelles (ex. matching innovant, si vérifiables), demander un entretien et la qualification.
+2. Déposer déclaration d’intention, puis dossier ONTIME selon les consignes ; société, plan
+de R&D, innovations, jalons, budget, cofinancement, pièces financières.
+3. Attendre la date d’éligibilité confirmée ; tracer dépenses et travaux. Ne pas engager le
+projet aidé prématurément.
+Source : Wallonie – Win4Company.
+
+
+
+
+                          Document de travail – 19 décembre 2026   –     Page 14
+                                                                       MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+14. Win4Expertise, StartUp Boost et autres pistes belges
+Win4Expertise Support Technique
+Soutien à une sous-traitance RDI innovante pour société admissible, taux annoncé de 75 %
+pour les prestations qualifiées. Le besoin doit relever du dispositif ; une simple maintenance,
+réécriture ou audit standard n’est pas automatiquement admissible. À vérifier pour les défis
+techniques du matching et de la protection des données.
+1. Décrire la question technique ; demander au SPW si le prestataire et le périmètre sont
+admissibles.
+2. Obtenir un devis détaillé, démontrer la capacité de financer la part propre et introduire le
+formulaire selon le guichet.
+3. Attendre la décision avant travaux, documenter livrables et factures.
+Source : Wallonie – Win4Expertise Support Technique.
+
+StartUp Boost – Wallonie Entreprendre
+Appel du 5 janvier au 23 février 2027 pour startups technologiques et digitales wallonnes en
+amorçage. Montant annoncé : 100 000 € sous forme de prêt convertible (donc ce n’est pas un
+subside gratuit ; conversion susceptible de diluer). Les critères incluent notamment jeunesse
+de l’entreprise, innovation, ancrage wallon et potentiel de croissance.
+1. Contacter startupboost@wallonie-entreprendre.be ; demander les critères 2027, modalités
+de remboursement, valorisation, événements de conversion et possibilité de non-conversion.
+2. Préparer pitch deck, business plan et prévision financière, équipe, preuve du besoin et
+situation juridique.
+3. Déposer via la page de l’appel entre les dates ; préparer comité et vérifications. Ne signer
+qu’après simulation et avis juridique.
+Source : Wallonie Entreprendre, annonce du 8/12/2026.
+
+Autres aides belges
+Le Tax Shelter start-up est un avantage fiscal pour investisseurs admissibles, et non une
+subvention à la société ; il implique une souscription au capital, donc ne correspond pas à la
+préférence actuelle. Les primes wallonnes d’investissement nécessitent un projet
+d’investissement admissible : demander un test au 1890 plutôt que les intégrer à la trésorerie.
+Aucun financement fédéral direct adapté et confirmé pour ce stade n’a été identifié dans cette
+recherche.
+Sources : SPF Finances – Tax Shelter ; Wallonie – prime PME.
+
+
+
+
+                          Document de travail – 19 décembre 2026   –     Page 15
+                                                                       MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+15. RAPTOR – programme européen de pilotes urbains
+EIT Urban Mobility annonce pour 2027 seize défis urbains européens et un financement de
+60 000 € pour chacune des startups/PME sélectionnées, afin de développer et tester une
+solution sur six mois. Le lancement est prévu en janvier. Les défis 2027 sont déjà annoncés :
+aucune commune belge ne figure dans cette liste. Il faut répondre réellement à l’un des défis
+publiés, pas simplement présenter un projet de mobilité.
+Sources : Annonce EIT du 18/12/2026 ; RAPTOR 2027 – page et webinaires.
+
+Que faire en janvier ?
+1. S’inscrire aux trois webinaires : 20 janvier 10 h–11 h 30 ; 21 et 22 janvier 10 h–12 h (heure
+belge).
+2. Lire chaque défi et ses critères. Exemple : Santa Cruz de Tenerife cible notamment
+l’autonomie et les déplacements à pied des enfants, ce qui n’est pas automatiquement
+compatible avec le covoiturage de Mooveee. Ne candidater que si la solution apporte une
+réponse pertinente.
+3. Obtenir le règlement 2027, confirmer l’entité éligible, le cofinancement, le type d’aide, les
+dépenses admises, la procédure et la date limite. Je ne sais pas encore la date de clôture ni les
+modalités financières complètes de 2027.
+4. Préparer dossier en anglais, démo, description d’intégration locale, équipe, calendrier six
+mois, budget et indicateurs, puis soumettre au portail officiel si éligible.
+5. Conserver preuve d’envoi et préparer démonstration. Ne dépenser que selon règles et
+convention.
+
+Et Waterloo ?
+RAPTOR part de défis préalablement définis par les villes partenaires, auxquels les startups
+proposent une solution. Waterloo ne peut pas ajouter un défi au catalogue 2027 par une
+simple demande aujourd’hui. En revanche, tu peux présenter le programme à l’échevin,
+mener un pilote local indépendant et voir avec la commune et EIT Urban Mobility si un futur
+appel aux villes permet de proposer un défi pertinent. Aucune participation 2028 n’est
+garantie.
+Conseil : rencontrer Waterloo avant janvier si possible pour le projet local, et assister aux
+webinaires en parallèle. Ne conditionne pas le pilote belge à RAPTOR.
+
+
+
+
+                          Document de travail – 19 décembre 2026   –     Page 16
+                                                                       MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+16. EIT Financial Support to Startups – investissement
+L’appel vise des startups de mobilité en levée de fonds active, avec une personne morale
+admissible, innovation, au minimum prototype/MVP ou pilote, et une équipe
+fondatrice/dirigeante disposant de plus de 40 % des parts selon le règlement.
+L’investissement annoncé peut atteindre 2,5 M€ par startup, selon sélection et négociation. Il
+implique un investissement en capital et généralement un co-investissement.
+Sources : EIT – appel Financial Support ; manuel de novembre 2026.
+
+Attention : dates contradictoires
+La page d’appel annonce la cinquième échéance le 11 janvier 2027 à 17 h CET. La page
+d’une séance d’information le 12 janvier mentionne le 20 janvier. Tant que l’organisateur n’a
+pas confirmé le vrai délai, retenir le 11 janvier par prudence. Le prochain calendrier doit être
+revérifié.
+Source : EIT – séance d’information du 12/01/2027.
+
+Procédure si tu changes d’avis sur les investisseurs
+1. Écrire à investments@eiturbanmobility.eu pour confirmer la date, l’éligibilité et le type de
+levée de fonds requis.
+2. Vérifier société constituée, formalités d’actionnariat, valorisation maximale autorisée (50
+M€ selon le manuel), investisseurs en discussion et absence de conflit d’éligibilité.
+3. Créer EU Login/PIC s’il y a lieu, s’inscrire sur le système EIT (prévoir validation du
+compte), fournir la fiche partenaire, trouver Grant Management puis Open Calls.
+4. Préparer application et pitch deck en anglais, acte de constitution, tableau d’actionnariat,
+budget, traction, round et term sheet si disponible.
+5. Soumettre, préparer sélection et due diligence. Simuler dilution, droits, gouvernance et
+conditions de sortie avant accord.
+
+Mon avis pour Mooveee
+Ne cours pas après cette date alors que tu ne souhaites pas faire entrer d’investisseurs et
+qu’il n’y a pas de levée de fonds en cours. Un MVP au 29 décembre ne suffit pas à lui seul.
+Si la stratégie change, examiner l’appel ultérieur. Il ne faut pas confondre cet investissement
+avec le prix CEB ou un subside sans contrepartie en actions.
+
+
+
+
+                          Document de travail – 19 décembre 2026   –     Page 17
+                                                                       MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+17. EIT Strategic Innovation – consortium et cofinancement
+L’appel soutient des projets d’innovation à impact urbain. Les échéances annoncées sont le
+28 janvier et le 3 juin 2027. Au moins deux entités juridiques indépendantes de deux pays
+admissibles sont nécessaires. Jusqu’à 2 M€ par projet et jusqu’à 65 % du budget admissible
+financé ; le solde d’au moins 35 % est à couvrir à l’échelle du consortium. Le retour financier
+est par défaut associé à une prise de participation, avec alternatives commerciales possibles
+selon les conditions négociées.
+Sources : EIT Strategic Innovation – appel ; manuel v5.3, novembre 2026 ; FAQ novembre
+2026.
+
+Pourquoi je privilégie juin
+Tu n’as pas encore de société, de cofinancement documenté ni de partenaires étrangers
+confirmés. Un dépôt janvier est donc très ambitieux. Juin laisse le temps de réaliser le pilote
+et de négocier les conditions, seulement si le mécanisme de retour financier respecte votre
+volonté.
+
+Étapes administratives
+1. Demander au NCP un diagnostic ; lire objectifs et manuel ; choisir un problème de
+mobilité démontré.
+2. Trouver un partenaire opérationnel d’un autre pays (commune, entreprise, recherche selon
+appel), vérifier entités, rôle et capacité financière. Définir coordinateur, gouvernance et
+propriété des résultats.
+3. Chaque entité vérifie son inscription et obtient PIC/identifiant, puis complète les
+informations de partenaire dans le portail EIT.
+4. Définir lots de travail, dépenses admissibles, budget par partenaire, financement du solde,
+indicateurs et exploitation après projet. Confirmer par écrit les mécanismes de retour
+financier et d’avances.
+5. Préparer l’application en anglais et les documents requis ; soumettre avant la clôture (17 h
+CET selon l’appel) ; conserver réception.
+Les partenaires peuvent éventuellement porter une part plus importante du cofinancement.
+Cela ne signifie pas que Mooveee n’aura pas de besoins de trésorerie. L’accord de
+consortium et les règles doivent l’autoriser. Ne jamais présenter un sponsor hypothétique
+comme source de financement acquise.
+
+
+
+
+                          Document de travail – 19 décembre 2026   –     Page 18
+                                                                         MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+18. Comment cofinancer si tu n’as pas encore d’argent ?
+Le cofinancement est la fraction des dépenses admissibles qui n’est pas payée par l’aide. Il ne
+signifie pas nécessairement que tu dois personnellement apporter le montant total en cash,
+mais il faut pouvoir financer, documenter et supporter ta part réelle. Le projet a jusqu’ici été
+réalisé sans fonds dédiés, avec des abonnements IA et du travail avec Benjamin : il ne faut
+pas inventer une valeur rétroactive.
+
+Exemple illustratif : consortium à 100 000 €
+    Partenaire                        Coûts                    Aide EIT              Part propre
+    Mooveee                           30 000 €                 30 000 €              0€
+    Partenaire A                      40 000 €                 20 000 €              20 000 €
+    Partenaire B                      30 000 €                 15 000 €              15 000 €
+    TOTAL                             100 000 €                65 000 €              35 000 €
+
+Cette répartition illustre seulement le calcul à l’échelle du consortium. Le financement à 100
+% de la part de Mooveee n’est ni un droit ni une promesse : vérifier restrictions du
+programme, budgets, accord des partenaires et règles de trésorerie.
+
+Quelles contributions envisager ?
+     Un contrat sponsor signé, sans cession de parts, si l’origine et l’utilisation sont
+      admissibles et que le même coût n’est pas financé deux fois.
+     Des recettes effectivement encaissées de collectivités ou de clubs, ou des fonds propres
+      des associés si volontairement apportés.
+     Le travail futur documenté dans une catégorie de coûts autorisée (ex. selon règles EIT,
+      propriétaires PME non salariés). Si tu travailles 10 jours/mois pendant 12 mois, cela fait
+      120 jours ; le taux admissible et les preuves restent à établir. Pas d’équivalence
+      automatique en euros.
+     Partenaires qui assument leurs propres coûts non aidés ou contributions éligibles en
+      nature lorsque les règles les autorisent.
+Source : EIT – guide candidats Strategic Innovation, novembre 2026 ; FAQ citée en fiche 17.
+
+Garde une trésorerie positive
+Une aide de 65 % ne veut pas dire que 65 % arrivent le premier jour. Dépenses antérieures,
+frais personnels et abonnements hors période ne sont pas automatiquement remboursables ;
+distinguer avance, remboursement, dépenses éligibles et date de paiement. Préparer un budget
+mensuel et n’engager aucun coût tant que la règle applicable n’est pas confirmée.
+
+
+
+
+                            Document de travail – 19 décembre 2026   –     Page 19
+                                                                       MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+19. Interreg : micro-projets transfrontaliers
+L’appel Interreg France-Wallonie-Vlaanderen annonce une échéance le 15 février 2027 à 12
+h, jusqu’à 50 000 € de FEDER pour un micro-projet, financement jusqu’à 100 % des coûts
+admissibles, durée maximale de 18 mois. Il doit répondre à un besoin réellement
+transfrontalier dans la zone admissible, avec des partenaires et résultats pertinents. Le
+Brabant wallon n’est pas dans la zone de base ; un acteur hors zone ne peut prétendre au
+financement que dans les conditions prévues et avec effet avéré dans la zone.
+Sources : Interreg – 4e appel micro-projets ; présentation du programme ; FAQ.
+
+Étapes si une réelle opportunité apparaît
+1. Contacter info@interreg-fwvl-wallonie.eu et demander si un partenaire du Brabant wallon
+peut intervenir dans le projet et à quelles conditions.
+2. Identifier un partenaire français et un territoire wallon admissible (parties éligibles du
+Hainaut, Namur ou Luxembourg, par exemple), avec besoin commun et résultats
+transfrontaliers.
+3. Déterminer les personnes morales, responsable du projet, activités, dates, coût et
+bénéficiaires ; vérifier le guide micro-projets.
+4. Créer compte Jems, saisir dossier conjoint, fournir les annexes exigées et déclarations de
+chaque opérateur ; faire relire par l’assistance du programme avant soumission.
+5. Conserver accusé ; prévoir trésorerie, preuves et suivi selon convention.
+Conseil : piste conditionnelle, pas prioritaire pour Waterloo. Ne déplace pas artificiellement
+le siège pour un subside. Ne pas confondre taux de financement des coûts admissibles et
+paiement intégral anticipé.
+
+Autres opportunités à surveiller
+EIT SME Market Expansion 2027 avait une échéance le 1er décembre 2026 ; ne pas le
+présenter comme ouvert. Il est intéressant lorsque le produit et l’équipe sont plus matures.
+EIC Accelerator demande une maturité technique et une ambition disruptive nettement plus
+importantes ; il ne constitue pas un premier guichet logique. Demander au NCP une veille
+adaptée plutôt que multiplier les dossiers.
+Source : EIT SME Market Expansion – appel 2027.
+
+
+
+
+                          Document de travail – 19 décembre 2026   –     Page 20
+                                                                        MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+20. Eurostars et Erasmus+ Sport
+Eurostars – véritable R&D internationale
+Appel prévu le 4 mars 2027 à 14 h. L’entreprise innovante doit mener un consortium
+comprenant au moins deux entités indépendantes de deux pays Eurostars admissibles. Les
+règles wallonnes de financement dépendent de la catégorie R&D et de l’entreprise ; taux
+pouvant aller de 55 à 80 % pour une petite entreprise selon conditions. Vérifier l’instrument
+(subvention ou avance) et le solde.
+1. Contacter Julie Jasmes au SPW (julie.jasmes@spw.wallonie.be ; 081 77 86 96) et NCP ;
+faire qualifier la recherche et la capacité financière.
+2. Identifier un partenaire étranger complémentaire ; rédiger plan scientifique/technique,
+propriété intellectuelle, jalons et budget, fiches des partenaires.
+3. Inscrire les entités, compléter dossier international en anglais et démarche wallonne
+ONTIME en français avant échéance ; joindre les pièces régionales, dont extrait de casier
+judiciaire selon instructions.
+4. Vérifier double dépôt, accusés, admissibilité de chaque dépense ; ne commencer que selon
+les règles.
+Sources : Eureka – Eurostars, appel mars 2027 ; SPW – Eurostars.
+
+Erasmus+ Sport – petits partenariats
+Échéance annoncée le 9 mars 2027 à 17 h. Petits partenariats de 6 à 24 mois, forfait de 30
+000 € ou 60 000 € pour tout le projet, au moins deux organisations de deux pays du
+programme. Idée : avec un club et ses partenaires, faciliter l’accès au sport des enfants
+confrontés à des obstacles de mobilité. Ce n’est pas une aide au développement commercial
+ordinaire de Mooveee ; le principe de cofinancement s’applique.
+1. Identifier un club/association chef de file et un partenaire éligible étranger ; définir projet
+sportif et bénéficiaires.
+2. Consulter guide Erasmus+ ; créer EU Login et PIC des organisations, trouver référence
+ERASMUS-SPORT-2027-SSCP dans Funding & Tenders.
+3. Définir besoins, actions, indicateurs, tâches, budget réel supérieur au forfait si exigé, et
+répartition ; renseigner pièces et soumettre.
+Sources : Commission – appels Sport 2027 ; guide petits partenariats.
+
+
+
+
+                           Document de travail – 19 décembre 2026   –     Page 21
+                                                                       MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+21. Construire le dossier administratif une seule fois
+Crée un dossier numérique Mooveee – Administratif. Garde des copies datées et nomme
+chaque document avec le sujet, sa date et sa version. Le commercial ou un conseiller peut
+t’aider aux candidatures, mais tu dois conserver les accès et contrôler ce qui est déclaré.
+ Sous-dossier                    Pièces et preuves
+ 01 Identité et société          Coordonnées, CV, BCE actuelle, puis acte, statuts, UBO,
+                                 compte, attestations selon appel.
+ 02 Équipe et propriété          Engagements, responsabilités, droits de code et marque, licences,
+                                 contrats signés.
+ 03 Produit                      Résumé une page FR/EN, pitch deck, démo, captures datées,
+                                 tests et limites.
+ 04 Pilote et sécurité           Protocole, accords clubs, assurance, AIPD, données agrégées,
+                                 résultats datés.
+ 05 Business / finances          Prévisions 24 mois, budget par projet, devis, justificatifs, plan de
+                                 trésorerie.
+ 06 Partenaires                  Lettres d’intérêt vérifiables, contacts communes/clubs, sponsors,
+                                 accords de consortium.
+ 07 Candidatures                 Règlements datés, formulaires, questions, décisions, accusés,
+                                 conditions, échéances.
+
+
+Pour les demandes européennes : EU Login et PIC
+1. Créer le compte personnel EU Login et protéger l’accès ; éviter d’ouvrir plusieurs comptes
+pour la même identité.
+2. Dans le Funding & Tenders Portal – registre des participants, vérifier si l’organisation
+existe déjà.
+3. Enregistrer la bonne entité juridique éligible, lorsque constituée si exigé, sans inventer de
+numéro BCE. Obtenir le PIC de neuf chiffres ; préparer les preuves légales et bancaires pour
+la validation ultérieure.
+4. Pour EIT ou autres plateformes, suivre le portail spécifique et les délais de validation ;
+sauvegarder la soumission et l’accusé.
+
+La règle administrative la plus importante
+Pour chaque aide, demander par écrit : « À partir de quelle date puis-je engager une dépense ?
+Quels justificatifs dois-je garder ? Quand l’argent est-il versé ? Quelles obligations en cas
+d’échec ? » Ne jamais engager un coût uniquement parce qu’un dossier est déposé.
+
+
+
+
+                          Document de travail – 19 décembre 2026   –     Page 22
+                                                                       MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+22. Modèles de messages prêts à personnaliser
+Au 1890 / CAP Innove
+Objet : Demande d’orientation pour Mooveee – startup de mobilité familiale
+Bonjour, je suis indépendant en Wallonie et développe avec un partenaire technique
+Mooveee, une application d’entraide pour les déplacements des enfants vers les écoles et
+clubs. Le MVP fonctionne partiellement ; une présentation est prévue début janvier et un
+pilote après le 11 janvier, sous réserve de sécurité et d’autorisations. Nous n’avons pas encore
+créé de société dédiée et souhaitons privilégier aides non dilutives et premiers partenariats.
+Pourriez-vous m’orienter vers les aides compatibles avec ce stade, le bon interlocuteur et les
+démarches à entreprendre ? Je peux transmettre une présentation et organiser une
+démonstration. Merci, Stéphane.
+
+À la CEB (cebaward@coebank.org)
+Objet : Prix CEB 2027 – confirmation de l’éligibilité du projet Mooveee
+Bonjour, je développe en Belgique un projet d’entraide à la mobilité des familles.
+L’application est déjà partiellement fonctionnelle et nous prévoyons une démonstration début
+janvier et un premier pilote après le 11 janvier. Je souhaite déposer en tant que personne
+physique. Ce stade répond-il au début de mise en œuvre requis ? Quelles preuves attendez-
+vous ? Si le prix est obtenu, quelles dépenses de développement et de déploiement sont
+admissibles et une future SRL peut-elle réaliser le projet ? Merci pour votre éclairage,
+Stéphane.
+
+À la commune de Waterloo
+Objet : Démonstration Mooveee – mobilité scolaire et extrascolaire
+Bonjour, je développe Mooveee, un outil d’entraide entre parents qui vise à faciliter les trajets
+des enfants au sein de communautés de confiance et à réduire les déplacements superflus. Je
+souhaiterais vous présenter notre application et envisager un pilote local avec des clubs et
+écoles volontaires. Nous pourrions définir ensemble les conditions de sécurité, les objectifs et
+indicateurs, ainsi qu’une éventuelle articulation avec les programmes de mobilité. Seriez-
+vous disponible pour une rencontre de 30 minutes ? Bien cordialement, Stéphane.
+
+À un sponsor potentiel
+Objet : Partenariat autour d’un pilote de mobilité familiale
+Bonjour, je développe Mooveee, une plateforme favorisant l’entraide entre familles et l’accès
+aux activités. Nous préparons un pilote local. Je souhaiterais vous présenter le projet et
+explorer un partenariat concret, avec une visibilité mesurée et des indicateurs agrégés, sans
+partage de données personnelles d’enfants. Pourrions-nous organiser un bref échange ? Bien
+cordialement, Stéphane.
+
+
+
+
+                          Document de travail – 19 décembre 2026   –     Page 23
+                                                                         MOOVEEE / DOSSIER DE LANCEMENT
+
+
+
+
+23. Tableau de bord et décisions finales
+ Action                                         Responsable proposé                  Statut initial
+ Appeler 1890 et noter le conseiller            Stéphane                             À faire
+ Contacter CAP Innove et NCP                    Stéphane                             À faire
+ Vérifier CEB puis ouvrir le dossier            Stéphane                             À faire
+ Réunion technique + droits du code             Stéphane / Benjamin                  À planifier
+ Notaire, comptable, budget et pacte            Stéphane / associés                  À planifier
+ Sécurité, assurance et tests avant pilote      Benjamin / Stéphane / experts        À valider
+ Présenter avant le 11 janvier                  Stéphane / Benjamin                  Objectif
+ Pilote à partir du 12 janvier                  Équipe et clubs                      Conditionnel
+ Rendez-vous Waterloo + futurs sponsors         Stéphane / commercial                À solliciter
+ Candidater Start it @CBC                       Stéphane                             À faire
+ Webinaires RAPTOR 20–22 janvier                Équipe                               À réserver
+ Sélection aides 2027 / juin                    Équipe / NCP                         À qualifier
+
+
+Mes cinq recommandations
+1. Ne cherche pas à faire toutes les candidatures en même temps. Privilégie CEB, 1890, CAP
+Innove et Start it @CBC ; puis le pilote et les premières ventes.
+2. Ne promets pas de résultats que tu n’as pas encore. Le 11 janvier, montre une démo
+honnête ; le pilote viendra quand les conditions seront réunies.
+3. Ne confonds pas prêt, aide, prix, sponsoring et investissement. Préserve le capital, en
+négociant tout instrument susceptible de dilution.
+4. Prépare la SRL, sans créer une structure vide et insuffisamment financée uniquement pour
+respecter un délai.
+5. Le commercial est stratégique : définir ensemble le profil, les engagements et la
+rémunération d’un éventuel troisième associé, puis discuter librement des parts et de la
+gouvernance.
+Document de travail : toutes les dates, montants et conditions cités sont ceux identifiés dans
+les sources officielles consultées le 19 décembre 2026, sauf objectifs et hypothèses
+expressément signalés. Les règles contractuelles priment. Les choix juridiques, fiscaux,
+assurances et RGPD doivent être confirmés par des professionnels. Aucun résultat de pilote,
+financement ou partenariat n’est confirmé dans ce dossier.
+
+
+
+
+                            Document de travail – 19 décembre 2026   –     Page 24
+
