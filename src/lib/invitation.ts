@@ -20,9 +20,21 @@ const MAX_AGE_MS = 2 * 60 * 60 * 1000
 // n'importe quel paramètre d'URL.
 const CODE_PATTERN = /^[ABCDEFGHJKMNPQRSTUVWXYZ]{3}[23456789]{3}$/
 
+// Jeton d'un lien de partage de demande (0038) : 32 caractères
+// hexadécimaux aléatoires, sans aucune donnée personnelle. Il sert
+// seulement à mesurer qui a fait venir qui ; il n'ouvre aucun accès.
+const LIEN_PATTERN = /^[0-9a-f]{32}$/
+
 export interface PendingInvitation {
   code: string
   receivedAt: number
+  lien?: string
+}
+
+export function normalizeShareToken(raw: string | undefined): string | null {
+  if (!raw) return null
+  const lien = raw.trim().toLowerCase()
+  return LIEN_PATTERN.test(lien) ? lien : null
 }
 
 export function normalizeJoinCode(raw: string): string | null {
@@ -30,13 +42,18 @@ export function normalizeJoinCode(raw: string): string | null {
   return CODE_PATTERN.test(code) ? code : null
 }
 
-export function rememberInvitation(code: string): void {
+export function rememberInvitation(code: string, lien?: string): void {
   const valid = normalizeJoinCode(code)
   if (!valid) return
+  const jeton = normalizeShareToken(lien)
   try {
     window.localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ code: valid, receivedAt: Date.now() }),
+      JSON.stringify({
+        code: valid,
+        receivedAt: Date.now(),
+        ...(jeton ? { lien: jeton } : {}),
+      }),
     )
   } catch {
     // Navigation privée, stockage refusé : l'invitation ne survivra pas au
@@ -65,7 +82,7 @@ export function readInvitation(): PendingInvitation | null {
     forgetInvitation()
     return null
   }
-  const { code, receivedAt } = parsed as Record<string, unknown>
+  const { code, receivedAt, lien } = parsed as Record<string, unknown>
   if (typeof code !== 'string' || typeof receivedAt !== 'number') {
     forgetInvitation()
     return null
@@ -75,7 +92,10 @@ export function readInvitation(): PendingInvitation | null {
     forgetInvitation()
     return null
   }
-  return { code: valid, receivedAt }
+  const jeton = normalizeShareToken(typeof lien === 'string' ? lien : undefined)
+  return jeton
+    ? { code: valid, receivedAt, lien: jeton }
+    : { code: valid, receivedAt }
 }
 
 export function forgetInvitation(): void {
@@ -86,8 +106,36 @@ export function forgetInvitation(): void {
   }
 }
 
-export function invitationLink(code: string, origin: string): string {
-  return `${origin}/rejoindre?code=${encodeURIComponent(code)}`
+export function invitationLink(
+  code: string,
+  origin: string,
+  lien?: string,
+): string {
+  const base = `${origin}/rejoindre?code=${encodeURIComponent(code)}`
+  return lien ? `${base}&l=${encodeURIComponent(lien)}` : base
+}
+
+// Message de la boucle d'invitation (note de Stéphane, 18/12) : le besoin
+// en une phrase, sans prénom, âge ni adresse de l'enfant. « Domicile »
+// n'est jamais écrit : on dit « à la maison ».
+export function shareRequestMessage(opts: {
+  hubName: string
+  direction: 'aller' | 'retour'
+  lieu: string | null
+  jour: string
+  heure: string
+  link: string
+}): string {
+  const lieu = opts.lieu ? `« ${opts.lieu} »` : 'son activité'
+  const trajet =
+    opts.direction === 'aller'
+      ? `emmener mon enfant à ${lieu}`
+      : `ramener mon enfant de ${lieu} à la maison`
+  return (
+    `Je cherche quelqu'un pour ${trajet} ${opts.jour} vers ${opts.heure}. ` +
+    `Si tu fais ce trajet, rejoins « ${opts.hubName} » sur Mooveee pour ` +
+    `me répondre : ${opts.link}`
+  )
 }
 
 // Message prêt à partager. `wa.me` ouvre WhatsApp sur mobile comme sur

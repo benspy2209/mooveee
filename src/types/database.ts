@@ -1627,6 +1627,107 @@ export type Database = {
           },
         ]
       }
+      share_link_events: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          link_id: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          link_id: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          link_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "share_link_events_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "share_links"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "share_link_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      share_links: {
+        Row: {
+          channel: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          hub_id: string
+          id: string
+          token: string
+          trip_id: string | null
+        }
+        Insert: {
+          channel?: string | null
+          created_at?: string
+          created_by: string
+          expires_at: string
+          hub_id: string
+          id?: string
+          token?: string
+          trip_id?: string | null
+        }
+        Update: {
+          channel?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          hub_id?: string
+          id?: string
+          token?: string
+          trip_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "share_links_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "share_links_hub_id_fkey"
+            columns: ["hub_id"]
+            isOneToOne: false
+            referencedRelation: "hubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "share_links_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "hub_trips_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "share_links_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       solidarity_fund_grants: {
         Row: {
           amount: number
@@ -2442,6 +2543,10 @@ export type Database = {
         Args: { p_month?: string }
         Returns: number
       }
+      create_share_link: {
+        Args: { p_channel: string; p_hub: string; p_trip: string }
+        Returns: string
+      }
       declare_trip_event: {
         Args: {
           p_child?: string
@@ -2572,6 +2677,10 @@ export type Database = {
         Returns: string
       }
       purge_donnees_expirees: { Args: never; Returns: Json }
+      record_share_link_event: {
+        Args: { p_kind: string; p_token: string }
+        Returns: undefined
+      }
       refuse_trip_request: { Args: { p_request: string }; Returns: undefined }
       reject_trip_request_proposal: {
         Args: { p_proposal: string }
