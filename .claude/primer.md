@@ -1,4 +1,4 @@
-**20/12 nuit : branche `piste-c` (tag reference-2026-12-20 = ancienne version) : migrations 0037→0040 + accueil C + boucle d invitation + planches 03 56 67 87 90 91, tout testé en local (SQL, unitaires 35, navigateur), PAS pushé, PAS fusionné. Next : Ben applique 0035→0040 en prod → types prod → merge ; questionnaire pilote ; décisions Stéphane dans docs/14 § Reste.**
+**20/12 nuit : MIGRATIONS 0035→0040 APPLIQUÉES EN PROD par Claude (demande explicite de Ben), 31 fonctions vérifiées identiques à la base locale testée, cron purge planifié ; types prod régénérés ; piste-c FUSIONNÉE dans main (a47783a) MAIS PAS POUSSÉE (push refusé par le classifier) → Ben pousse : `git push git@github.com:benspy2209/mooveee.git main:main`. Next : vérifier Vercel Ready ; questionnaire pilote ; décisions Stéphane dans docs/14.**
 
 # Primer Mooveee
 
