@@ -6,6 +6,7 @@ import { fromBrusselsWallClock, toBrusselsWallClock } from '@/lib/trips'
 
 import type { FormEvent } from 'react'
 import type { Database } from '@/types/database'
+import { changementsProposition } from '@/lib/proposition'
 
 // Dossier d'une demande de place (planches 29 à 37, docs/13).
 // Demande → discussion → proposition versionnée → accord des deux
@@ -470,6 +471,24 @@ function RecapProposition({ p }: { p: Proposition }) {
   )
 }
 
+// Planche 67 : ce qui change, en toutes lettres, avant d'approuver.
+function Changements({
+  avant,
+  apres,
+}: {
+  avant: Proposition
+  apres: Proposition
+}) {
+  const liste = changementsProposition(avant, apres)
+  return (
+    <p className="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+      {liste.length === 0
+        ? 'Aucune différence avec le plan en vigueur.'
+        : `Ce qui change : ${liste.join(', ')}.`}
+    </p>
+  )
+}
+
 function PanneauProposition({
   requestId,
   childId,
@@ -546,6 +565,7 @@ function PanneauProposition({
             {reserve &&
               ' · tant qu’elle n’est pas approuvée par les deux, le plan en vigueur reste celui ci-dessus.'}
           </p>
+          {enVigueur && <Changements avant={enVigueur} apres={enAttente} />}
           <RecapProposition p={enAttente} />
           <div className="mt-4 rounded-md bg-gray-50 p-3 text-sm">
             <p>
@@ -949,6 +969,11 @@ function FormulaireProposition({
           onChange={(e) => setUrgence(e.target.value)}
           className={champ}
         />
+        {/* Dossier RGPD du 15/12 : un adulte et un moyen de le joindre,
+            jamais d'information médicale (art. 9). */}
+        <span className="mt-1 block text-xs font-normal text-gray-500">
+          Un adulte à joindre et comment. Aucune information médicale.
+        </span>
       </label>
       <label className="block text-sm font-medium text-gray-700">
         Note (facultatif)

@@ -1,3 +1,5 @@
+**20/12 nuit : branche `piste-c` (tag reference-2026-12-20 = ancienne version) : migrations 0037→0040 + accueil C + boucle d invitation + planches 03 56 67 87 90 91, tout testé en local (SQL, unitaires 35, navigateur), PAS pushé, PAS fusionné. Next : Ben applique 0035→0040 en prod → types prod → merge ; questionnaire pilote ; décisions Stéphane dans docs/14 § Reste.**
+
 # Primer Mooveee
 
 **13/12 nuit : lots A B D E + illustrations du tuto POUSSÉS (701f9ca, Vercel Ready) MAIS migrations 0035 et 0036 PAS appliquées en prod (push forcé par Ben) → Demandes, fiche du jour /trajet, Enfants en erreur jusqu'à application. Bloc prêt : cat 0035+0036 dans l'éditeur SQL. Push HTTPS cassé (token gh invalide) : pousser via `git push git@github.com:benspy2209/mooveee.git main:main`.**

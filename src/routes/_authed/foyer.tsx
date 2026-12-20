@@ -14,6 +14,12 @@ import {
 
 import type { FormEvent } from 'react'
 import type { Database } from '@/types/database'
+import {
+  REGLAGES_PAR_DEFAUT,
+  enregistrerReglages,
+  lireReglages,
+} from '@/lib/affichage'
+import type { ReglagesAffichage } from '@/lib/affichage'
 
 type HouseholdRole = Database['public']['Enums']['household_role']
 
@@ -358,6 +364,8 @@ function HouseholdScreen({
 
         <RelationsFamilles />
 
+        <ReglagesAffichageCarte />
+
         <Link
           to="/qui-voit-quoi"
           className="block text-center text-sm text-gray-600 underline"
@@ -371,6 +379,10 @@ function HouseholdScreen({
         >
           Revoir la visite de Mooveee
         </Link>
+
+        {household.members.length > 1 && (
+          <QuitterFoyer householdId={household.id} onLeft={onChanged} />
+        )}
 
         <button
           type="button"
@@ -648,6 +660,124 @@ function PendingInvitationRow({
   )
 }
 
+// Planche 87 : texte plus grand, contraste renforcé, sans animations.
+// Réglage propre à cet appareil, appliqué tout de suite.
+function ReglagesAffichageCarte() {
+  const [r, setR] = useState<ReglagesAffichage>(REGLAGES_PAR_DEFAUT)
+  useEffect(() => {
+    setR(lireReglages())
+  }, [])
+
+  function basculer(cle: keyof ReglagesAffichage) {
+    const suivant = { ...r, [cle]: !r[cle] }
+    setR(suivant)
+    enregistrerReglages(suivant)
+  }
+
+  const options: Array<[keyof ReglagesAffichage, string]> = [
+    ['grandTexte', 'Texte plus grand'],
+    ['contraste', 'Contraste renforcé'],
+    ['sansAnimation', 'Sans animations'],
+  ]
+
+  return (
+    <fieldset className="island-shell rounded-3xl p-5">
+      <legend className="sr-only">Affichage</legend>
+      <p className="text-sm font-semibold text-gray-900" aria-hidden>
+        Affichage
+      </p>
+      <p className="mt-1 text-xs text-gray-500">Sur cet appareil seulement.</p>
+      <div className="mt-3 space-y-2">
+        {options.map(([cle, libelle]) => (
+          <label key={cle} className="flex items-center gap-3 text-sm">
+            <input
+              type="checkbox"
+              checked={r[cle]}
+              onChange={() => basculer(cle)}
+              className="h-4 w-4"
+            />
+            {libelle}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+// Planche 03 : on ne reste jamais dans un foyer contre son gré. Deux
+// temps pour éviter le geste malheureux ; la base refuse et explique si
+// partir laisserait quelqu'un dans l'embarras (0040).
+function QuitterFoyer({
+  householdId,
+  onLeft,
+}: {
+  householdId: string
+  onLeft: () => void
+}) {
+  const [confirmer, setConfirmer] = useState(false)
+  const [envoi, setEnvoi] = useState(false)
+  const [erreur, setErreur] = useState<string | null>(null)
+
+  async function quitter() {
+    setErreur(null)
+    setEnvoi(true)
+    const { error } = await supabase.rpc('leave_household', {
+      p_household: householdId,
+    })
+    setEnvoi(false)
+    if (error) {
+      setErreur(error.message)
+      setConfirmer(false)
+      return
+    }
+    onLeft()
+  }
+
+  return (
+    <div className="text-center">
+      {!confirmer ? (
+        <button
+          type="button"
+          onClick={() => setConfirmer(true)}
+          className="text-sm text-gray-600 underline"
+        >
+          Quitter ce foyer
+        </button>
+      ) : (
+        <div className="rounded-md border border-gray-200 p-4 text-left text-sm">
+          <p>
+            Vous ne verrez plus les enfants, les activités ni les trajets de ce
+            foyer, et vous quitterez les hubs où vous le représentiez. Rien
+            n’est effacé pour les autres membres.
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmer(false)}
+              className="w-full btn-ghost px-3 py-2 text-sm"
+            >
+              Rester
+            </button>
+            <button
+              type="button"
+              disabled={envoi}
+              onClick={() => void quitter()}
+              className="w-full rounded-md border border-red-200 px-3 py-2 text-sm font-medium text-red-700"
+            >
+              {envoi ? 'Un instant…' : 'Quitter le foyer'}
+            </button>
+          </div>
+        </div>
+      )}
+      {erreur && (
+        <p className="mt-2 rounded-md bg-red-50 p-3 text-left text-sm text-red-800">
+          {erreur}
+        </p>
+      )}
+    </div>
+  )
+}
+
 // L'invité arrive par le lien (/invitation-foyer) sans foyer : il voit
 // qui l'invite et rejoint d'un geste. Rien ne se fait sans ce clic.
 function AcceptInvitationCard({ onAccepted }: { onAccepted: () => void }) {
@@ -674,6 +804,25 @@ function AcceptInvitationCard({ onAccepted }: { onAccepted: () => void }) {
   }, [token])
 
   if (!token || !checked) return null
+
+  // Planche 03 : refuser est un vrai choix, enregistré, pas seulement
+  // « pas maintenant ».
+  async function decline() {
+    if (!token) return
+    setError(null)
+    setSubmitting(true)
+    const { error: rpcError } = await supabase.rpc(
+      'decline_household_invitation',
+      { p_token: token },
+    )
+    setSubmitting(false)
+    if (rpcError) {
+      setError(rpcError.message)
+      return
+    }
+    forgetFoyerInvitation()
+    setChecked(false)
+  }
 
   async function accept() {
     if (!token) return
@@ -742,6 +891,14 @@ function AcceptInvitationCard({ onAccepted }: { onAccepted: () => void }) {
                 className="w-full btn-ghost px-4 py-2 text-sm"
               >
                 Pas maintenant
+              </button>
+              <button
+                type="button"
+                onClick={() => void decline()}
+                disabled={submitting}
+                className="w-full btn-ghost px-4 py-2 text-sm"
+              >
+                Refuser
               </button>
               <button
                 type="button"

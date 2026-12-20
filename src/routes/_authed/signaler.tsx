@@ -208,6 +208,7 @@ function SignalerPage() {
                 <textarea
                   id="signalement-texte"
                   rows={5}
+                  maxLength={1000}
                   value={texte}
                   onChange={(e) => setTexte(e.target.value)}
                   className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
@@ -249,7 +250,9 @@ function SignalerPage() {
                 >
                   <span>
                     {CATEGORIES.find((c) => c.value === s.category)?.label ??
-                      s.category}
+                      (s.category === 'suppression_compte'
+                        ? 'Suppression du compte'
+                        : s.category)}
                     <span className="block text-xs text-gray-500">
                       {new Date(s.created_at).toLocaleString('fr-BE', {
                         timeZone: 'Europe/Brussels',

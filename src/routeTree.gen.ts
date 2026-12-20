@@ -14,6 +14,7 @@ import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as InvitationFoyerRouteImport } from './routes/invitation-foyer'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RejoindreRouteImport } from './routes/rejoindre'
+import { Route as AuthedAccueilRouteImport } from './routes/_authed/accueil'
 import { Route as AuthedActivitesRouteImport } from './routes/_authed/activites'
 import { Route as AuthedBienvenueRouteImport } from './routes/_authed/bienvenue'
 import { Route as AuthedDecouvrirRouteImport } from './routes/_authed/decouvrir'
@@ -52,6 +53,11 @@ const RejoindreRoute = RejoindreRouteImport.update({
   id: '/rejoindre',
   path: '/rejoindre',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthedAccueilRoute = AuthedAccueilRouteImport.update({
+  id: '/accueil',
+  path: '/accueil',
+  getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedActivitesRoute = AuthedActivitesRouteImport.update({
   id: '/activites',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/invitation-foyer': typeof InvitationFoyerRoute
   '/login': typeof LoginRoute
   '/rejoindre': typeof RejoindreRoute
+  '/accueil': typeof AuthedAccueilRoute
   '/activites': typeof AuthedActivitesRoute
   '/bienvenue': typeof AuthedBienvenueRoute
   '/decouvrir': typeof AuthedDecouvrirRoute
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/invitation-foyer': typeof InvitationFoyerRoute
   '/login': typeof LoginRoute
   '/rejoindre': typeof RejoindreRoute
+  '/accueil': typeof AuthedAccueilRoute
   '/activites': typeof AuthedActivitesRoute
   '/bienvenue': typeof AuthedBienvenueRoute
   '/decouvrir': typeof AuthedDecouvrirRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/invitation-foyer': typeof InvitationFoyerRoute
   '/login': typeof LoginRoute
   '/rejoindre': typeof RejoindreRoute
+  '/_authed/accueil': typeof AuthedAccueilRoute
   '/_authed/activites': typeof AuthedActivitesRoute
   '/_authed/bienvenue': typeof AuthedBienvenueRoute
   '/_authed/decouvrir': typeof AuthedDecouvrirRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/invitation-foyer'
     | '/login'
     | '/rejoindre'
+    | '/accueil'
     | '/activites'
     | '/bienvenue'
     | '/decouvrir'
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
     | '/invitation-foyer'
     | '/login'
     | '/rejoindre'
+    | '/accueil'
     | '/activites'
     | '/bienvenue'
     | '/decouvrir'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/invitation-foyer'
     | '/login'
     | '/rejoindre'
+    | '/_authed/accueil'
     | '/_authed/activites'
     | '/_authed/bienvenue'
     | '/_authed/decouvrir'
@@ -294,6 +306,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/rejoindre'
       preLoaderRoute: typeof RejoindreRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authed/accueil': {
+      id: '/_authed/accueil'
+      path: '/accueil'
+      fullPath: '/accueil'
+      preLoaderRoute: typeof AuthedAccueilRouteImport
+      parentRoute: typeof AuthedRoute
     }
     '/_authed/activites': {
       id: '/_authed/activites'
@@ -397,6 +416,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthedRouteChildren {
+  AuthedAccueilRoute: typeof AuthedAccueilRoute
   AuthedActivitesRoute: typeof AuthedActivitesRoute
   AuthedBienvenueRoute: typeof AuthedBienvenueRoute
   AuthedDecouvrirRoute: typeof AuthedDecouvrirRoute
@@ -414,6 +434,7 @@ interface AuthedRouteChildren {
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedAccueilRoute: AuthedAccueilRoute,
   AuthedActivitesRoute: AuthedActivitesRoute,
   AuthedBienvenueRoute: AuthedBienvenueRoute,
   AuthedDecouvrirRoute: AuthedDecouvrirRoute,

@@ -129,9 +129,9 @@ réalistes par semaine].
 | Fonctionnalité | Opérationnel | Reste | Date réaliste |
 | --- | --- | --- | --- |
 | Compte, connexion, profils | Connexion par code d'accès et lien e-mail, profil, foyer, enfants, autre adulte invité par lien | E-mail réel (SMTP Brevo pas branché), récupération de compte | [À COMPLÉTER] |
-| Hubs et invitations | Création, code, lien `/rejoindre`, pacte, validation, journal, retrait, suspension | Lien par demande (boucle d'invitation, étape 1) | [À COMPLÉTER] |
+| Hubs et invitations | Création, code, lien `/rejoindre`, pacte, validation, journal, retrait, suspension, partage d'une demande sans réponse avec lien mesuré (branche piste-c) | Réponses de Stéphane aux 5 questions ; arrivée directe sur la demande (étape 3) | [À COMPLÉTER] |
 | Mode Solo / communauté | Hub « En démarrage » sans plafond (interdit 8) | Rien | Fait |
-| Calendrier familial | Semaine / Jour / Mois, couleurs, statuts, récurrences, marges, génération jusqu'à 1 an | Accueil « piste C » | [À COMPLÉTER] |
+| Calendrier familial | Semaine / Jour / Mois, couleurs, statuts, récurrences, marges, génération jusqu'à 1 an, accueil « piste C » (branche piste-c) | Retours de Stéphane sur l'accueil | [À COMPLÉTER] |
 | Trajets et demandes | Besoin, plusieurs enfants, relais, publication avec relecture, négociation, double accord, modification versionnée, annulation, une date déplacée, arrêt de série | Demande urgente ciblée (SOS) | [À COMPLÉTER] |
 | Matching | Détection d'opportunités en observation, recherche dans les hubs | Proximité géographique (aucune distance calculée aujourd'hui) | À trancher |
 | Carte / géolocalisation | Lieux publics (Photon/OSM) | Fond de carte à choisir ; position en direct = avis juridique | Hors pilote |
@@ -163,10 +163,61 @@ réalistes par semaine].
 8. **Assistance pendant le pilote** : [À COMPLÉTER : canal (WhatsApp dédié ?),
    délai de correction, qui répond aux familles].
 
-## Ordre de travail proposé (code)
+## État au 20/12 soir (branche `piste-c`, version de référence : tag `reference-2026-12-20`)
 
-1. Ben applique 0035 + 0036 en prod. Je vérifie, régénère les types, pousse.
-2. Corrections RGPD de la section 5 (catégories fermées, purges, export).
-3. Accueil piste C, sur branche.
-4. Boucle d'invitation, étape 1 (A + B + C), après réponse à ses 5 questions.
-5. Démo en ligne sur un projet Supabase séparé.
+Fait et vérifié en local (base Docker, navigateur, tests SQL) :
+- **0037 RGPD** (`38b56ef`) : motif d'absence en liste fermée (base + écran),
+  signalement à catégorie fermée et 1 000 caractères max, purges quotidiennes
+  (demandes non abouties 90 j, messages de négociation 6 mois, notifications
+  30 j, durées dans `app_settings`, à valider par le juriste), bouton
+  « Télécharger mes données » sur Qui voit quoi. Aide « un adulte, aucune
+  information médicale » sur le champ urgence (`ee61704`).
+- **Accueil piste C** (`829dff0`) : `/accueil` devient l'atterrissage, prochaine
+  activité, aller et retour séparés avec statut, « Chercher / Proposer une place »
+  par trajet, état vide. Le Calendrier ouvre directement le trajet choisi.
+- **Boucle d'invitation, étape 1 + mesure** (`e557e53`, migration 0038) : dans un
+  hub où aucun trajet ne correspond au prochain besoin, encadré « Personne n'est
+  disponible », message modifiable sans donnée de l'enfant, partage natif /
+  WhatsApp / copie, lien unique par trajet et par parent (expire au trajet, 7 j
+  max), mesure partage → lien ouvert → adhésion demandée → adhésion validée.
+  Choix provisoires : proposition immédiate, pas de page web, validation par les
+  responsables, aucune récompense.
+
+- **Deck V3, planches sans décision à attendre** (`af7e2c1`, `1888946`,
+  `394e8b9`, `c7ed938`, migrations 0039-0040) : 03 refuser une invitation et
+  quitter un foyer ; 56 retard lu contre la marge ; 67 ce qui change entre deux
+  versions ; 87 réglages d'affichage ; 90 demande de suppression du compte ;
+  91 noter un appel tenté.
+
+Écarté exprès :
+- Demande urgente ciblée (planches 68 / 80) : déjà exclue dans `PLAN.md`
+  (« à cadrer, risque de sur-sollicitation »). Décision de Stéphane requise.
+- Assistant vocal (interdit 7), participation aux frais (interdits 1-3), carte
+  et position en direct (interdit 6, fournisseur).
+
+Défaut repéré, hors périmètre : le hub de démo du `seed.sql` a le code
+« DEMOTENNIS », qui ne respecte pas le format réel (3 lettres + 3 chiffres) ;
+un lien d'invitation vers ce hub est refusé par `/rejoindre`.
+
+Reste, dans l'ordre :
+1. **Ben** : appliquer 0035 à 0040 en prod, dans l'ordre (éditeur SQL), puis je
+   régénère les types depuis la prod et on fusionne `piste-c` dans main.
+2. **Ben** : compléter les `[À COMPLÉTER]` du questionnaire pilote et répondre à
+   Stéphane avant le RDV 21-23/12.
+3. **Stéphane** : répondre aux 5 questions de la boucle (les choix provisoires
+   ci-dessus changent alors) ; trancher la demande urgente ; et surtout
+   **le moment où les Mooves sont attribués** (planche 83 : à la remise
+   confirmée, pas à la réservation). Ce choix débloque un vrai trou P0 relevé
+   dans `docs/15` : un parent ne peut pas annuler une place déjà réservée
+   (planche 61, `withdraw_trip_request` refuse le statut `accepte`), et
+   l'annulation par le conducteur ne reprend pas les Mooves (planche 60).
+   Autres écarts de `docs/15` : accepter toute une série en un geste (74),
+   seuil d'écart 15 min du deck contre 90 min dans le code (27).
+4. **Ben, puis code** : notifications push PWA (clés VAPID + fonction Edge à
+   déployer) et e-mail (compte Brevo SMTP) ; démo en ligne (projet Supabase
+   séparé à créer). Je ne code pas sans pouvoir tester de bout en bout.
+5. **Juriste / avocate** : durées de purge, voix IA, critère « conductrice »,
+   position en direct, frais 0,43 €/km, rôle du club, entité responsable du
+   traitement, AIPD.
+6. **Hors code** : liste des contributions et droits de Ben sur le code pour la
+   future SRL ; parts et statut à discuter.

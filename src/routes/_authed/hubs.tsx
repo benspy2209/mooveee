@@ -8,6 +8,7 @@ import {
   invitationLink,
   invitationMessage,
   readInvitation,
+  shareRequestMessage,
   whatsappShareUrl,
 } from '@/lib/invitation'
 import { fetchConciergeSettings, hubSoloIsStagnant } from '@/lib/concierge'
@@ -985,6 +986,16 @@ function HubDetail({
         </>
       )}
 
+      {suggestions.length === 0 && myNeeds[0] && (
+        <PartagerDemande
+          key={myNeeds[0].id}
+          hubId={hub.id}
+          hubName={hub.name}
+          joinCode={hub.join_code}
+          need={myNeeds[0]}
+        />
+      )}
+
       <h3 className="mt-6 text-sm font-medium text-gray-700">
         Trajets ouverts des autres familles
       </h3>
@@ -1658,6 +1669,198 @@ function ShareInvitation({
   )
 }
 
+// Boucle d'invitation, étape 1 (note de Stéphane du 18/12, écrans A, B
+// et C). Aucun trajet du hub ne correspond au prochain besoin du foyer :
+// on propose, sans jamais forcer, de partager la demande dans un groupe
+// extérieur. Le message est modifiable et ne contient aucune donnée de
+// l'enfant. Le lien est unique pour ce trajet et ce parent (0038) ; il
+// n'ouvre rien par lui-même : Pacte puis validation par un responsable.
+// Choix provisoire en attendant Stéphane : proposition immédiate dès
+// qu'aucun trajet ne correspond.
+function PartagerDemande({
+  hubId,
+  hubName,
+  joinCode,
+  need,
+}: {
+  hubId: string
+  hubName: string
+  joinCode: string
+  need: MyNeed
+}) {
+  const [masque, setMasque] = useState(false)
+  const [ouvert, setOuvert] = useState(false)
+  const [jeton, setJeton] = useState<string | null>(null)
+  const [envoi, setEnvoi] = useState(false)
+  const [erreur, setErreur] = useState<string | null>(null)
+  const [fait, setFait] = useState<string | null>(null)
+  const [origin, setOrigin] = useState('')
+  const [texte, setTexte] = useState('')
+
+  useEffect(() => {
+    setOrigin(window.location.origin)
+  }, [])
+
+  const LIEN = '[lien]'
+  useEffect(() => {
+    const date = new Date(need.scheduled_at)
+    setTexte(
+      shareRequestMessage({
+        hubName,
+        direction: need.direction,
+        lieu:
+          need.direction === 'aller'
+            ? need.destination_label
+            : need.origin_label,
+        jour: date.toLocaleDateString('fr-BE', {
+          timeZone: 'Europe/Brussels',
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        }),
+        heure: date.toLocaleTimeString('fr-BE', {
+          timeZone: 'Europe/Brussels',
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+        link: LIEN,
+      }),
+    )
+  }, [hubName, need])
+
+  if (masque) return null
+
+  async function partager(canal: 'partage_natif' | 'whatsapp' | 'copie') {
+    if (!origin) return
+    setErreur(null)
+    setFait(null)
+    setEnvoi(true)
+    let t = jeton
+    if (!t) {
+      const { data, error } = await supabase.rpc('create_share_link', {
+        p_hub: hubId,
+        p_trip: need.id,
+        p_channel: canal,
+      })
+      if (error || typeof data !== 'string') {
+        setEnvoi(false)
+        setErreur(error?.message ?? 'Lien indisponible.')
+        return
+      }
+      t = data
+      setJeton(data)
+    }
+    setEnvoi(false)
+    const lien = invitationLink(joinCode, origin, t)
+    const message = texte.includes(LIEN)
+      ? texte.replace(LIEN, lien)
+      : `${texte} ${lien}`
+
+    if (canal === 'partage_natif' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ text: message })
+        setFait('Demande partagée.')
+      } catch {
+        // Partage annulé par la personne : rien à signaler.
+      }
+      return
+    }
+    if (canal === 'whatsapp') {
+      window.open(whatsappShareUrl(message), '_blank', 'noopener')
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(message)
+      setFait('Message copié. Collez-le dans le groupe de votre choix.')
+    } catch {
+      setErreur('Copie impossible : sélectionnez le message à la main.')
+    }
+  }
+
+  return (
+    <div className="mt-6 rounded-md border border-amber-200 bg-amber-50 p-4">
+      <p className="text-sm font-semibold text-amber-900">
+        Personne n’est disponible dans ce hub pour l’instant.
+      </p>
+      <p className="mt-1 text-sm text-amber-900">
+        Partager la demande dans un groupe (équipe, classe…) ? Les parents qui
+        font ce trajet pourront rejoindre le hub, après validation par un
+        responsable.
+      </p>
+      {!ouvert ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setOuvert(true)}
+            className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
+          >
+            Partager dans un groupe
+          </button>
+          <button
+            type="button"
+            onClick={() => setMasque(true)}
+            className="btn-ghost px-3.5 py-1.5 text-sm"
+          >
+            Attendre encore
+          </button>
+        </div>
+      ) : (
+        <div className="mt-3 space-y-2">
+          <label className="block text-sm text-amber-900">
+            Message (modifiable)
+            <textarea
+              rows={4}
+              maxLength={600}
+              value={texte}
+              onChange={(e) => setTexte(e.target.value)}
+              className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+            />
+          </label>
+          <p className="text-xs text-amber-800">
+            Le lien remplacera « {LIEN} ». N’ajoutez ni prénom, ni âge, ni
+            adresse : le message part hors de Mooveee.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {typeof navigator !== 'undefined' &&
+              typeof navigator.share === 'function' && (
+                <button
+                  type="button"
+                  disabled={envoi}
+                  onClick={() => void partager('partage_natif')}
+                  className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
+                >
+                  Partager…
+                </button>
+              )}
+            <button
+              type="button"
+              disabled={envoi}
+              onClick={() => void partager('whatsapp')}
+              className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
+            >
+              WhatsApp
+            </button>
+            <button
+              type="button"
+              disabled={envoi}
+              onClick={() => void partager('copie')}
+              className="btn-ghost px-3.5 py-1.5 text-sm"
+            >
+              Copier le message
+            </button>
+          </div>
+        </div>
+      )}
+      {fait && <p className="mt-2 text-sm text-teal-800">{fait}</p>}
+      {erreur && (
+        <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
+          {erreur}
+        </p>
+      )}
+    </div>
+  )
+}
+
 // Retrait d'un membre validé : acte HUMAIN d'un responsable du hub, en
 // deux temps pour éviter le clic malheureux. La base l'autorise déjà
 // (policy hub_members_admin_delete) ; seule l'interface manquait.
@@ -1937,6 +2140,7 @@ function JoinHubForm({
   // rempli et le hub déjà cherché. La personne n'a plus qu'à lire le
   // Pacte et demander à rejoindre — le lien ne saute aucune étape.
   const invitationHandled = useRef(false)
+  const [lienPartage, setLienPartage] = useState<string | null>(null)
   useEffect(() => {
     if (invitationHandled.current) return
     const invitation = readInvitation()
@@ -1944,6 +2148,18 @@ function JoinHubForm({
     invitationHandled.current = true
     setOpen(true)
     setCode(invitation.code)
+    setLienPartage(invitation.lien ?? null)
+    // Mesure de la boucle d'invitation (0038) : jamais bloquante.
+    if (invitation.lien) {
+      // Un appel PostgREST ne part qu'une fois « then » appelé : `void`
+      // seul ne l'enverrait jamais.
+      void supabase
+        .rpc('record_share_link_event', {
+          p_token: invitation.lien,
+          p_kind: 'lien_ouvert',
+        })
+        .then(() => undefined)
+    }
     void runSearch(invitation.code)
   }, [runSearch])
 
@@ -1977,6 +2193,17 @@ function JoinHubForm({
       setError(pactError.message)
       setSubmitting(false)
       return
+    }
+
+    if (lienPartage) {
+      // Un appel PostgREST ne part qu'une fois « then » appelé : `void`
+      // seul ne l'enverrait jamais.
+      void supabase
+        .rpc('record_share_link_event', {
+          p_token: lienPartage,
+          p_kind: 'adhesion_demandee',
+        })
+        .then(() => undefined)
     }
 
     // La demande est partie : l'invitation a joué son rôle.

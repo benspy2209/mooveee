@@ -11,6 +11,8 @@ import { normalizeJoinCode, rememberInvitation } from '@/lib/invitation'
 export const Route = createFileRoute('/rejoindre')({
   validateSearch: (search: Record<string, unknown>) => ({
     code: typeof search.code === 'string' ? search.code : '',
+    // Jeton du lien de partage d'une demande (0038), facultatif.
+    l: typeof search.l === 'string' ? search.l : undefined,
   }),
   component: RejoindrePage,
 })
@@ -27,7 +29,7 @@ export const Route = createFileRoute('/rejoindre')({
 // Le code ne lui apprend rien — le rôle anon ne peut résoudre aucun hub,
 // le nom n'apparaît qu'une fois connecté.
 function RejoindrePage() {
-  const { code } = useSearch({ from: '/rejoindre' })
+  const { code, l } = useSearch({ from: '/rejoindre' })
   const { session, loading } = useAuth()
   const [remembered, setRemembered] = useState(false)
 
@@ -35,10 +37,10 @@ function RejoindrePage() {
 
   useEffect(() => {
     if (valid) {
-      rememberInvitation(valid)
+      rememberInvitation(valid, l)
     }
     setRemembered(true)
-  }, [valid])
+  }, [valid, l])
 
   if (!valid) {
     return (

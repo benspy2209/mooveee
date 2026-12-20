@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.15"
+  }
   public: {
     Tables: {
       activities: {
@@ -30,6 +35,7 @@ export type Database = {
           starts_at: string | null
           travel_minutes: number | null
         }
+        ComputedFields: never
         Insert: {
           arrival_margin_min?: number | null
           child_id: string
@@ -106,19 +112,20 @@ export type Database = {
           description: string | null
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           key: string
           updated_at?: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           description?: string | null
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -135,6 +142,7 @@ export type Database = {
           relation: string | null
           revoked_at: string | null
         }
+        ComputedFields: never
         Insert: {
           can_drive?: boolean
           can_receive?: boolean
@@ -188,6 +196,7 @@ export type Database = {
           photo_url: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           birth_year?: number | null
           booster_seat?: boolean
@@ -230,6 +239,7 @@ export type Database = {
           type: Database["public"]["Enums"]["consent_type"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           granted: boolean
           granted_at?: string
@@ -269,6 +279,7 @@ export type Database = {
           trip_id: string
           volunteer_recognition_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_eur: number
           created_at?: string
@@ -321,6 +332,7 @@ export type Database = {
           created_by: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           blocked_household: string
           blocker_household: string
@@ -369,6 +381,7 @@ export type Database = {
           proposed_by: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -424,6 +437,7 @@ export type Database = {
           status: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -474,6 +488,7 @@ export type Database = {
           role: Database["public"]["Enums"]["household_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           household_id: string
           id?: string
@@ -515,6 +530,7 @@ export type Database = {
           id: string
           place_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           custom_label?: string | null
@@ -554,6 +570,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -588,6 +605,7 @@ export type Database = {
           source_hub_id: string
           target_hub_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           bridge_type: string
@@ -630,6 +648,7 @@ export type Database = {
           suspended_by: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           hub_id: string
           suspended_at?: string
@@ -676,6 +695,7 @@ export type Database = {
           user_id: string
           validated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           household_id: string
           hub_id: string
@@ -727,6 +747,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -775,6 +796,7 @@ export type Database = {
           pact_version: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string
           hub_id: string
@@ -815,6 +837,7 @@ export type Database = {
           id: string
           relation_type: string
         }
+        ComputedFields: never
         Insert: {
           activation_status?: string
           created_at?: string
@@ -865,6 +888,7 @@ export type Database = {
           place_lng: number | null
           status: Database["public"]["Enums"]["hub_status"]
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string | null
           certified_at?: string | null
@@ -926,6 +950,7 @@ export type Database = {
           period_month: string
           trips_shared: number
         }
+        ComputedFields: never
         Insert: {
           co2_saved_kg?: number | null
           computed_at?: string
@@ -962,17 +987,18 @@ export type Database = {
         Row: {
           active_families: number
           computed_at: string
-          features_enabled: Json
+          features_enabled: NonNullable<Json>
           hubs_count: number
           id: string
           institution_id: string
           period_month: string
           trips_volume: number
         }
+        ComputedFields: never
         Insert: {
           active_families?: number
           computed_at?: string
-          features_enabled?: Json
+          features_enabled?: NonNullable<Json>
           hubs_count?: number
           id?: string
           institution_id: string
@@ -982,7 +1008,7 @@ export type Database = {
         Update: {
           active_families?: number
           computed_at?: string
-          features_enabled?: Json
+          features_enabled?: NonNullable<Json>
           hubs_count?: number
           id?: string
           institution_id?: string
@@ -1009,6 +1035,7 @@ export type Database = {
           published_at: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -1061,6 +1088,7 @@ export type Database = {
           tier: string | null
           vat_number: string | null
         }
+        ComputedFields: never
         Insert: {
           contact_email?: string | null
           created_at?: string
@@ -1093,6 +1121,7 @@ export type Database = {
           lng: number | null
           photo_url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1137,6 +1166,7 @@ export type Database = {
           trip_id: string | null
           trip_request_id: string | null
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -1210,6 +1240,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           updated_at?: string
@@ -1241,6 +1272,7 @@ export type Database = {
           trip_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -1295,6 +1327,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           channel?: string | null
           max_per_day?: number | null
@@ -1338,6 +1371,7 @@ export type Database = {
           trip_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -1409,6 +1443,7 @@ export type Database = {
           updated_at: string | null
           via_hub_relation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           detected_at?: string
           driver_user_id: string
@@ -1495,6 +1530,7 @@ export type Database = {
           municipality: string | null
           postal_code: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1540,6 +1576,7 @@ export type Database = {
           target_user_id: string | null
           trip_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           category: string
@@ -1602,6 +1639,109 @@ export type Database = {
           },
         ]
       }
+      share_link_events: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          link_id: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          link_id: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          link_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "share_link_events_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "share_links"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "share_link_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      share_links: {
+        Row: {
+          channel: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          hub_id: string
+          id: string
+          token: string
+          trip_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          channel?: string | null
+          created_at?: string
+          created_by: string
+          expires_at: string
+          hub_id: string
+          id?: string
+          token?: string
+          trip_id?: string | null
+        }
+        Update: {
+          channel?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          hub_id?: string
+          id?: string
+          token?: string
+          trip_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "share_links_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "share_links_hub_id_fkey"
+            columns: ["hub_id"]
+            isOneToOne: false
+            referencedRelation: "hubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "share_links_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "hub_trips_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "share_links_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       solidarity_fund_grants: {
         Row: {
           amount: number
@@ -1613,6 +1753,7 @@ export type Database = {
           reason: string | null
           sponsor_label: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           beneficiary_id: string
@@ -1662,6 +1803,7 @@ export type Database = {
           child_id: string
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           trip_id: string
@@ -1702,6 +1844,7 @@ export type Database = {
           id: string
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           confirmed_at?: string
@@ -1760,6 +1903,7 @@ export type Database = {
           occurred_at: string
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id: string
           child_id?: string | null
@@ -1829,6 +1973,7 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           household_id: string
           note: string
@@ -1872,6 +2017,7 @@ export type Database = {
           household_id: string
           proposal_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string
           approved_by: string
@@ -1928,6 +2074,7 @@ export type Database = {
           request_id: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           booster: string
@@ -2003,6 +2150,7 @@ export type Database = {
           status: Database["public"]["Enums"]["trip_request_status"]
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -2095,6 +2243,7 @@ export type Database = {
           status: Database["public"]["Enums"]["trip_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activity_id?: string | null
           created_at?: string
@@ -2231,6 +2380,7 @@ export type Database = {
           postal_code: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -2267,6 +2417,7 @@ export type Database = {
           valid_until: string | null
           vector_type: Database["public"]["Enums"]["volunteer_vector"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2324,6 +2475,7 @@ export type Database = {
           seats_available: number | null
           status: Database["public"]["Enums"]["trip_status"] | null
         }
+        ComputedFields: never
         Insert: {
           children_count?: never
           destination_label?: string | null
@@ -2397,12 +2549,27 @@ export type Database = {
         Args: { p_proposal: string }
         Returns: string
       }
-      auth_admin_household_ids: { Args: never; Returns: string[] }
-      auth_household_ids: { Args: never; Returns: string[] }
-      auth_household_member_ids: { Args: never; Returns: string[] }
-      auth_hub_admin_ids: { Args: never; Returns: string[] }
-      auth_hub_ids: { Args: never; Returns: string[] }
-      auth_hub_member_user_ids: { Args: never; Returns: string[] }
+      auth_admin_household_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      auth_household_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      auth_household_member_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      auth_hub_admin_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      auth_hub_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      auth_hub_member_user_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       block_household_from_request: {
         Args: { p_request: string }
         Returns: undefined
@@ -2417,6 +2584,10 @@ export type Database = {
         Args: { p_month?: string }
         Returns: number
       }
+      create_share_link: {
+        Args: { p_channel: string; p_hub: string; p_trip: string }
+        Returns: string
+      }
       declare_trip_event: {
         Args: {
           p_child?: string
@@ -2428,9 +2599,20 @@ export type Database = {
         }
         Returns: string
       }
-      detect_opportunities: { Args: never; Returns: number }
+      decline_household_invitation: {
+        Args: { p_token: string }
+        Returns: undefined
+      }
+      detect_opportunities: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       erase_user: { Args: { p_user: string }; Returns: undefined }
-      expire_trip_requests: { Args: never; Returns: number }
+      expire_trip_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      export_mes_donnees: { Args: Record<PropertyKey, never>; Returns: Json }
       household_invitation_preview: {
         Args: { p_token: string }
         Returns: {
@@ -2470,6 +2652,7 @@ export type Database = {
         Args: { p_request: string }
         Returns: boolean
       }
+      leave_household: { Args: { p_household: string }; Returns: undefined }
       mark_notifications_seen: { Args: { p_ids: string[] }; Returns: undefined }
       meeting_point_set_default: {
         Args: { p_meeting_point: string }
@@ -2500,7 +2683,7 @@ export type Database = {
         Returns: undefined
       }
       my_family_relations: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           id: string
@@ -2511,6 +2694,10 @@ export type Database = {
         }[]
       }
       my_household_for_request: { Args: { p_request: string }; Returns: string }
+      note_call_attempt: {
+        Args: { p_result: string; p_trip: string }
+        Returns: string
+      }
       notify: {
         Args: {
           p_body: string
@@ -2523,7 +2710,10 @@ export type Database = {
         }
         Returns: undefined
       }
-      notify_upcoming_trips: { Args: never; Returns: number }
+      notify_upcoming_trips: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       open_trip_request_discussion: {
         Args: { p_request: string }
         Returns: undefined
@@ -2545,6 +2735,14 @@ export type Database = {
         }
         Returns: string
       }
+      purge_donnees_expirees: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      record_share_link_event: {
+        Args: { p_kind: string; p_token: string }
+        Returns: undefined
+      }
       refuse_trip_request: { Args: { p_request: string }; Returns: undefined }
       reject_trip_request_proposal: {
         Args: { p_proposal: string }
@@ -2562,6 +2760,7 @@ export type Database = {
           conserves: number
         }[]
       }
+      trip_arrival_margin: { Args: { p_trip: string }; Returns: number }
       trip_child_custody: {
         Args: { p_child: string; p_trip: string }
         Returns: string
@@ -2666,12 +2865,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2695,11 +2894,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2720,11 +2919,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2745,11 +2944,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2762,11 +2961,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2824,4 +3023,3 @@ export const Constants = {
     },
   },
 } as const
-
