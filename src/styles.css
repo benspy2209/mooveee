@@ -568,3 +568,30 @@ a:where(.block.rounded-md):active {
     color: var(--foreground);
   }
 }
+
+/* Planche 87 : réglages d'affichage choisis par le parent (src/lib/affichage.ts).
+   Ils complètent les préférences du système, sans les remplacer. */
+html[data-grand-texte] {
+  font-size: 118.75%;
+}
+
+html[data-contraste] {
+  --sea-ink: #0b1f22;
+  --sea-ink-soft: #1f3a3e;
+  --line: rgba(11, 31, 34, 0.45);
+  --surface: #ffffff;
+  --surface-strong: #ffffff;
+}
+html[data-contraste] .text-gray-500,
+html[data-contraste] .text-gray-600 {
+  color: #1f2937;
+}
+
+html[data-sans-animation] *,
+html[data-sans-animation] *::before,
+html[data-sans-animation] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

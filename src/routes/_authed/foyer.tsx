@@ -14,6 +14,12 @@ import {
 
 import type { FormEvent } from 'react'
 import type { Database } from '@/types/database'
+import {
+  REGLAGES_PAR_DEFAUT,
+  enregistrerReglages,
+  lireReglages,
+} from '@/lib/affichage'
+import type { ReglagesAffichage } from '@/lib/affichage'
 
 type HouseholdRole = Database['public']['Enums']['household_role']
 
@@ -358,6 +364,8 @@ function HouseholdScreen({
 
         <RelationsFamilles />
 
+        <ReglagesAffichageCarte />
+
         <Link
           to="/qui-voit-quoi"
           className="block text-center text-sm text-gray-600 underline"
@@ -649,6 +657,50 @@ function PendingInvitationRow({
         </div>
       )}
     </li>
+  )
+}
+
+// Planche 87 : texte plus grand, contraste renforcé, sans animations.
+// Réglage propre à cet appareil, appliqué tout de suite.
+function ReglagesAffichageCarte() {
+  const [r, setR] = useState<ReglagesAffichage>(REGLAGES_PAR_DEFAUT)
+  useEffect(() => {
+    setR(lireReglages())
+  }, [])
+
+  function basculer(cle: keyof ReglagesAffichage) {
+    const suivant = { ...r, [cle]: !r[cle] }
+    setR(suivant)
+    enregistrerReglages(suivant)
+  }
+
+  const options: Array<[keyof ReglagesAffichage, string]> = [
+    ['grandTexte', 'Texte plus grand'],
+    ['contraste', 'Contraste renforcé'],
+    ['sansAnimation', 'Sans animations'],
+  ]
+
+  return (
+    <fieldset className="island-shell rounded-3xl p-5">
+      <legend className="sr-only">Affichage</legend>
+      <p className="text-sm font-semibold text-gray-900" aria-hidden>
+        Affichage
+      </p>
+      <p className="mt-1 text-xs text-gray-500">Sur cet appareil seulement.</p>
+      <div className="mt-3 space-y-2">
+        {options.map(([cle, libelle]) => (
+          <label key={cle} className="flex items-center gap-3 text-sm">
+            <input
+              type="checkbox"
+              checked={r[cle]}
+              onChange={() => basculer(cle)}
+              className="h-4 w-4"
+            />
+            {libelle}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   )
 }
 

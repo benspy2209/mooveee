@@ -26,6 +26,7 @@ import {
 
 import type { DropoffReminder } from '@/lib/dropoff-reminders'
 import type { TripReminder } from '@/lib/concierge'
+import { appliquerReglages, lireReglages } from '@/lib/affichage'
 
 export const Route = createFileRoute('/_authed')({
   component: AuthedLayout,
@@ -44,6 +45,11 @@ const TAB_ITEMS = [
 function AuthedLayout() {
   const { session, loading, profile, profileLoading } = useAuth()
   const { pathname } = useLocation()
+
+  // Réglages d'affichage choisis sur cet appareil (planche 87).
+  useEffect(() => {
+    appliquerReglages(lireReglages())
+  }, [])
 
   if (loading || (session && profileLoading)) {
     return (
