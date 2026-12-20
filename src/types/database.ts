@@ -2558,6 +2558,10 @@ export type Database = {
         }
         Returns: string
       }
+      decline_household_invitation: {
+        Args: { p_token: string }
+        Returns: undefined
+      }
       detect_opportunities: { Args: never; Returns: number }
       erase_user: { Args: { p_user: string }; Returns: undefined }
       expire_trip_requests: { Args: never; Returns: number }
@@ -2601,6 +2605,7 @@ export type Database = {
         Args: { p_request: string }
         Returns: boolean
       }
+      leave_household: { Args: { p_household: string }; Returns: undefined }
       mark_notifications_seen: { Args: { p_ids: string[] }; Returns: undefined }
       meeting_point_set_default: {
         Args: { p_meeting_point: string }
