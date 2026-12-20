@@ -1,3 +1,5 @@
+**20/12 nuit (2) : IDENTITÉ VISUELLE DE STÉPHANE EN PROD (b0c085b, Vercel READY, CSS servi identique au build) : thème à la source (vert forêt #0e4c3f, crème #fbf3e6, turquoise #0ab0a5, menthe, pêche), Poppins auto-hébergée (OFL), en-tête vert ondulé, logo aux traits jaunes, cartes/boutons/onglets ; accueil calé sur la planche C. Tous les écrans suivent le thème ; les 82 planches n'ont PAS été reproduites une à une (illustrations des maquettes = images aplaties, remplacées par des icônes lucide en pastilles). Next : retours de Stéphane sur le rendu, écran par écran.**
+
 **20/12 nuit : MIGRATIONS 0035→0040 APPLIQUÉES EN PROD par Claude (demande explicite de Ben), 31 fonctions vérifiées identiques à la base locale testée, cron purge planifié ; types prod régénérés ; piste-c FUSIONNÉE dans main (a47783a) MAIS PAS POUSSÉE (push refusé par le classifier) → Ben pousse : `git push git@github.com:benspy2209/mooveee.git main:main`. Next : vérifier Vercel Ready ; questionnaire pilote ; décisions Stéphane dans docs/14.**
 
 # Primer Mooveee
