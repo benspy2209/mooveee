@@ -1,4 +1,4 @@
-**20/12 soir : branche `piste-c` (tag reference-2026-12-20 = ancienne version) : 0037 RGPD (absence fermée, signalement borné, purges, export) + accueil piste C /accueil, testés en local, commits 38b56ef 829dff0 c04e2ae, PAS pushés, PAS fusionnés. Reste listé dans docs/14 § État. Next : Ben applique 0035+0036+0037 en prod → types prod → merge piste-c ; Ben complète le questionnaire pilote avant RDV 21-23/12.**
+**20/12 nuit : branche `piste-c` (tag reference-2026-12-20 = ancienne version) : 0037 RGPD, accueil piste C, 0038 boucle d invitation étape 1, aide urgence, docs/15 deck V3 vs code ; tout testé en local, commits jusqu à HEAD, PAS pushés, PAS fusionnés. Next : Ben applique 0035→0038 en prod → types prod → merge ; questionnaire pilote ; décisions Stéphane listées dans docs/14 § Reste (Mooves à la remise = débloque annulation parent P0).**
 
 # Primer Mooveee
 
