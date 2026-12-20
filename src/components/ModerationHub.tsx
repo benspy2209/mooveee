@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
+import { Pastille } from '@/components/ui-mooveee'
+import { ShieldCheck } from 'lucide-react'
 
 // Planches 06 et 69, réservé aux responsables du hub (0036).
 // Suspendre empêche les NOUVELLES demandes d'un membre ; ses trajets
@@ -92,24 +94,25 @@ export function ModerationHub({
   }
 
   return (
-    <details className="mt-6 rounded-2xl border border-gray-200 p-4 text-sm">
-      <summary className="cursor-pointer font-medium text-gray-800">
+    <details className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4 text-sm">
+      <summary className="flex cursor-pointer items-center gap-3 font-bold text-[var(--forest)]">
+        <Pastille icone={ShieldCheck} teinte="creme" taille="sm" />
         Modération (responsables seulement)
       </summary>
-      <p className="mt-2 text-xs text-gray-500">
+      <p className="mt-3 text-sm text-gray-600">
         Suspendre bloque les nouvelles demandes d’un membre, sans toucher à ses
         trajets en cours. Seuls les responsables le voient. Prévenez la personne
         et l’équipe Mooveee pour un examen humain.
       </p>
-      <ul className="mt-2 space-y-1">
+      <ul className="mt-3 space-y-2">
         {membres
           .filter((m) => !m.is_admin && m.user_id !== user?.id)
           .map((m) => (
             <li
               key={m.user_id}
-              className="flex items-center justify-between gap-2"
+              className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2"
             >
-              <span>
+              <span className="font-semibold text-[var(--forest)]">
                 {nom(m.user_id)}
                 {suspendus.has(m.user_id) && (
                   <span className="ml-1 text-xs text-red-700">(suspendu)</span>
@@ -118,7 +121,7 @@ export function ModerationHub({
               <button
                 type="button"
                 onClick={() => void basculer(m.user_id)}
-                className="text-xs text-gray-600 underline"
+                className="rounded-full border border-[var(--bordure)] px-3 py-1 text-xs font-semibold text-[var(--forest)] hover:bg-[var(--carte)]"
               >
                 {suspendus.has(m.user_id) ? 'Lever la suspension' : 'Suspendre'}
               </button>
@@ -126,7 +129,7 @@ export function ModerationHub({
           ))}
       </ul>
       {erreur && <p className="mt-2 text-xs text-red-700">{erreur}</p>}
-      <p className="mt-4 font-medium text-gray-800">Journal du hub</p>
+      <p className="mt-4 font-bold text-[var(--forest)]">Journal du hub</p>
       {journal.length === 0 ? (
         <p className="mt-1 text-xs text-gray-500">Rien d’enregistré.</p>
       ) : (

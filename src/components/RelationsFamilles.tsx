@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Ban, HeartHandshake } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { LigneCarte } from '@/components/ui-mooveee'
 
 // Planches 59 à 61, dans « Mon foyer » : liens facultatifs avec d'autres
 // familles, et blocages. Un lien ne réserve rien et n'ouvre aucun
@@ -45,48 +47,63 @@ export function RelationsFamilles() {
 
   if (relations.length === 0) return null
 
+  const libelle = (r: Relation) =>
+    r.kind === 'blocage'
+      ? 'Bloquée'
+      : r.status === 'accepte'
+        ? 'Lien actif'
+        : r.proposed_by_me
+          ? 'Lien proposé, en attente'
+          : 'Vous propose un lien'
+
   return (
-    <div className="island-shell rounded-3xl p-6 text-sm">
-      <h2 className="text-base font-semibold">Familles liées</h2>
-      <ul className="mt-2 space-y-2">
-        {relations.map((r) => (
-          <li key={r.id} className="flex items-center justify-between gap-2">
-            <span>
-              {r.other_household_name}
-              <span className="ml-1 text-xs text-gray-500">
-                {r.kind === 'blocage'
-                  ? '· bloquée'
-                  : r.status === 'accepte'
-                    ? '· lien actif'
-                    : r.proposed_by_me
-                      ? '· lien proposé, en attente'
-                      : '· vous propose un lien'}
-              </span>
-            </span>
-            <span className="flex gap-2">
-              {r.kind === 'lien' &&
-                r.status === 'propose' &&
-                !r.proposed_by_me && (
+    <section aria-labelledby="familles-liees" className="space-y-3">
+      <h2
+        id="familles-liees"
+        className="text-lg font-bold text-[var(--forest)]"
+      >
+        Familles liées
+      </h2>
+      <ul className="space-y-3">
+        {relations.map((r) => {
+          const actif = r.kind === 'lien' && r.status === 'accepte'
+          const propose = r.kind === 'lien' && r.status === 'propose'
+          return (
+            <li key={r.id}>
+              <LigneCarte
+                actif={actif}
+                icone={r.kind === 'blocage' ? Ban : HeartHandshake}
+                teinte={r.kind === 'blocage' ? 'peche' : 'menthe'}
+                titre={r.other_household_name}
+                sousTitre={libelle(r)}
+                statut={
+                  r.kind === 'blocage' ? 'alerte' : actif ? 'ok' : 'attente'
+                }
+                libelleStatut={libelle(r)}
+              />
+              <div className="mt-1 flex justify-end gap-4 px-2 text-sm">
+                {propose && !r.proposed_by_me && (
                   <button
                     type="button"
                     onClick={() => void accepter(r.id)}
-                    className="text-xs font-medium text-teal-800 underline"
+                    className="font-semibold text-[var(--turquoise-deep)] underline"
                   >
                     Accepter
                   </button>
                 )}
-              <button
-                type="button"
-                onClick={() => void retirer(r)}
-                className="text-xs text-gray-500 underline"
-              >
-                {r.kind === 'blocage' ? 'Débloquer' : 'Retirer'}
-              </button>
-            </span>
-          </li>
-        ))}
+                <button
+                  type="button"
+                  onClick={() => void retirer(r)}
+                  className="text-gray-600 underline"
+                >
+                  {r.kind === 'blocage' ? 'Débloquer' : 'Retirer'}
+                </button>
+              </div>
+            </li>
+          )
+        })}
       </ul>
-      {erreur && <p className="mt-2 text-xs text-red-700">{erreur}</p>}
-    </div>
+      {erreur && <p className="text-sm text-red-700">{erreur}</p>}
+    </section>
   )
 }

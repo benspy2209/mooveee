@@ -3,6 +3,8 @@ import { Navigate, createFileRoute } from '@tanstack/react-router'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { readInvitation } from '@/lib/invitation'
+import { BoutonBas, TitreEcran } from '@/components/ui-mooveee'
+import { KeyRound, Mail } from 'lucide-react'
 
 import type { FormEvent } from 'react'
 
@@ -58,19 +60,21 @@ function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="island-shell rise-in w-full max-w-sm rounded-3xl p-8">
-        <p className="island-kicker">Trajets partagés entre familles</p>
-        <h1 className="app-wordmark mt-3 text-4xl">
+    <main className="flex min-h-screen items-center justify-center px-4 py-8">
+      <div className="rise-in w-full max-w-sm">
+        <h1 className="app-wordmark text-4xl">
           Moov<em>eee</em>
         </h1>
+        <div className="mt-5">
+          <TitreEcran
+            titre="Connexion"
+            sousTitre="Trajets partagés entre familles"
+          />
+        </div>
 
         {mode === 'code' ? (
           <>
-            <p
-              className="mt-4 text-sm"
-              style={{ color: 'var(--sea-ink-soft)' }}
-            >
+            <p className="mt-4 text-sm text-gray-600">
               Entrez votre code d'accès.
             </p>
             <AccessCodeLogin />
@@ -84,10 +88,7 @@ function LoginPage() {
           </>
         ) : (
           <>
-            <p
-              className="mt-4 text-sm"
-              style={{ color: 'var(--sea-ink-soft)' }}
-            >
+            <p className="mt-4 text-sm text-gray-600">
               Recevez un code de connexion par email. Aucun mot de passe requis.
             </p>
             <EmailOtpLogin
@@ -180,13 +181,13 @@ function EmailOtpLogin({
               </p>
             )}
 
-            <button
+            <BoutonBas
               type="submit"
+              icone={KeyRound}
               disabled={verifying || code.trim().length < 6}
-              className="btn-lagoon w-full px-4 py-2.5 text-sm font-semibold"
             >
               {verifying ? 'Vérification…' : 'Se connecter'}
-            </button>
+            </BoutonBas>
 
             <button
               type="button"
@@ -224,15 +225,11 @@ function EmailOtpLogin({
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={status === 'sending'}
-            className="btn-lagoon w-full px-4 py-2.5 text-sm font-semibold"
-          >
+          <BoutonBas type="submit" icone={Mail} disabled={status === 'sending'}>
             {status === 'sending'
               ? 'Envoi en cours…'
               : 'Recevoir le code de connexion'}
-          </button>
+          </BoutonBas>
         </form>
       )}
     </>
@@ -327,13 +324,9 @@ function AccessCodeLogin() {
         <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>
       )}
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="btn-lagoon w-full px-4 py-2.5 text-sm font-semibold"
-      >
+      <BoutonBas type="submit" icone={KeyRound} disabled={submitting}>
         {submitting ? 'Connexion en cours…' : 'Se connecter'}
-      </button>
+      </BoutonBas>
     </form>
   )
 }

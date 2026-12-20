@@ -3,6 +3,9 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { imbalanceIsDurable } from '@/lib/concierge'
+import { Car, HandHeart, Heart, LifeBuoy, Scale, Sparkles } from 'lucide-react'
+import { Illustration, LigneCarte, TitreEcran } from '@/components/ui-mooveee'
+import type { LucideIcon } from 'lucide-react'
 
 import type { Database } from '@/types/database'
 
@@ -24,6 +27,14 @@ interface LedgerEntry {
   amount: number
   reason: string | null
   created_at: string
+}
+
+const ICONE_MOUVEMENT: Record<Movement, LucideIcon> = {
+  gain: Car,
+  usage: Heart,
+  ajustement: Scale,
+  fonds_solidarite: LifeBuoy,
+  solde_initial: Sparkles,
 }
 
 function formatDate(iso: string): string {
@@ -151,111 +162,105 @@ function EquilibrePage() {
   )
 
   return (
-    <main className="min-h-screen px-4 py-8">
-      <div className="mx-auto w-full max-w-lg space-y-6">
-        <div className="island-shell rounded-3xl p-8">
-          <h1 className="display-title text-2xl font-semibold">
-            Mon équilibre d’entraide
-          </h1>
+    <main className="min-h-screen px-4 py-6">
+      <div className="mx-auto w-full max-w-lg space-y-4">
+        <TitreEcran
+          titre="Mon équilibre d’entraide"
+          sousTitre="Ces informations sont strictement privées. Personne d’autre ne les voit : ni les familles du hub, ni à côté d’un trajet, ni sur un profil."
+        />
 
-          <p className="mt-2 text-sm text-gray-500">
-            Ces informations sont strictement privées. Personne d’autre ne les
-            voit : ni les familles du hub, ni à côté d’un trajet, ni sur un
-            profil.
-          </p>
-
-          <div className="mt-6 grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-md bg-green-50 p-4">
-              <p className="text-2xl font-semibold text-green-800">
-                {helpGiven}
-              </p>
-              <p className="mt-1 text-xs text-green-800">Aide apportée</p>
-            </div>
-            <div className="rounded-md bg-blue-50 p-4">
-              <p className="text-2xl font-semibold text-blue-800">
-                {helpReceived}
-              </p>
-              <p className="mt-1 text-xs text-blue-800">Aide reçue</p>
-            </div>
-            <div className="rounded-md bg-gray-50 p-4">
-              <p className="text-2xl font-semibold text-gray-800">
-                {formatAmount(balance)}
-              </p>
-              <p className="mt-1 text-xs text-gray-700">
-                Dynamique de participation
-              </p>
-            </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4">
+            <p className="text-3xl font-bold text-[var(--turquoise)]">
+              {helpGiven}
+            </p>
+            <p className="mt-1 text-sm text-[var(--forest)]">Aide apportée</p>
           </div>
+          <div className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4">
+            <p className="text-3xl font-bold text-[var(--turquoise)]">
+              {helpReceived}
+            </p>
+            <p className="mt-1 text-sm text-[var(--forest)]">Aide reçue</p>
+          </div>
+        </div>
 
-          {/* Le message compare l'aide RÉELLEMENT échangée, pas la
-              dynamique de participation : celle-ci part d'une dotation
-              initiale, et s'y fier affichait « vous apportez plus d'aide
-              que vous n'en recevez » à une famille dont les deux
-              compteurs étaient encore à zéro (retour du porteur,
-              20/10/2026). */}
-          <p className="mt-4 text-sm text-gray-600">
-            {helpGiven === 0 &&
-              helpReceived === 0 &&
-              'Votre entraide n’a pas encore commencé : vous n’avez ni proposé ni reçu de place. La dynamique de participation ci-dessus est celle offerte au départ à chaque famille, elle ne vous engage à rien.'}
-            {helpGiven > helpReceived &&
-              'Vous apportez en ce moment plus d’aide que vous n’en recevez. Merci pour la communauté.'}
-            {helpGiven === helpReceived &&
-              (helpGiven > 0 || helpReceived > 0) &&
-              'Votre participation est à l’équilibre entre aide apportée et aide reçue.'}
-            {helpGiven < helpReceived &&
-              'Vous recevez en ce moment plus d’aide que vous n’en apportez. C’est exactement à ça que sert l’entraide : rien n’est bloqué, demandez des places comme d’habitude.'}
-          </p>
+        <LigneCarte
+          icone={Scale}
+          teinte="menthe"
+          actif
+          titre={`Dynamique de participation : ${formatAmount(balance)}`}
+          sousTitre={
+            /* Le message compare l'aide RÉELLEMENT échangée, pas la
+               dynamique de participation : celle-ci part d'une dotation
+               initiale, et s'y fier affichait « vous apportez plus d'aide
+               que vous n'en recevez » à une famille dont les deux
+               compteurs étaient encore à zéro (retour du porteur,
+               20/10/2026). */
+            <>
+              {helpGiven === 0 &&
+                helpReceived === 0 &&
+                'Votre entraide n’a pas encore commencé : vous n’avez ni proposé ni reçu de place. La dynamique de participation ci-dessus est celle offerte au départ à chaque famille, elle ne vous engage à rien.'}
+              {helpGiven > helpReceived &&
+                'Vous apportez en ce moment plus d’aide que vous n’en recevez. Merci pour la communauté.'}
+              {helpGiven === helpReceived &&
+                (helpGiven > 0 || helpReceived > 0) &&
+                'Votre participation est à l’équilibre entre aide apportée et aide reçue.'}
+              {helpGiven < helpReceived &&
+                'Vous recevez en ce moment plus d’aide que vous n’en apportez. C’est exactement à ça que sert l’entraide : rien n’est bloqué, demandez des places comme d’habitude.'}
+            </>
+          }
+        />
 
-          {durableImbalance && (
-            <div className="mt-4 rounded-md border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
-              <p className="font-medium">Un coup de main pour la suite ?</p>
-              <p className="mt-1">
-                Votre foyer reçoit plus d’aide qu’il n’en apporte depuis
-                quelques semaines — et c’est très bien, l’entraide est là pour
-                ça. Si vous souhaitez proposer des places à votre tour et que
-                l’organisation coince (horaires, voiture, trajets qui ne collent
-                pas), le Concierge Mooveee peut chercher avec vous des créneaux
-                qui vous arrangent. Personne d’autre ne voit ce message.
-              </p>
-            </div>
-          )}
+        {durableImbalance && (
+          <div className="rounded-2xl border-[1.5px] border-[var(--turquoise)] bg-[var(--menthe)] p-4 text-sm text-[var(--forest)]">
+            <p className="font-bold">Un coup de main pour la suite ?</p>
+            <p className="mt-1">
+              Votre foyer reçoit plus d’aide qu’il n’en apporte depuis quelques
+              semaines — et c’est très bien, l’entraide est là pour ça. Si vous
+              souhaitez proposer des places à votre tour et que l’organisation
+              coince (horaires, voiture, trajets qui ne collent pas), le
+              Concierge Mooveee peut chercher avec vous des créneaux qui vous
+              arrangent. Personne d’autre ne voit ce message.
+            </p>
+          </div>
+        )}
 
-          <h2 className="mt-8 text-sm font-medium text-gray-700">
-            Historique de participation
-          </h2>
-          {entries.length === 0 ? (
-            <p className="mt-2 text-sm text-gray-500">
+        <h2 className="pt-2 text-lg font-bold text-[var(--forest)]">
+          Historique de participation
+        </h2>
+        {entries.length === 0 ? (
+          <>
+            <p className="text-sm text-gray-500">
               Aucun mouvement pour le moment. Conduisez ou demandez une place
               via votre hub : chaque trajet accepté apparaîtra ici.
             </p>
-          ) : (
-            <ul className="mt-2 divide-y divide-gray-100">
-              {entries.map((entry) => (
-                <li
-                  key={entry.id}
-                  className="flex items-start justify-between gap-3 py-3"
-                >
-                  <div>
-                    <p className="text-sm text-gray-900">
-                      {MOVEMENT_LABELS[entry.movement]}
-                    </p>
-                    <p className="text-sm text-gray-500">
-                      {formatDate(entry.created_at)}
-                      {entry.reason && ` · ${entry.reason}`}
-                    </p>
-                  </div>
-                  <span
-                    className={`shrink-0 text-sm font-semibold ${
-                      entry.amount >= 0 ? 'text-green-700' : 'text-blue-700'
-                    }`}
-                  >
-                    {formatAmount(entry.amount)} Mooves
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+            <Illustration icone={HandHeart} teinte="peche" />
+          </>
+        ) : (
+          <ul className="space-y-3">
+            {entries.map((entry) => (
+              <li key={entry.id}>
+                <LigneCarte
+                  icone={ICONE_MOUVEMENT[entry.movement]}
+                  teinte={entry.amount >= 0 ? 'menthe' : 'lavande'}
+                  titre={MOVEMENT_LABELS[entry.movement]}
+                  sousTitre={`${formatDate(entry.created_at)}${entry.reason ? ` · ${entry.reason}` : ''}`}
+                  droite={
+                    <span
+                      className={`shrink-0 text-sm font-bold ${
+                        entry.amount >= 0
+                          ? 'text-[var(--valide)]'
+                          : 'text-[var(--violet)]'
+                      }`}
+                    >
+                      {formatAmount(entry.amount)} Mooves
+                    </span>
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </main>
   )

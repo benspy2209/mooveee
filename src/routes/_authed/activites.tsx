@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { CalendarDays, CalendarPlus, PauseCircle } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import {
@@ -8,8 +9,16 @@ import {
   generateTripsForHousehold,
 } from '@/lib/trips'
 import { PlaceField } from '@/components/PlaceField'
+import {
+  BoutonBas,
+  Illustration,
+  LigneCarte,
+  Pastille,
+  TitreEcran,
+} from '@/components/ui-mooveee'
 
 import type { PlaceValue } from '@/components/PlaceField'
+import type { Teinte } from '@/components/ui-mooveee'
 
 import type { FormEvent } from 'react'
 import type { Database } from '@/types/database'
@@ -39,6 +48,14 @@ interface Activity {
 // coordonnées. La tranche se propage aux trajets générés et indexe le
 // gain Mooves à l'acceptation.
 type DistanceBand = Database['public']['Enums']['distance_band']
+
+// Une teinte par enfant, comme sur le calendrier.
+const TEINTES_ENFANT = [
+  'peche',
+  'soleil',
+  'lavande',
+  'menthe',
+] as const satisfies ReadonlyArray<Teinte>
 
 const DISTANCE_BANDS: Array<{ value: DistanceBand; label: string }> = [
   { value: 'courte', label: 'Moins de 3 km' },
@@ -101,7 +118,7 @@ function RecapHoraires({
     nombreOuNull(departureDelay) ?? MARGES_PAR_DEFAUT.departure_delay_min
 
   return (
-    <dl className="mt-3 space-y-1 rounded-md bg-gray-50 p-3 text-sm text-gray-700">
+    <dl className="mt-3 space-y-1 rounded-2xl bg-[var(--menthe)] p-3 text-sm text-[var(--forest)]">
       <div className="flex justify-between gap-3">
         <dt>Départ conseillé</dt>
         <dd className="font-medium">{enHeure(debut - marge - trajet)}</dd>
@@ -393,93 +410,104 @@ function ActivitiesScreen({
   }
 
   return (
-    <main className="min-h-screen px-4 py-8">
-      <div className="mx-auto w-full max-w-lg space-y-6">
-        <div className="island-shell rounded-3xl p-8">
-          <h1 className="display-title text-2xl font-semibold">
-            Les activités des enfants
-          </h1>
+    <main className="min-h-screen px-4 py-6">
+      <div className="mx-auto w-full max-w-lg space-y-5">
+        <TitreEcran
+          titre="Les activités des enfants"
+          sousTitre="Séries hebdomadaires et dates ponctuelles"
+        />
 
-          {notice && (
-            <p
-              className={`mt-4 rounded-md p-3 text-sm ${
-                notice.kind === 'success'
-                  ? 'bg-green-50 text-green-800'
-                  : 'bg-amber-50 text-amber-800'
-              }`}
-            >
-              {notice.text}
-            </p>
-          )}
+        {notice && (
+          <p
+            className={`rounded-2xl p-3 text-sm ${
+              notice.kind === 'success'
+                ? 'bg-[var(--menthe)] text-[var(--forest)]'
+                : 'bg-[#fbe3a0] text-[var(--forest)]'
+            }`}
+          >
+            {notice.text}
+          </p>
+        )}
 
-          {activities.length === 0 && !adding && (
-            <p className="mt-4 text-sm text-gray-600">
-              Aucune activité pour le moment. Ajoutez les activités régulières
-              ou ponctuelles de vos enfants pour préparer les trajets.
-            </p>
-          )}
+        {activities.length === 0 && !adding && (
+          <>
+            <LigneCarte
+              actif
+              icone={CalendarDays}
+              teinte="blanc"
+              titre="Aucune activité pour le moment"
+              sousTitre="Ajoutez les activités régulières ou ponctuelles de vos enfants pour préparer les trajets."
+              statut="info"
+              libelleStatut="À savoir"
+            />
+            <Illustration icone={CalendarDays} teinte="peche" />
+          </>
+        )}
 
-          {childrenList.map((child) => {
-            const childActivities = activities.filter(
-              (a) => a.child_id === child.id,
-            )
-            if (childActivities.length === 0) return null
-            return (
-              <div key={child.id} className="mt-6">
-                <h2 className="text-sm font-medium text-gray-700">
-                  {child.first_name}
-                </h2>
-                <ul className="mt-2 divide-y divide-gray-100">
-                  {childActivities.map((activity) =>
-                    editingId === activity.id ? (
-                      <li key={activity.id} className="py-4">
-                        <ActivityForm
-                          householdId={householdId}
-                          childrenList={childrenList}
-                          activity={activity}
-                          onDone={handleDone}
-                          onCancel={() => setEditingId(null)}
-                        />
-                      </li>
-                    ) : (
-                      <ActivityRow
-                        key={activity.id}
+        {childrenList.map((child, childIdx) => {
+          const childActivities = activities.filter(
+            (a) => a.child_id === child.id,
+          )
+          if (childActivities.length === 0) return null
+          return (
+            <section key={child.id}>
+              <h2 className="text-sm font-bold text-[var(--forest)]">
+                {child.first_name}
+              </h2>
+              <ul className="mt-2 space-y-3">
+                {childActivities.map((activity) =>
+                  editingId === activity.id ? (
+                    <li
+                      key={activity.id}
+                      className="rounded-2xl border-[1.5px] border-[var(--turquoise)] bg-[var(--carte)] p-4"
+                    >
+                      <ActivityForm
+                        householdId={householdId}
+                        childrenList={childrenList}
                         activity={activity}
-                        onEdit={() => {
-                          setAdding(false)
-                          setEditingId(activity.id)
-                        }}
-                        onDeleted={onChanged}
+                        onDone={handleDone}
+                        onCancel={() => setEditingId(null)}
                       />
-                    ),
-                  )}
-                </ul>
-              </div>
-            )
-          })}
+                    </li>
+                  ) : (
+                    <ActivityRow
+                      key={activity.id}
+                      activity={activity}
+                      initiale={child.first_name.charAt(0).toUpperCase()}
+                      teinte={TEINTES_ENFANT[childIdx % TEINTES_ENFANT.length]}
+                      onEdit={() => {
+                        setAdding(false)
+                        setEditingId(activity.id)
+                      }}
+                      onDeleted={onChanged}
+                    />
+                  ),
+                )}
+              </ul>
+            </section>
+          )
+        })}
 
-          {adding ? (
-            <div className="mt-6">
-              <ActivityForm
-                householdId={householdId}
-                childrenList={childrenList}
-                onDone={handleDone}
-                onCancel={() => setAdding(false)}
-              />
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setEditingId(null)
-                setAdding(true)
-              }}
-              className="mt-6 w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
-            >
-              Ajouter une activité
-            </button>
-          )}
-        </div>
+        {adding ? (
+          <div className="rounded-2xl border-[1.5px] border-[var(--turquoise)] bg-[var(--carte)] p-4">
+            <ActivityForm
+              householdId={householdId}
+              childrenList={childrenList}
+              onDone={handleDone}
+              onCancel={() => setAdding(false)}
+            />
+          </div>
+        ) : (
+          <BoutonBas
+            icone={CalendarPlus}
+            onClick={() => {
+              setEditingId(null)
+              setAdding(true)
+            }}
+          >
+            Ajouter une activité
+          </BoutonBas>
+        )}
       </div>
     </main>
   )
@@ -487,10 +515,14 @@ function ActivitiesScreen({
 
 function ActivityRow({
   activity,
+  initiale,
+  teinte,
   onEdit,
   onDeleted,
 }: {
   activity: Activity
+  initiale: string
+  teinte: Teinte
   onEdit: () => void
   onDeleted: () => void
 }) {
@@ -517,16 +549,21 @@ function ActivityRow({
   }
 
   return (
-    <li className="py-3">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-gray-900">{activity.label}</p>
-          <p className="text-sm text-gray-500">
+    <li className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5">
+      <div className="flex items-center gap-3">
+        <Pastille initiale={initiale} teinte={teinte} />
+        <div className="min-w-0 flex-1">
+          <p className="font-bold leading-snug text-[var(--forest)]">
+            {activity.label}
+          </p>
+          <p className="mt-0.5 text-sm text-gray-600">
             {describeActivity(activity)}
             {activity.location_label && ` · ${activity.location_label}`}
           </p>
         </div>
+      </div>
 
+      <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
         {confirmingDelete ? (
           <div className="flex items-center gap-2">
             <button
@@ -614,21 +651,26 @@ function ArreterSerie({ activityId }: { activityId: string }) {
   }
 
   if (resultat) {
-    return <p className="mt-2 rounded-md bg-gray-50 p-2 text-sm">{resultat}</p>
+    return (
+      <p className="mt-2 rounded-2xl bg-[var(--menthe)] p-3 text-sm text-[var(--forest)]">
+        {resultat}
+      </p>
+    )
   }
   if (!ouvert) {
     return (
       <button
         type="button"
         onClick={() => setOuvert(true)}
-        className="mt-2 text-xs text-gray-600 underline"
+        className="mt-3 flex items-center gap-2 text-sm font-medium text-[var(--forest)] underline"
       >
+        <PauseCircle aria-hidden className="h-4 w-4" />
         Arrêter la série à partir d’une date
       </button>
     )
   }
   return (
-    <div className="mt-2 space-y-2 rounded-md border border-gray-200 p-3 text-sm">
+    <div className="mt-3 space-y-2 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--creme)] p-3 text-sm">
       <label className="block text-gray-700">
         Arrêter à partir du
         <input
@@ -791,7 +833,7 @@ function ActivityForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <h2 className="text-sm font-medium text-gray-700">
+      <h2 className="display-title text-xl">
         {activity ? 'Modifier l’activité' : 'Ajouter une activité'}
       </h2>
 
@@ -886,7 +928,7 @@ function ActivityForm({
               name={`${idPrefix}-recurrence`}
               checked={!weekly}
               onChange={() => setWeekly(false)}
-              className="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500"
+              className="h-4 w-4 accent-[var(--turquoise)]"
             />
             Ponctuelle
           </label>
@@ -896,7 +938,7 @@ function ActivityForm({
               name={`${idPrefix}-recurrence`}
               checked={weekly}
               onChange={() => setWeekly(true)}
-              className="h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500"
+              className="h-4 w-4 accent-[var(--turquoise)]"
             />
             Chaque semaine
           </label>
@@ -912,10 +954,10 @@ function ActivityForm({
             {WEEKDAYS.map((day) => (
               <label
                 key={day.code}
-                className={`cursor-pointer rounded-md border px-3 py-1.5 text-sm font-medium ${
+                className={`cursor-pointer rounded-full border-[1.5px] px-3.5 py-1.5 text-sm font-semibold ${
                   days.includes(day.code)
-                    ? 'border-blue-600 bg-blue-50 text-blue-700'
-                    : 'border-gray-300 text-gray-700 hover:bg-gray-100'
+                    ? 'border-[var(--turquoise)] bg-[var(--menthe)] text-[var(--forest)]'
+                    : 'border-[var(--bordure)] bg-[var(--carte)] text-gray-700'
                 }`}
               >
                 <input

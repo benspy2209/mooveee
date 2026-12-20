@@ -1,8 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
+import { Baby, Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { AdultesAutorises } from '@/components/AdultesAutorises'
+import {
+  BoutonBas,
+  BoutonBasLien,
+  Illustration,
+  LigneCarte,
+  TitreEcran,
+} from '@/components/ui-mooveee'
 
 import type { FormEvent } from 'react'
 
@@ -144,21 +152,14 @@ function EnfantsPage() {
 
   if (!householdId) {
     return (
-      <main className="flex min-h-screen items-center justify-center px-4">
-        <div className="w-full max-w-sm island-shell rounded-3xl p-8">
-          <h1 className="display-title text-2xl font-semibold">
-            Les enfants du foyer
-          </h1>
-          <p className="mt-2 text-sm text-gray-600">
-            Vous devez d’abord créer ou rejoindre un foyer avant d’ajouter des
-            enfants.
-          </p>
-          <Link
-            to="/foyer"
-            className="mt-6 block w-full btn-lagoon px-4 py-2.5 text-center text-sm font-semibold"
-          >
-            Aller à mon foyer
-          </Link>
+      <main className="min-h-screen px-4 py-8">
+        <div className="mx-auto w-full max-w-lg space-y-4">
+          <TitreEcran
+            titre="Les enfants du foyer"
+            sousTitre="Vous devez d’abord créer ou rejoindre un foyer avant d’ajouter des enfants."
+          />
+          <Illustration icone={Baby} teinte="menthe" />
+          <BoutonBasLien to="/foyer">Aller à mon foyer</BoutonBasLien>
         </div>
       </main>
     )
@@ -190,72 +191,73 @@ function ChildrenScreen({
 
   return (
     <main className="min-h-screen px-4 py-8">
-      <div className="mx-auto w-full max-w-lg space-y-6">
-        <div className="island-shell rounded-3xl p-8">
-          <h1 className="display-title text-2xl font-semibold">
-            Les enfants du foyer
-          </h1>
+      <div className="mx-auto w-full max-w-lg space-y-4">
+        <TitreEcran
+          titre="Les enfants du foyer"
+          sousTitre="Données minimales, visibles seulement par ce foyer"
+        />
 
-          {children.length === 0 && !adding && (
-            <p className="mt-4 text-sm text-gray-600">
+        {children.length === 0 && !adding && (
+          <>
+            <p className="text-sm text-gray-600">
               Aucun enfant pour le moment. Ajoutez un premier enfant pour
               préparer vos trajets.
             </p>
-          )}
+            <Illustration icone={Baby} teinte="soleil" />
+          </>
+        )}
 
-          <ul className="mt-4 divide-y divide-gray-100">
-            {children.map((child) =>
-              editingId === child.id ? (
-                <li key={child.id} className="py-4">
-                  <ChildForm
-                    householdId={householdId}
-                    child={child}
-                    onDone={() => {
-                      setEditingId(null)
-                      onChanged()
-                    }}
-                    onCancel={() => setEditingId(null)}
-                  />
-                </li>
-              ) : (
-                <ChildRow
-                  key={child.id}
+        <ul className="space-y-4">
+          {children.map((child) =>
+            editingId === child.id ? (
+              <li key={child.id} className="island-shell rounded-3xl p-5">
+                <ChildForm
+                  householdId={householdId}
                   child={child}
-                  photoUrl={photoUrls[child.id] ?? null}
-                  onEdit={() => {
-                    setAdding(false)
-                    setEditingId(child.id)
+                  onDone={() => {
+                    setEditingId(null)
+                    onChanged()
                   }}
-                  onDeleted={onChanged}
+                  onCancel={() => setEditingId(null)}
                 />
-              ),
-            )}
-          </ul>
-
-          {adding ? (
-            <div className="mt-6">
-              <ChildForm
-                householdId={householdId}
-                onDone={() => {
+              </li>
+            ) : (
+              <ChildRow
+                key={child.id}
+                child={child}
+                photoUrl={photoUrls[child.id] ?? null}
+                onEdit={() => {
                   setAdding(false)
-                  onChanged()
+                  setEditingId(child.id)
                 }}
-                onCancel={() => setAdding(false)}
+                onDeleted={onChanged}
               />
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setEditingId(null)
-                setAdding(true)
-              }}
-              className="mt-6 w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
-            >
-              Ajouter un enfant
-            </button>
+            ),
           )}
-        </div>
+        </ul>
+
+        {adding ? (
+          <div className="island-shell rounded-3xl p-5">
+            <ChildForm
+              householdId={householdId}
+              onDone={() => {
+                setAdding(false)
+                onChanged()
+              }}
+              onCancel={() => setAdding(false)}
+            />
+          </div>
+        ) : (
+          <BoutonBas
+            icone={Plus}
+            onClick={() => {
+              setEditingId(null)
+              setAdding(true)
+            }}
+          >
+            Ajouter un enfant
+          </BoutonBas>
+        )}
       </div>
     </main>
   )
@@ -311,36 +313,43 @@ function ChildRow({
 
   // Le consentement prime : photoUrl (URL signée) n'existe que si
   // photo_consent est true, la signature n'est jamais demandée sinon.
+  const sousTitre = (
+    <>
+      {child.birth_year
+        ? `Né(e) en ${child.birth_year}`
+        : 'Année de naissance non renseignée'}
+      {child.booster_seat && ' · Rehausseur'}
+    </>
+  )
+
   return (
-    <li className="py-3">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          {photoUrl ? (
+    <li className="space-y-2">
+      <LigneCarte
+        actif
+        titre={child.first_name}
+        sousTitre={sousTitre}
+        droite={
+          photoUrl ? (
             <img
               src={photoUrl}
               alt={`Photo de ${child.first_name}`}
-              className="h-10 w-10 rounded-full object-cover"
+              className="order-first h-12 w-12 shrink-0 rounded-full object-cover"
             />
           ) : (
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-sm font-medium text-gray-500">
+            <span
+              aria-hidden
+              className="avatar-dot alt-2 order-first"
+              style={{ width: 48, height: 48, fontSize: 17 }}
+            >
               {child.first_name.charAt(0).toUpperCase()}
             </span>
-          )}
-          <div>
-            <p className="text-sm font-medium text-gray-900">
-              {child.first_name}
-            </p>
-            <p className="text-sm text-gray-500">
-              {child.birth_year
-                ? `Né(e) en ${child.birth_year}`
-                : 'Année de naissance non renseignée'}
-              {child.booster_seat && ' · Rehausseur'}
-            </p>
-          </div>
-        </div>
+          )
+        }
+      />
 
+      <div className="flex flex-wrap items-center justify-end gap-2">
         {confirmingDelete ? (
-          <div className="flex items-center gap-2">
+          <>
             <button
               type="button"
               onClick={() => setConfirmingDelete(false)}
@@ -353,40 +362,42 @@ function ChildRow({
               type="button"
               onClick={() => void handleDelete()}
               disabled={deleting}
-              className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-2xl bg-red-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {deleting ? 'Suppression…' : 'Confirmer'}
             </button>
-          </div>
+          </>
         ) : (
-          <div className="flex items-center gap-2">
+          <>
             <button
               type="button"
               onClick={onEdit}
-              className="btn-ghost px-3.5 py-1.5 text-sm"
+              className="btn-ghost flex items-center gap-1.5 px-3.5 py-1.5 text-sm"
             >
+              <Pencil aria-hidden className="h-4 w-4" />
               Modifier
             </button>
             <button
               type="button"
               onClick={() => setConfirmingDelete(true)}
-              className="rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50"
+              className="flex items-center gap-1.5 rounded-2xl border border-red-200 px-3.5 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50"
             >
+              <Trash2 aria-hidden className="h-4 w-4" />
               Supprimer
             </button>
-          </div>
+          </>
         )}
       </div>
 
       {confirmingDelete && (
-        <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
+        <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
           Supprimer {child.first_name} du foyer ? Sa photo éventuelle sera aussi
           supprimée. Cette action est définitive.
         </p>
       )}
 
       {error && (
-        <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
+        <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
           Une erreur est survenue : {error}
         </p>
       )}
@@ -549,7 +560,7 @@ function ChildForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <h2 className="text-sm font-medium text-gray-700">
+      <h2 className="text-lg font-bold text-[var(--forest)]">
         {child ? `Modifier ${child.first_name}` : 'Ajouter un enfant'}
       </h2>
 
@@ -566,7 +577,7 @@ function ChildForm({
           required
           value={firstName}
           onChange={(e) => setFirstName(e.target.value)}
-          className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+          className="mt-1 w-full field-lagoon px-4 py-3 text-base"
         />
       </div>
 
@@ -584,7 +595,7 @@ function ChildForm({
           max={CURRENT_YEAR}
           value={birthYear}
           onChange={(e) => setBirthYear(e.target.value)}
-          className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+          className="mt-1 w-full field-lagoon px-4 py-3 text-base"
         />
         <p className="mt-1 text-xs text-gray-500">
           Seule l’année est demandée, jamais la date complète.
@@ -652,8 +663,9 @@ function ChildForm({
         <button
           type="submit"
           disabled={submitting || firstName.trim() === ''}
-          className="w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
+          className="flex w-full items-center justify-center gap-2 btn-lagoon px-4 py-2.5 text-sm font-semibold"
         >
+          <Check aria-hidden className="h-4 w-4" />
           {submitting ? 'Enregistrement…' : child ? 'Enregistrer' : 'Ajouter'}
         </button>
       </div>

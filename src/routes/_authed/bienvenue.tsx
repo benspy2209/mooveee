@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { Check, IdCard } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
+import { BoutonBas, Illustration, TitreEcran } from '@/components/ui-mooveee'
 
 import type { FormEvent } from 'react'
 
@@ -35,64 +37,67 @@ function BienvenuePage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm island-shell rounded-3xl p-8">
-        <h1 className="display-title text-2xl font-semibold">Bienvenue</h1>
-        <p className="mt-2 text-sm text-gray-600">
-          Pour terminer votre inscription, indiquez votre prénom.
-        </p>
+    <main className="min-h-screen px-4 py-8">
+      <form
+        onSubmit={handleSubmit}
+        className="mx-auto w-full max-w-lg space-y-4"
+      >
+        <TitreEcran
+          titre="Bienvenue"
+          sousTitre="Pour terminer votre inscription, indiquez votre prénom."
+        />
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label
-              htmlFor="first-name"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Prénom
-            </label>
-            <input
-              id="first-name"
-              type="text"
-              required
-              autoComplete="given-name"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="last-name"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Nom <span className="text-gray-400">(optionnel)</span>
-            </label>
-            <input
-              id="last-name"
-              type="text"
-              autoComplete="family-name"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-              className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
-            />
-          </div>
-
-          {error && (
-            <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-              Une erreur est survenue : {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={submitting || firstName.trim() === ''}
-            className="w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
+        <div>
+          <label
+            htmlFor="first-name"
+            className="block text-sm font-semibold text-[var(--forest)]"
           >
-            {submitting ? 'Création en cours…' : 'Continuer'}
-          </button>
-        </form>
-      </div>
+            Prénom
+          </label>
+          <input
+            id="first-name"
+            type="text"
+            required
+            autoComplete="given-name"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            className="mt-1 w-full field-lagoon px-4 py-3 text-base"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="last-name"
+            className="block text-sm font-semibold text-[var(--forest)]"
+          >
+            Nom <span className="font-normal text-gray-500">(optionnel)</span>
+          </label>
+          <input
+            id="last-name"
+            type="text"
+            autoComplete="family-name"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            className="mt-1 w-full field-lagoon px-4 py-3 text-base"
+          />
+        </div>
+
+        {error && (
+          <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
+            Une erreur est survenue : {error}
+          </p>
+        )}
+
+        <Illustration icone={IdCard} teinte="lavande" />
+
+        <BoutonBas
+          type="submit"
+          icone={Check}
+          disabled={submitting || firstName.trim() === ''}
+        >
+          {submitting ? 'Création en cours…' : 'Continuer'}
+        </BoutonBas>
+      </form>
     </main>
   )
 }

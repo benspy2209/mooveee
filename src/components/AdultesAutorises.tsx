@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { UserPlus } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
+import { LigneCarte } from '@/components/ui-mooveee'
 import { supabase } from '@/lib/supabase'
 
 import type { FormEvent } from 'react'
@@ -96,37 +98,60 @@ export function AdultesAutorises({
       .join(', ')
 
   return (
-    <div className="mt-3 rounded-xl bg-gray-50 p-3 text-sm">
-      <p className="font-medium text-gray-800">
+    <section
+      aria-label={`Adultes autorisés pour ${prenom}`}
+      className="space-y-3 pt-2 text-sm"
+    >
+      <h3 className="text-base font-bold text-[var(--forest)]">
         Adultes autorisés pour {prenom}
-      </p>
+      </h3>
       {actifs.length === 0 ? (
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="text-sm text-gray-600">
           Aucun en dehors du foyer. Ajoutez par exemple une grand-mère qui peut
           recevoir {prenom} au retour.
         </p>
       ) : (
-        <ul className="mt-1 space-y-1">
+        <ul className="space-y-2">
           {actifs.map((a) => (
-            <li key={a.id} className="flex items-center justify-between gap-2">
-              <span>
-                {a.name}
-                {a.relation ? ` (${a.relation})` : ''} ·{' '}
-                {droits(a) || 'aucun droit'}
-              </span>
-              <button
-                type="button"
-                onClick={() => void revoquer(a.id)}
-                className="text-xs text-gray-500 underline"
-              >
-                Révoquer
-              </button>
+            <li key={a.id}>
+              <LigneCarte
+                titre={
+                  <>
+                    {a.name}
+                    {a.relation ? ` (${a.relation})` : ''}
+                  </>
+                }
+                sousTitre={droits(a) || 'aucun droit'}
+                statut="ok"
+                libelleStatut="autorisé"
+                droite={
+                  <span
+                    aria-hidden
+                    className="avatar-dot order-first"
+                    style={{ width: 40, height: 40 }}
+                  >
+                    {a.name.charAt(0).toUpperCase()}
+                  </span>
+                }
+              />
+              <div className="mt-1 text-right">
+                <button
+                  type="button"
+                  onClick={() => void revoquer(a.id)}
+                  className="px-2 text-sm text-gray-600 underline"
+                >
+                  Révoquer
+                </button>
+              </div>
             </li>
           ))}
         </ul>
       )}
       {ouvert ? (
-        <form onSubmit={(e) => void ajouter(e)} className="mt-2 space-y-2">
+        <form
+          onSubmit={(e) => void ajouter(e)}
+          className="island-shell space-y-3 rounded-3xl p-4"
+        >
           <input
             required
             minLength={2}
@@ -135,7 +160,7 @@ export function AdultesAutorises({
             aria-label="Nom de l’adulte"
             value={nom}
             onChange={(e) => setNom(e.target.value)}
-            className="w-full field-lagoon px-3 py-2 text-sm"
+            className="w-full field-lagoon px-4 py-3 text-base"
           />
           <input
             maxLength={60}
@@ -143,10 +168,10 @@ export function AdultesAutorises({
             aria-label="Lien avec l’enfant"
             value={relation}
             onChange={(e) => setRelation(e.target.value)}
-            className="w-full field-lagoon px-3 py-2 text-sm"
+            className="w-full field-lagoon px-4 py-3 text-base"
           />
-          <div className="flex flex-wrap gap-3 text-xs">
-            <label className="flex items-center gap-1">
+          <div className="flex flex-wrap gap-4 text-sm">
+            <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 checked={recevoir}
@@ -154,7 +179,7 @@ export function AdultesAutorises({
               />
               Peut recevoir
             </label>
-            <label className="flex items-center gap-1">
+            <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 checked={conduire}
@@ -162,7 +187,7 @@ export function AdultesAutorises({
               />
               Peut conduire
             </label>
-            <label className="flex items-center gap-1">
+            <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 checked={demander}
@@ -175,13 +200,13 @@ export function AdultesAutorises({
             <button
               type="button"
               onClick={() => setOuvert(false)}
-              className="btn-ghost px-3 py-1.5 text-xs"
+              className="btn-ghost px-4 py-2 text-sm"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="btn-lagoon px-3 py-1.5 text-xs font-semibold"
+              className="btn-lagoon px-4 py-2 text-sm font-semibold"
             >
               Ajouter
             </button>
@@ -191,12 +216,13 @@ export function AdultesAutorises({
         <button
           type="button"
           onClick={() => setOuvert(true)}
-          className="mt-1 text-xs font-medium text-teal-800 underline"
+          className="btn-ghost flex w-full items-center gap-3 px-4 py-3 text-left text-sm"
         >
+          <UserPlus aria-hidden className="h-5 w-5" />
           Ajouter un adulte autorisé
         </button>
       )}
-      {erreur && <p className="mt-1 text-xs text-red-700">{erreur}</p>}
-    </div>
+      {erreur && <p className="text-sm text-red-700">{erreur}</p>}
+    </section>
   )
 }

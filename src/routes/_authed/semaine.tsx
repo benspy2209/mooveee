@@ -1,5 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
+import {
+  ArrowRight,
+  CalendarClock,
+  CalendarPlus,
+  FileText,
+  Globe2,
+  Send,
+  ShieldAlert,
+  TriangleAlert,
+  Users,
+} from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import {
@@ -15,12 +26,22 @@ import {
 } from '@/lib/trips'
 import { PlaceField } from '@/components/PlaceField'
 import { Accompagnement } from '@/components/Accompagnement'
+import {
+  BoutonBas,
+  BoutonBasLien,
+  IconeStatut,
+  LigneBouton,
+  LigneCarte,
+  Pastille,
+  TitreEcran,
+} from '@/components/ui-mooveee'
 import { LIBELLE_STATUT, statutTrajet } from '@/lib/parcours'
 import { decaler, grilleMois, plageVue } from '@/lib/calendrier'
 import { marquerVisiteVue, visiteDejaVue } from '@/lib/visite'
 
 import type { EtatParcours, StatutTrajet } from '@/lib/parcours'
 import type { Vue } from '@/lib/calendrier'
+import type { Statut, Teinte } from '@/components/ui-mooveee'
 
 import type { FormEvent } from 'react'
 import type { PlaceValue } from '@/components/PlaceField'
@@ -85,6 +106,26 @@ const CHILD_COLORS = [
   'border-pink-300 bg-pink-50 text-pink-900',
   'border-teal-300 bg-teal-50 text-teal-900',
 ]
+
+// Teinte de la pastille d'initiale de chaque enfant (maquettes : une
+// couleur par enfant, la même partout).
+const TEINTES_ENFANT = [
+  'peche',
+  'soleil',
+  'lavande',
+  'menthe',
+] as const satisfies ReadonlyArray<Teinte>
+
+// Icône de statut de la ligne d'un trajet. Le libellé en toutes lettres
+// accompagne toujours l'icône (LIBELLE_STATUT).
+const STATUT_ICONE: Record<StatutTrajet, Statut | null> = {
+  annule: null,
+  a_organiser: 'alerte',
+  je_conduis: 'ok',
+  aide_demandee: 'attente',
+  attente_accord: 'attente',
+  confirme: 'ok',
+}
 
 function formatTime(w: WallClock): string {
   return `${String(w.hh).padStart(2, '0')}:${String(w.mm).padStart(2, '0')}`
@@ -774,8 +815,8 @@ function WeekScreen({
     })
 
   return (
-    <main className="min-h-screen px-4 py-8">
-      <div className="mx-auto w-full max-w-5xl space-y-6">
+    <main className="min-h-screen px-4 py-6">
+      <div className="mx-auto w-full max-w-5xl space-y-5">
         <InvitationVisite />
         <Accompagnement
           etat={etatParcours}
@@ -784,33 +825,36 @@ function WeekScreen({
           trajetACouvrir={trajetACouvrir}
         />
 
-        <div className="island-shell rounded-3xl p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="display-title text-2xl font-semibold">
-              Le calendrier
-            </h1>
-            <div
-              role="group"
-              aria-label="Affichage du calendrier"
-              className="flex gap-1 rounded-full border border-gray-200 p-1"
-            >
-              {(['jour', 'semaine', 'mois'] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  aria-pressed={vue === v}
-                  onClick={() => onChangeVue(v)}
-                  className={`rounded-full px-3.5 py-1 text-sm ${
-                    vue === v ? 'btn-lagoon font-semibold' : 'text-gray-700'
-                  }`}
-                >
-                  {v === 'jour' ? 'Jour' : v === 'semaine' ? 'Semaine' : 'Mois'}
-                </button>
-              ))}
-            </div>
+        <div className="space-y-4">
+          <TitreEcran
+            titre="Calendrier du foyer"
+            sousTitre={
+              <span className="first-letter:uppercase">{rangeLabel}</span>
+            }
+          />
+          <div
+            role="group"
+            aria-label="Affichage du calendrier"
+            className="flex gap-1 rounded-full border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-1"
+          >
+            {(['jour', 'semaine', 'mois'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={vue === v}
+                onClick={() => onChangeVue(v)}
+                className={`flex-1 rounded-full px-3.5 py-1.5 text-sm ${
+                  vue === v
+                    ? 'btn-lagoon font-semibold'
+                    : 'font-medium text-[var(--forest)]'
+                }`}
+              >
+                {v === 'jour' ? 'Jour' : v === 'semaine' ? 'Semaine' : 'Mois'}
+              </button>
+            ))}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -836,9 +880,6 @@ function WeekScreen({
                 →
               </button>
             </div>
-            <p className="text-sm font-medium text-gray-700 first-letter:uppercase">
-              {rangeLabel}
-            </p>
             {/* Les réglages de génération n'ont de sens qu'une fois une
                 activité créée : avant, ils encombrent l'écran d'un parent
                 qui n'a encore rien à générer, et l'état vide ci-dessous
@@ -888,12 +929,12 @@ function WeekScreen({
           </div>
 
           {generationMessage && (
-            <p className="mt-3 rounded-md bg-green-50 p-3 text-sm text-green-800">
+            <p className="rounded-2xl bg-[var(--menthe)] p-3 text-sm text-[var(--forest)]">
               {generationMessage}
             </p>
           )}
           {generationError && (
-            <p className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">
+            <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">
               Une erreur est survenue : {generationError}
             </p>
           )}
@@ -902,7 +943,7 @@ function WeekScreen({
               loin : guider vers la bonne semaine plutôt que laisser une
               grille muette. */}
           {trips.length === 0 && nextTripAt && (
-            <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md bg-blue-50 p-3 text-sm text-blue-900">
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-[var(--menthe)] p-3 text-sm text-[var(--forest)]">
               <p>
                 Aucun trajet sur cette période. Vos prochains trajets commencent
                 le{' '}
@@ -930,8 +971,8 @@ function WeekScreen({
 
           {/* Aucun trajet nulle part : expliquer quoi faire. */}
           {trips.length === 0 && !nextTripAt && (
-            <div className="mt-3 rounded-md bg-gray-50 p-4 text-sm text-gray-700">
-              <p className="font-medium text-gray-900">
+            <div className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4 text-sm text-gray-700">
+              <p className="font-bold text-[var(--forest)]">
                 Aucun trajet pour le moment.
               </p>
               <p className="mt-1">
@@ -948,11 +989,11 @@ function WeekScreen({
           )}
 
           {childrenList.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
               {childrenList.map((child, i) => (
                 <span
                   key={child.id}
-                  className={`rounded-md border px-2 py-0.5 text-xs font-medium ${CHILD_COLORS[i % CHILD_COLORS.length]}`}
+                  className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${CHILD_COLORS[i % CHILD_COLORS.length]}`}
                 >
                   {child.first_name}
                 </span>
@@ -973,7 +1014,7 @@ function WeekScreen({
             />
           )}
 
-          <div className="mt-5 space-y-6" hidden={vue === 'mois'}>
+          <div className="space-y-5" hidden={vue === 'mois'}>
             {dayColumns.map(({ day, dayTrips }, dayIdx) => {
               if (dayTrips.length === 0) return null
               return (
@@ -983,16 +1024,26 @@ function WeekScreen({
                     {String(day.d).padStart(2, '0')}/
                     {String(day.m).padStart(2, '0')}
                   </p>
-                  <ul className="mt-2 space-y-2">
+                  <ul className="mt-2 space-y-3">
                     {dayTrips.map((trip) => {
                       const wall = toBrusselsWallClock(
                         new Date(trip.scheduled_at),
                       )
                       const childId = trip.trip_children[0]?.child_id
+                      const childIdx = childrenList.findIndex(
+                        (c) => c.id === childId,
+                      )
                       const cancelled = trip.status === 'annule'
                       const driver = members.find(
                         (m) => m.user_id === trip.driver_id,
                       )
+                      const statut = statutDe(trip)
+                      const aOrganiser = !cancelled && statut === 'a_organiser'
+                      const iconeStatut = STATUT_ICONE[statut]
+                      const initiale = childId
+                        ? (childName.get(childId)?.charAt(0).toUpperCase() ??
+                          '·')
+                        : '↺'
                       return (
                         <li key={trip.id}>
                           <button
@@ -1002,75 +1053,73 @@ function WeekScreen({
                                 selectedTripId === trip.id ? null : trip.id,
                               )
                             }
-                            className={`island-shell flex w-full items-stretch gap-3 rounded-2xl px-4 py-3 text-left ${
-                              cancelled ? 'opacity-55' : ''
-                            }`}
-                            style={
+                            className={`flex w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3.5 text-left ${
                               selectedTripId === trip.id
-                                ? { borderColor: 'var(--lagoon-deep)' }
-                                : undefined
-                            }
+                                ? 'border-[var(--turquoise)] bg-[var(--menthe)]'
+                                : aOrganiser
+                                  ? 'border-[#f0a58f] bg-[#fdeee9]'
+                                  : 'border-[var(--bordure)] bg-[var(--carte)]'
+                            } ${cancelled ? 'opacity-55' : ''}`}
                           >
-                            <div className="flex w-14 shrink-0 flex-col items-start">
-                              <span
-                                className={`text-lg font-bold tabular-nums ${
+                            <Pastille
+                              initiale={initiale}
+                              teinte={
+                                TEINTES_ENFANT[
+                                  (childIdx < 0 ? 0 : childIdx) %
+                                    TEINTES_ENFANT.length
+                                ]
+                              }
+                            />
+
+                            <div className="min-w-0 flex-1">
+                              <p
+                                className={`font-bold leading-snug text-[var(--forest)] ${
                                   cancelled ? 'line-through' : ''
                                 }`}
                               >
-                                {formatTime(wall)}
-                              </span>
-                              <span
-                                className="text-xs font-semibold"
-                                style={{ color: 'var(--lagoon-deep)' }}
-                              >
+                                {trip.activities?.label ?? 'Trajet'}
+                                {childId && childName.get(childId)
+                                  ? ` · ${childName.get(childId)}`
+                                  : ''}
+                                {', '}
                                 {trip.direction === 'aller'
-                                  ? 'Aller'
-                                  : 'Retour'}
+                                  ? 'aller'
+                                  : 'retour'}
                                 {trip.linked_trip_id ? ' ⇄' : ''}
-                              </span>
-                            </div>
-
-                            <div className="trip-thread shrink-0" aria-hidden />
-
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-medium">
-                                {trip.origin_label ?? 'Départ'}
                               </p>
-                              <p
-                                className="mt-2 truncate text-sm font-medium"
-                                style={{ color: 'var(--palm)' }}
-                              >
+                              <p className="mt-0.5 text-sm tabular-nums text-gray-600">
+                                {formatTime(wall)}
+                                {cancelled
+                                  ? ' · Annulé'
+                                  : driver
+                                    ? ` · ${driver.users?.first_name ?? 'Conducteur'}`
+                                    : ''}
+                                {!trip.has_children && !childId
+                                  ? ' · passage sans enfant'
+                                  : ''}
+                              </p>
+                              <p className="mt-0.5 truncate text-xs text-gray-500">
+                                {trip.origin_label ?? 'Départ'} →{' '}
                                 {trip.destination_label ??
                                   trip.activities?.label ??
                                   'Arrivée'}
                               </p>
-                              <p className="mt-1 truncate text-xs text-gray-500">
-                                {trip.activities?.label ?? 'Trajet'}
-                                {childId && childName.get(childId)
-                                  ? ` · ${childName.get(childId)}`
-                                  : !trip.has_children
-                                    ? ' · passage sans enfant'
-                                    : ''}
-                              </p>
+                              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                                <StatutPastille statut={statut} />
+                                {trip.published_to_hub && !cancelled && (
+                                  <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                                    Publié au hub
+                                  </span>
+                                )}
+                              </div>
                             </div>
 
-                            <div className="flex shrink-0 flex-col items-end justify-center gap-1">
-                              {cancelled ? (
-                                <span className="btn-ghost px-2.5 py-0.5 text-xs opacity-80">
-                                  Annulé
-                                </span>
-                              ) : driver ? (
-                                <span className="btn-ghost px-2.5 py-0.5 text-xs">
-                                  {driver.users?.first_name ?? 'Conducteur'}
-                                </span>
-                              ) : null}
-                              <StatutPastille statut={statutDe(trip)} />
-                              {trip.published_to_hub && !cancelled && (
-                                <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
-                                  Publié au hub
-                                </span>
-                              )}
-                            </div>
+                            {!cancelled && iconeStatut && (
+                              <IconeStatut
+                                statut={iconeStatut}
+                                libelle={LIBELLE_STATUT[statut]}
+                              />
+                            )}
                           </button>
                         </li>
                       )
@@ -1113,6 +1162,10 @@ function WeekScreen({
             />
           )}
         </div>
+
+        <BoutonBasLien to="/activites" icone={CalendarPlus}>
+          Ajouter une activité
+        </BoutonBasLien>
       </div>
     </main>
   )
@@ -1191,17 +1244,19 @@ function PassageModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 pb-24"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Signaler un passage"
     >
       <div
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto island-shell rounded-3xl p-6"
+        className="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-3xl bg-[var(--creme)] p-5 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="text-sm font-medium text-gray-900">Je passe par là</p>
+        <h2 className="display-title text-2xl leading-tight">
+          Je passe par là
+        </h2>
         <p className="mt-1 text-sm text-gray-600">
           Vous passez devant un lieu du hub ? Proposez des places : des enfants
           d'autres familles peuvent en profiter.
@@ -1336,7 +1391,7 @@ function PassageModal({
             <button
               type="submit"
               disabled={submitting}
-              className="flex-1 btn-lagoon px-4 py-2.5 text-sm font-semibold"
+              className="flex-1 btn-lagoon px-4 py-3 text-sm font-semibold"
             >
               {submitting ? 'Publication…' : 'Publier au hub'}
             </button>
@@ -1444,23 +1499,23 @@ function TripDetail({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 pb-24"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Détail du trajet"
     >
       <div
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto island-shell rounded-3xl p-6"
+        className="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-3xl bg-[var(--creme)] p-5 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-sm font-medium text-gray-900">
+            <h2 className="display-title text-2xl leading-tight">
               {trip.activities?.label ?? 'Trajet'} —{' '}
               {trip.direction === 'aller' ? 'aller' : 'retour'}
               {trip.status === 'annule' && ' (annulé)'}
-            </p>
+            </h2>
             <p className="mt-1 text-sm text-gray-600">
               {dateLabel} à {formatTime(wall)}
               {childName && ` · ${childName}`}
@@ -1468,7 +1523,7 @@ function TripDetail({
             {trip.linked_trip_id && (
               <p
                 className="mt-1 text-xs"
-                style={{ color: 'var(--lagoon-deep)' }}
+                style={{ color: 'var(--turquoise-deep)' }}
               >
                 Aller-retour lié — l'autre sens existe dans la semaine, il se
                 couvre indépendamment.
@@ -1481,34 +1536,75 @@ function TripDetail({
           <button
             type="button"
             onClick={onClose}
-            className="text-sm text-gray-400 hover:text-gray-600"
+            className="shrink-0 rounded-full bg-[var(--menthe)] px-3 py-1 text-sm font-semibold text-[var(--forest)]"
           >
             Fermer
           </button>
         </div>
 
         {trip.status !== 'annule' && (
-          <div className="mt-3">
-            <label
-              htmlFor={`driver-${trip.id}`}
-              className="block text-sm font-medium text-gray-700"
+          <div className="mt-4">
+            <p
+              id={`driver-label-${trip.id}`}
+              className="mb-2 text-sm font-bold text-[var(--forest)]"
             >
               Conducteur
-            </label>
-            <select
-              id={`driver-${trip.id}`}
-              value={driverId}
-              disabled={saving}
-              onChange={(e) => void saveDriver(e.target.value)}
-              className="mt-1 w-full max-w-xs field-lagoon px-3 py-2 text-sm"
+            </p>
+            {/* Attribution humaine : une ligne par membre du foyer, un
+                seul choix possible, jamais d'assignation automatique. */}
+            <div
+              role="group"
+              aria-labelledby={`driver-label-${trip.id}`}
+              className="space-y-2"
             >
-              <option value="">Personne pour le moment (à couvrir)</option>
-              {members.map((member) => (
-                <option key={member.user_id} value={member.user_id}>
-                  {memberName(member)}
-                </option>
-              ))}
-            </select>
+              {members.map((member) => {
+                const choisi = driverId === member.user_id
+                return (
+                  <button
+                    key={member.user_id}
+                    type="button"
+                    disabled={saving}
+                    aria-pressed={choisi}
+                    onClick={() => void saveDriver(member.user_id)}
+                    className={`flex w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3 text-left disabled:opacity-60 ${
+                      choisi
+                        ? 'border-[var(--turquoise)] bg-[var(--menthe)]'
+                        : 'border-[var(--bordure)] bg-[var(--carte)]'
+                    }`}
+                  >
+                    <Pastille
+                      initiale={memberName(member).charAt(0).toUpperCase()}
+                      teinte="lavande"
+                    />
+                    <span className="min-w-0 flex-1 font-bold text-[var(--forest)]">
+                      {memberName(member)}
+                    </span>
+                    {choisi && (
+                      <IconeStatut statut="ok" libelle="Conducteur désigné" />
+                    )}
+                  </button>
+                )
+              })}
+              <button
+                type="button"
+                disabled={saving}
+                aria-pressed={driverId === ''}
+                onClick={() => void saveDriver('')}
+                className={`flex w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3 text-left disabled:opacity-60 ${
+                  driverId === ''
+                    ? 'border-[#f0a58f] bg-[#fdeee9]'
+                    : 'border-[var(--bordure)] bg-[var(--carte)]'
+                }`}
+              >
+                <Pastille icone={TriangleAlert} teinte="blanc" />
+                <span className="min-w-0 flex-1 font-bold text-[var(--forest)]">
+                  Personne pour le moment (à couvrir)
+                </span>
+                {driverId === '' && (
+                  <IconeStatut statut="alerte" libelle="À couvrir" />
+                )}
+              </button>
+            </div>
           </div>
         )}
 
@@ -1563,7 +1659,7 @@ function TripDetail({
             <button
               type="button"
               onClick={() => setConfirmingCancel(true)}
-              className="rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50"
+              className="rounded-full border border-red-200 px-3.5 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50"
             >
               Annuler ce trajet
             </button>
@@ -1581,22 +1677,28 @@ function TripDetail({
             <DeplacerDate tripId={trip.id} onChanged={onChanged} />
           )}
 
-        <p className="mt-4 border-t border-gray-100 pt-3 text-sm">
+        <div className="mt-5 space-y-3">
           <Link
             to="/trajet/$id"
             params={{ id: trip.id }}
-            className="mr-4 font-medium text-teal-800 underline"
+            className="btn-ghost flex w-full items-center justify-between rounded-[20px] px-5 py-4 text-left text-base no-underline"
           >
-            Fiche du jour
+            <span className="flex items-center gap-3">
+              <FileText aria-hidden className="h-6 w-6" strokeWidth={2.2} />
+              Fiche du jour
+            </span>
+            <ArrowRight aria-hidden className="h-5 w-5" />
           </Link>
-          <Link
-            to="/signaler"
-            search={{ trajet: trip.id }}
-            className="text-gray-600 underline hover:text-gray-900"
-          >
-            Signaler un problème sur ce trajet
-          </Link>
-        </p>
+          <p className="text-center text-sm">
+            <Link
+              to="/signaler"
+              search={{ trajet: trip.id }}
+              className="text-gray-600 underline hover:text-gray-900"
+            >
+              Signaler un problème sur ce trajet
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   )
@@ -1636,17 +1738,19 @@ function DeplacerDate({
 
   if (!ouvert) {
     return (
-      <button
-        type="button"
-        onClick={() => setOuvert(true)}
-        className="mt-4 text-sm text-gray-600 underline"
-      >
-        Déplacer cette date seulement
-      </button>
+      <div className="mt-4">
+        <LigneBouton
+          icone={CalendarClock}
+          teinte="creme"
+          titre="Déplacer cette date seulement"
+          sousTitre="Les autres dates de la série ne changent pas"
+          onClick={() => setOuvert(true)}
+        />
+      </div>
     )
   }
   return (
-    <div className="mt-4 space-y-2 rounded-md border border-gray-200 p-3 text-sm">
+    <div className="mt-4 space-y-2 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4 text-sm">
       <label className="block text-gray-700">
         Nouvelle date et heure de départ
         <input
@@ -1697,6 +1801,7 @@ function PublishSection({
   onPatched: (patch: Partial<Trip>) => void
   onChanged: () => void
 }) {
+  const { profile } = useAuth()
   const [hubId, setHubId] = useState(myHubs[0]?.id ?? '')
   const [seats, setSeats] = useState('2')
   const [submitting, setSubmitting] = useState(false)
@@ -1817,28 +1922,44 @@ function PublishSection({
 
   if (myHubs.length === 0) return null
 
+  const nbPlaces = Number(seats)
+  const horaire = new Date(trip.scheduled_at).toLocaleString('fr-BE', {
+    timeZone: BRUSSELS_TZ,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
   return (
-    <div className="mt-4 border-t border-gray-200 pt-4">
-      <p className="text-sm font-medium text-gray-700">Partage au hub</p>
+    <div className="mt-5">
+      <h3 className="text-sm font-bold text-[var(--forest)]">Partage au hub</h3>
 
       {trip.published_to_hub ? (
-        <div className="mt-2">
-          <p className="text-sm text-gray-600">
-            Publié vers « {publishedHub?.name ?? 'un hub'} » —{' '}
-            {trip.seats_available ?? 0} place
-            {(trip.seats_available ?? 0) > 1 ? 's' : ''} restante
-            {(trip.seats_available ?? 0) > 1 ? 's' : ''} sur les{' '}
-            {trip.seats_total ?? 0} offertes aux autres familles.
-          </p>
+        <div className="mt-2 space-y-2">
+          <LigneCarte
+            actif
+            icone={Users}
+            teinte="blanc"
+            titre={`Publié vers « ${publishedHub?.name ?? 'un hub'} »`}
+            sousTitre={`${trip.seats_available ?? 0} place${
+              (trip.seats_available ?? 0) > 1 ? 's' : ''
+            } restante${(trip.seats_available ?? 0) > 1 ? 's' : ''} sur les ${
+              trip.seats_total ?? 0
+            } offertes aux autres familles.`}
+            statut="ok"
+            libelleStatut="Publié"
+          />
           {trip.meeting_point_id && (
-            <p className="mt-1 text-sm text-gray-600">
+            <p className="px-1 text-sm text-gray-600">
               📍 Rendez-vous :{' '}
               {meetingPoints.find((mp) => mp.id === trip.meeting_point_id)
                 ?.label ?? 'point de rendez-vous du hub'}
             </p>
           )}
           {needsCount !== null && needsCount > 0 && (
-            <p className="mt-1 text-sm text-blue-700">
+            <p className="px-1 text-sm text-[var(--turquoise-deep)]">
               {needsCount} famille{needsCount > 1 ? 's' : ''} du hub{' '}
               {needsCount > 1 ? 'ont' : 'a'} un besoin proche de ce trajet (même
               jour, horaire et lieu similaires). Elles ne sont pas nommées :
@@ -1849,120 +1970,134 @@ function PublishSection({
             type="button"
             onClick={() => void unpublish()}
             disabled={submitting}
-            className="mt-2 btn-ghost px-3.5 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-ghost px-3.5 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? 'Dépublication…' : 'Dépublier du hub'}
           </button>
         </div>
       ) : !trip.driver_id ? (
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="mt-2 text-sm text-gray-600">
           Désignez d’abord un conducteur pour pouvoir proposer des places au
           hub.
         </p>
       ) : (
-        <div className="mt-2 flex flex-wrap items-end gap-3">
-          <div>
-            <label
-              htmlFor={`publish-hub-${trip.id}`}
-              className="block text-sm font-medium text-gray-700"
-            >
-              Hub
-            </label>
-            <select
-              id={`publish-hub-${trip.id}`}
-              value={hubId}
-              onChange={(e) => setHubId(e.target.value)}
-              className="mt-1 field-lagoon px-3 py-2 text-sm"
-            >
-              {myHubs.map((hub) => (
-                <option key={hub.id} value={hub.id}>
-                  {hub.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          {meetingPoints.length > 0 && (
+        <div className="mt-2 space-y-3">
+          <div className="grid gap-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4">
             <div>
               <label
-                htmlFor={`publish-mp-${trip.id}`}
+                htmlFor={`publish-hub-${trip.id}`}
                 className="block text-sm font-medium text-gray-700"
               >
-                Point de rendez-vous
+                Hub
               </label>
               <select
-                id={`publish-mp-${trip.id}`}
-                value={meetingPointId}
-                onChange={(e) => setMeetingPointId(e.target.value)}
-                className="mt-1 field-lagoon px-3 py-2 text-sm"
+                id={`publish-hub-${trip.id}`}
+                value={hubId}
+                onChange={(e) => setHubId(e.target.value)}
+                className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
               >
-                <option value="">Aucun</option>
-                {meetingPoints.map((mp) => (
-                  <option key={mp.id} value={mp.id}>
-                    {mp.label}
-                    {mp.is_default ? ' (par défaut)' : ''}
+                {myHubs.map((hub) => (
+                  <option key={hub.id} value={hub.id}>
+                    {hub.name}
                   </option>
                 ))}
               </select>
             </div>
-          )}
-          <div>
-            <label
-              htmlFor={`publish-seats-${trip.id}`}
-              className="block text-sm font-medium text-gray-700"
+            {meetingPoints.length > 0 && (
+              <div>
+                <label
+                  htmlFor={`publish-mp-${trip.id}`}
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Point de rendez-vous
+                </label>
+                <select
+                  id={`publish-mp-${trip.id}`}
+                  value={meetingPointId}
+                  onChange={(e) => setMeetingPointId(e.target.value)}
+                  className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+                >
+                  <option value="">Aucun</option>
+                  {meetingPoints.map((mp) => (
+                    <option key={mp.id} value={mp.id}>
+                      {mp.label}
+                      {mp.is_default ? ' (par défaut)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div>
+              <label
+                htmlFor={`publish-seats-${trip.id}`}
+                className="block text-sm font-medium text-gray-700"
+              >
+                Places offertes aux autres familles
+              </label>
+              <input
+                id={`publish-seats-${trip.id}`}
+                type="number"
+                min={1}
+                max={8}
+                value={seats}
+                onChange={(e) => setSeats(e.target.value)}
+                className="mt-1 w-24 field-lagoon px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          {/* Planches 17, 27 et 36 : ce que verront les familles du hub,
+              avant de publier. C'est exactement ce que hub_trips_view
+              expose : jamais d'adresse, de prénom d'enfant, de contact
+              ni de note privée. */}
+          <section aria-labelledby={`apercu-${trip.id}`} className="space-y-2">
+            <h4
+              id={`apercu-${trip.id}`}
+              className="text-sm font-bold text-[var(--forest)]"
             >
-              Places offertes aux autres familles
-            </label>
-            <input
-              id={`publish-seats-${trip.id}`}
-              type="number"
-              min={1}
-              max={8}
-              value={seats}
-              onChange={(e) => setSeats(e.target.value)}
-              className="mt-1 w-24 field-lagoon px-3 py-2 text-sm"
+              Ce que verront les familles du hub
+            </h4>
+            <LigneCarte
+              initiale={(profile?.first_name ?? 'V').charAt(0).toUpperCase()}
+              teinte="peche"
+              titre={profile?.first_name ?? 'Votre prénom'}
+              sousTitre="Votre prénom d’usage · aucun enfant nommé"
+              statut="info"
+              libelleStatut="Visible"
             />
-          </div>
-          {/* Planches 17 et 27 : ce que verront les familles du hub, avant
-              de publier. C'est exactement ce que hub_trips_view expose. */}
-          <div className="rounded-md border border-blue-100 bg-blue-50 p-3 text-sm text-blue-900">
-            <p className="font-medium">Ce que verront les familles du hub</p>
-            <ul className="mt-1 list-disc space-y-0.5 pl-5">
-              <li>
-                {trip.direction === 'aller' ? 'Aller' : 'Retour'} du{' '}
-                {new Date(trip.scheduled_at).toLocaleString('fr-BE', {
-                  timeZone: BRUSSELS_TZ,
-                  weekday: 'long',
-                  day: 'numeric',
-                  month: 'long',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
-              </li>
-              <li>
-                {trip.origin_label ?? 'Départ'} →{' '}
-                {trip.destination_label ?? 'Arrivée'}
-              </li>
-              <li>
-                {seats} place{Number(seats) > 1 ? 's' : ''} offerte
-                {Number(seats) > 1 ? 's' : ''}, votre prénom, le nombre
-                d’enfants à bord
-              </li>
-            </ul>
-            <p className="mt-1 text-xs">
-              Jamais : votre adresse, le prénom de vos enfants, vos coordonnées,
-              vos notes privées. Publier ne réserve rien : une famille pourra
-              vous demander à échanger. Vous pouvez retirer l’offre tant que
-              personne n’a réservé.
-            </p>
-          </div>
-          <button
-            type="button"
+            <LigneCarte
+              icone={Globe2}
+              teinte="creme"
+              titre={`${trip.direction === 'aller' ? 'Aller' : 'Retour'} · ${horaire}`}
+              sousTitre={`${trip.origin_label ?? 'Départ'} → ${
+                trip.destination_label ?? 'Arrivée'
+              }`}
+              statut="ok"
+              libelleStatut="Visible"
+            />
+            <LigneCarte
+              actif
+              icone={Users}
+              teinte="blanc"
+              titre={`${seats} place${nbPlaces > 1 ? 's' : ''} offerte${nbPlaces > 1 ? 's' : ''}`}
+              sousTitre="Et le nombre d’enfants à bord, sans prénom"
+              statut="ok"
+              libelleStatut="Visible"
+            />
+            <LigneCarte
+              icone={ShieldAlert}
+              teinte="lavande"
+              titre="Jamais visible"
+              sousTitre="Votre adresse, le prénom de vos enfants, vos coordonnées, vos notes privées. Publier ne réserve rien : une famille pourra vous demander à échanger. Vous pouvez retirer l’offre tant que personne n’a réservé."
+            />
+          </section>
+          <BoutonBas
+            icone={Send}
             onClick={() => void publish()}
             disabled={submitting}
-            className="btn-lagoon px-4 py-2.5 text-sm font-semibold"
           >
             {submitting ? 'Publication…' : 'Publier'}
-          </button>
+          </BoutonBas>
         </div>
       )}
 
@@ -2106,7 +2241,9 @@ function DropoffSection({ trip }: { trip: Trip }) {
 
   return (
     <div className="mt-4 border-t border-gray-200 pt-4">
-      <p className="text-sm font-medium text-gray-700">Bulletin de trajet</p>
+      <h3 className="text-sm font-bold text-[var(--forest)]">
+        Bulletin de trajet
+      </h3>
       <p className="mt-1 text-xs text-gray-500">
         Confirmez le dépôt de chaque enfant à bord. Le parent de l’enfant voit
         la confirmation de son côté.

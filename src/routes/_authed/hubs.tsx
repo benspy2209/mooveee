@@ -12,6 +12,27 @@ import {
   whatsappShareUrl,
 } from '@/lib/invitation'
 import { fetchConciergeSettings, hubSoloIsStagnant } from '@/lib/concierge'
+import {
+  BoutonBas,
+  CarteVedette,
+  Etiquette,
+  LigneBouton,
+  LigneCarte,
+  Pastille,
+  TitreEcran,
+} from '@/components/ui-mooveee'
+import {
+  Bell,
+  CalendarDays,
+  Car,
+  Clock3,
+  House,
+  Info,
+  MapPinned,
+  Plus,
+  QrCode,
+  Users,
+} from 'lucide-react'
 
 import type { ConciergeSettings } from '@/lib/concierge'
 import type { FormEvent } from 'react'
@@ -388,70 +409,61 @@ function HubsPage() {
 
   return (
     <main className="min-h-screen px-4 py-8">
-      <div className="mx-auto w-full max-w-lg space-y-6">
-        <div className="island-shell rounded-3xl p-8">
-          <h1 className="display-title text-2xl font-semibold">Les hubs</h1>
+      <div className="mx-auto w-full max-w-lg space-y-5">
+        <TitreEcran
+          titre="Les hubs"
+          sousTitre="Un hub relie plusieurs familles autour d’une école, d’un club ou d’un quartier pour organiser les trajets ensemble."
+        />
 
-          <p className="mt-2 text-sm text-gray-600">
-            Un hub relie plusieurs familles autour d’une école, d’un club ou
-            d’un quartier pour organiser les trajets ensemble.
-          </p>
-
-          {validated.length > 0 && (
-            <>
-              <h2 className="mt-6 text-sm font-medium text-gray-700">
-                Mes hubs
-              </h2>
-              <ul className="mt-2 divide-y divide-gray-100">
-                {validated.map((m) => (
-                  <li key={m.id}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSelectedHubId(
-                          selectedHubId === m.hub_id ? null : m.hub_id,
-                        )
-                      }
-                      className={`flex w-full items-center justify-between rounded-md px-2 py-3 text-left hover:bg-gray-50 ${
-                        selectedHubId === m.hub_id ? 'bg-blue-50' : ''
-                      }`}
-                    >
-                      <span>
-                        <span className="text-sm font-medium text-gray-900">
-                          {m.hubs?.name}
-                        </span>
-                        <span className="block text-sm text-gray-500">
-                          {m.hubs ? KIND_LABELS[m.hubs.kind] : ''} ·{' '}
-                          {m.hubs?.municipality}
-                          {m.is_admin && ' · Admin'}
-                        </span>
-                      </span>
-                      <span className="text-sm text-gray-500">
+        {validated.length > 0 && (
+          <section aria-labelledby="mes-hubs" className="space-y-3">
+            <h2 id="mes-hubs" className="font-bold text-[var(--forest)]">
+              Mes hubs
+            </h2>
+            <ul className="space-y-3">
+              {validated.map((m) => (
+                <li key={m.id}>
+                  <LigneBouton
+                    onClick={() =>
+                      setSelectedHubId(
+                        selectedHubId === m.hub_id ? null : m.hub_id,
+                      )
+                    }
+                    actif={selectedHubId === m.hub_id}
+                    icone={m.hubs?.kind === 'quartier' ? House : Users}
+                    teinte={selectedHubId === m.hub_id ? 'blanc' : 'creme'}
+                    titre={m.hubs?.name}
+                    sousTitre={`${m.hubs ? KIND_LABELS[m.hubs.kind] : ''} · ${m.hubs?.municipality ?? ''}${m.is_admin ? ' · Admin' : ''}`}
+                    droite={
+                      <Etiquette>
                         {m.hubs ? STATUS_LABELS[m.hubs.status] : ''}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+                      </Etiquette>
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-          {pending.length > 0 && (
-            <>
-              <h2 className="mt-6 text-sm font-medium text-gray-700">
-                Demandes en attente
-              </h2>
-              <ul className="mt-2 divide-y divide-gray-100">
-                {pending.map((m) => (
-                  <li key={m.id} className="py-3 text-sm text-gray-600">
-                    Demande d’adhésion en attente de validation par un
-                    administrateur du hub.
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
+        {pending.length > 0 && (
+          <section aria-labelledby="hubs-attente" className="space-y-3">
+            <h2 id="hubs-attente" className="font-bold text-[var(--forest)]">
+              Demandes en attente
+            </h2>
+            <ul className="space-y-3">
+              {pending.map((m) => (
+                <li key={m.id}>
+                  <LigneCarte
+                    icone={Clock3}
+                    titre="Demande d’adhésion en attente de validation par un administrateur du hub."
+                    statut="attente"
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {selectedMembership &&
           (selectedHasPact ? (
@@ -493,7 +505,7 @@ function HubsPage() {
 
 function PactText({ geste = 'rejoindre' }: { geste?: 'rejoindre' | 'creer' }) {
   return (
-    <ul className="mt-3 space-y-2 rounded-md bg-gray-50 p-4 text-sm text-gray-700">
+    <ul className="mt-3 space-y-2 rounded-2xl border border-[var(--bordure)] bg-[var(--creme)] p-4 text-sm text-gray-700">
       <li>• {PACT_PREMIERE_LIGNE[geste]}</li>
       {PACT_TEXT.map((line, i) => (
         <li key={i}>• {line}</li>
@@ -539,10 +551,8 @@ function PactGate({
   }
 
   return (
-    <div className="island-shell rounded-3xl p-8">
-      <h2 className="text-lg font-semibold text-gray-900">
-        Le Pacte de Hub — {hubName}
-      </h2>
+    <section className="island-shell rounded-3xl p-5">
+      <h2 className="display-title text-xl">Le Pacte de Hub — {hubName}</h2>
       <p className="mt-2 text-sm text-gray-600">
         Pour accéder à ce hub, vous devez d’abord accepter son pacte.
       </p>
@@ -569,7 +579,7 @@ function PactGate({
       >
         {submitting ? 'Enregistrement…' : 'Accepter le pacte'}
       </button>
-    </div>
+    </section>
   )
 }
 
@@ -750,7 +760,7 @@ function HubDetail({
 
   if (loading) {
     return (
-      <div className="island-shell rounded-3xl p-8">
+      <div className="rounded-3xl p-5">
         <p className="text-sm text-gray-500">Chargement du hub…</p>
       </div>
     )
@@ -758,7 +768,7 @@ function HubDetail({
 
   if (error || !hub) {
     return (
-      <div className="island-shell rounded-3xl p-8">
+      <div className="rounded-3xl p-5">
         <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
           Une erreur est survenue : {error ?? 'hub introuvable'}
         </p>
@@ -828,49 +838,58 @@ function HubDetail({
   }
   suggestions.sort(compareSuggestions)
 
+  const titreSection = 'mt-7 text-lg font-bold text-[var(--forest)]'
+
   return (
-    <div className="island-shell rounded-3xl p-8">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-gray-900">{hub.name}</h2>
-          <p className="text-sm text-gray-500">
-            {KIND_LABELS[hub.kind]} · {hub.place_label} · {hub.municipality}
-          </p>
+    <div className="space-y-4">
+      <CarteVedette etiquette={KIND_LABELS[hub.kind]} teinteEtiquette="menthe">
+        <div className="flex items-center gap-4">
+          <Pastille icone={Users} teinte="peche" taille="lg" />
+          <div className="min-w-0 flex-1 border-l-2 border-[var(--forest)]/40 pl-4">
+            <h2 className="display-title text-2xl leading-tight">{hub.name}</h2>
+            <p className="mt-1 text-sm text-gray-600">
+              {hub.place_label} · {hub.municipality}
+            </p>
+            <Etiquette
+              teinte={hub.status === 'solo' ? 'soleil' : 'menthe'}
+              className="mt-2"
+            >
+              {STATUS_LABELS[hub.status]}
+            </Etiquette>
+          </div>
         </div>
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-medium ${
-            hub.status === 'solo'
-              ? 'bg-amber-50 text-amber-800'
-              : 'bg-green-50 text-green-800'
-          }`}
-        >
-          {STATUS_LABELS[hub.status]}
-        </span>
-      </div>
+      </CarteVedette>
 
       {activationBanner && (
-        <p className="mt-4 rounded-md bg-green-50 p-3 text-sm font-medium text-green-800">
+        <p className="rounded-2xl bg-green-50 p-3 text-sm font-medium text-green-800">
           🎉 Le seuil est atteint : le hub est maintenant actif !
         </p>
       )}
 
-      <p className="mt-4 text-sm text-gray-600">
-        {validatedMembers.length} membre
-        {validatedMembers.length > 1 ? 's' : ''} validé
-        {validatedMembers.length > 1 ? 's' : ''}
-        {hub.status === 'solo' &&
-          missing !== null &&
-          (missing > 0
-            ? ` — encore ${missing} pour activer le hub.`
-            : ' — le seuil d’activation est atteint.')}
-      </p>
+      <LigneCarte
+        actif
+        icone={Users}
+        teinte="blanc"
+        titre={`${validatedMembers.length} membre${
+          validatedMembers.length > 1 ? 's' : ''
+        } validé${validatedMembers.length > 1 ? 's' : ''}`}
+        sousTitre={
+          hub.status === 'solo' && missing !== null
+            ? missing > 0
+              ? `Encore ${missing} pour activer le hub.`
+              : 'Le seuil d’activation est atteint.'
+            : undefined
+        }
+        statut="info"
+        libelleStatut="information"
+      />
 
       {/* « En démarrage » ne disait pas ce qu'il implique, et un
           responsable pouvait craindre une limitation. Il n'y en a
           aucune : l'interdit 8 garantit toutes les fonctions dès le
           premier jour (retour du porteur, 30/10/2026). */}
       {hub.status === 'solo' && (
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="text-sm text-gray-600">
           « En démarrage » veut dire que le groupe compte encore peu de
           familles. Rien n'est limité : vous pouvez dès maintenant publier des
           trajets, offrir des places et en demander.
@@ -885,7 +904,7 @@ function HubDetail({
       )}
 
       {soloStagnant && (
-        <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <p className="font-medium">
             Votre hub est en démarrage depuis un moment sans nouvelle famille.
           </p>
@@ -901,7 +920,7 @@ function HubDetail({
       )}
 
       {hubInactive && (
-        <div className="mt-4 rounded-md border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
+        <div className="rounded-2xl border border-[var(--turquoise)] bg-[var(--menthe)] p-4 text-sm text-[var(--forest)]">
           <p className="font-medium">
             Aucun trajet n’a été proposé dans ce hub depuis plusieurs semaines.
           </p>
@@ -913,8 +932,8 @@ function HubDetail({
         </div>
       )}
 
-      <h3 className="mt-6 text-sm font-medium text-gray-700">Membres</h3>
-      <ul className="mt-2 divide-y divide-gray-100">
+      <h3 className={titreSection}>Membres</h3>
+      <ul className="space-y-3">
         {validatedMembers.map((m) => (
           <ValidatedMemberRow
             key={m.user_id}
@@ -929,10 +948,8 @@ function HubDetail({
 
       {isAdmin && pendingMembers.length > 0 && (
         <>
-          <h3 className="mt-6 text-sm font-medium text-gray-700">
-            Demandes d’adhésion à traiter
-          </h3>
-          <ul className="mt-2 divide-y divide-gray-100">
+          <h3 className={titreSection}>Demandes d’adhésion à traiter</h3>
+          <ul className="space-y-3">
             {pendingMembers.map((m) => (
               <PendingMemberRow
                 key={m.user_id}
@@ -957,19 +974,18 @@ function HubDetail({
 
       {suggestions.length > 0 && (
         <>
-          <h3 className="mt-6 text-sm font-medium text-gray-700">
-            Suggestions pour votre foyer
-          </h3>
-          <p className="mt-1 text-xs text-gray-500">
+          <h3 className={titreSection}>Suggestions pour votre foyer</h3>
+          <p className="-mt-2 text-sm text-gray-600">
             Ces trajets correspondent à un besoin réel de votre foyer. Rien
             n’est réservé automatiquement : vous choisissez de demander, le
             conducteur choisit d’accepter.
           </p>
-          <ul className="mt-2 divide-y divide-gray-100">
+          <ul className="space-y-6 pt-2">
             {suggestions.map((s) => (
               <HubTripCard
                 key={`suggestion-${s.trip.id}`}
                 trip={s.trip}
+                hubName={hub.name}
                 userId={userId}
                 householdId={householdId}
                 myChildren={myChildren}
@@ -996,16 +1012,18 @@ function HubDetail({
         />
       )}
 
-      <h3 className="mt-6 text-sm font-medium text-gray-700">
-        Trajets ouverts des autres familles
-      </h3>
+      <h3 className={titreSection}>Trajets ouverts des autres familles</h3>
       {otherTrips.length === 0 ? (
-        <div className="mt-2 rounded-md bg-gray-50 p-3 text-sm text-gray-700">
-          <p>
-            Aucun trajet ouvert pour le moment. Ce n’est pas un échec : votre
-            besoin reste dans votre calendrier et vous pourrez y revenir.
-          </p>
-          <p className="mt-1">
+        <div className="space-y-3">
+          <LigneCarte
+            icone={Info}
+            teinte="blanc"
+            titre="Aucun trajet ouvert pour le moment."
+            sousTitre="Ce n’est pas un échec : votre besoin reste dans votre calendrier et vous pourrez y revenir."
+            statut="info"
+            libelleStatut="information"
+          />
+          <p className="text-sm text-gray-600">
             Pistes : publiez vous-même votre trajet en indiquant que vous
             cherchez de l’aide, ajustez l’horaire de votre activité, ou
             parlez-en au responsable du hub. La destination n’est jamais changée
@@ -1013,17 +1031,18 @@ function HubDetail({
           </p>
           <Link
             to="/semaine"
-            className="mt-2 inline-block font-medium text-teal-800 underline"
+            className="inline-block font-semibold text-[var(--turquoise-deep)] underline"
           >
             Revenir à mon calendrier
           </Link>
         </div>
       ) : (
-        <ul className="mt-2 divide-y divide-gray-100">
+        <ul className="space-y-6 pt-2">
           {otherTrips.map((t) => (
             <HubTripCard
               key={t.id}
               trip={t}
+              hubName={hub.name}
               userId={userId}
               householdId={householdId}
               myChildren={myChildren}
@@ -1043,6 +1062,7 @@ function HubDetail({
 
 function HubTripCard({
   trip,
+  hubName,
   userId,
   householdId,
   myChildren,
@@ -1051,6 +1071,7 @@ function HubTripCard({
   onRequested,
 }: {
   trip: HubTripRow
+  hubName: string
   userId: string
   householdId: string
   myChildren: Array<{ id: string; first_name: string }>
@@ -1115,17 +1136,30 @@ function HubTripCard({
   const tropPeuDePlaces = ensemble && choisis.length > seats
 
   return (
-    <li className="py-3">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-gray-900">
-            {trip.scheduled_at ? formatTripDate(trip.scheduled_at) : ''} ·{' '}
-            {trip.direction === 'aller' ? 'aller' : 'retour'}
-          </p>
-          <p className="text-sm text-gray-500">
+    <li className="relative rounded-3xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4 pt-6">
+      {/* Planche 79 : le cercle d'origine est dit en toutes lettres. */}
+      <div className="absolute -top-3 left-4 flex flex-wrap gap-2">
+        <Etiquette teinte="lavande" className="px-3.5 py-1 text-sm">
+          {trip.direction === 'aller' ? 'Aller' : 'Retour'}
+        </Etiquette>
+        <Etiquette teinte="menthe" className="px-3.5 py-1 text-sm">
+          Cercle : {hubName}
+        </Etiquette>
+      </div>
+      <div className="flex items-start gap-3">
+        <Pastille icone={Car} teinte="peche" />
+        <div className="min-w-0 flex-1">
+          <p className="font-bold leading-snug text-[var(--forest)]">
             {trip.origin_label} → {trip.destination_label}
           </p>
-          <p className="text-sm text-gray-500">
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-gray-700">
+            <CalendarDays aria-hidden className="h-4 w-4" />
+            <span>
+              {trip.scheduled_at ? formatTripDate(trip.scheduled_at) : ''} ·{' '}
+              {trip.direction === 'aller' ? 'aller' : 'retour'}
+            </span>
+          </p>
+          <p className="mt-1 text-sm text-gray-600">
             {trip.driver_first_name
               ? `Conduit par ${trip.driver_first_name}`
               : 'Conducteur non renseigné'}
@@ -1136,28 +1170,30 @@ function HubTripCard({
             {(trip.children_count ?? 0) > 1 ? 's' : ''} à bord
           </p>
           {meetingPointLabel && (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-600">
               📍 Rendez-vous : {meetingPointLabel}
             </p>
           )}
-          {reasons && (
-            <ul className="mt-2 space-y-0.5 rounded-md bg-blue-50 p-2 text-xs text-blue-900">
-              {reasons.map((reason, i) => (
-                <li key={i}>• {reason}</li>
-              ))}
-            </ul>
-          )}
         </div>
-        {!open && !sent && (
+      </div>
+      {reasons && (
+        <ul className="mt-3 space-y-1 rounded-2xl bg-[var(--menthe)] p-3 text-sm text-[var(--forest)]">
+          {reasons.map((reason, i) => (
+            <li key={i}>• {reason}</li>
+          ))}
+        </ul>
+      )}
+      {!open && !sent && (
+        <div className="mt-3">
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="shrink-0 btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
+            className="btn-lagoon w-full px-4 py-3 text-base font-semibold"
           >
             Demander une place
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {sent && (
         <p className="mt-2 rounded-md bg-green-50 p-3 text-sm text-green-800">
@@ -1173,7 +1209,7 @@ function HubTripCard({
             Ajoutez d’abord un enfant à votre foyer pour demander une place.
           </p>
         ) : (
-          <div className="mt-3 space-y-3 rounded-md border border-gray-200 p-4">
+          <div className="mt-3 space-y-3 rounded-2xl border border-[var(--bordure)] bg-white p-4">
             <fieldset>
               <legend className="block text-sm font-medium text-gray-700">
                 Pour quel(s) enfant(s) ?
@@ -1406,36 +1442,41 @@ function MeetingPointsSection({
 
   return (
     <>
-      <h3 className="mt-6 text-sm font-medium text-gray-700">
+      <h3 className="mt-7 text-lg font-bold text-[var(--forest)]">
         Points de rendez-vous
       </h3>
       {meetingPoints.length === 0 ? (
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="text-sm text-gray-600">
           Aucun point de rendez-vous défini. Un lieu connu de tous simplifie les
           dépôts et les récupérations.
         </p>
       ) : (
-        <ul className="mt-2 divide-y divide-gray-100">
+        <ul className="space-y-3">
           {meetingPoints.map((mp) => (
-            <li key={mp.id} className="flex items-start gap-3 py-3">
-              {photoUrls[mp.id] && (
+            <li
+              key={mp.id}
+              className="flex flex-wrap items-center gap-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5"
+            >
+              {photoUrls[mp.id] ? (
                 <img
                   src={photoUrls[mp.id]}
                   alt={`Photo du point de rendez-vous ${mp.label}`}
-                  className="h-12 w-12 shrink-0 rounded-md object-cover"
+                  className="h-12 w-12 shrink-0 rounded-full object-cover"
                 />
+              ) : (
+                <Pastille icone={MapPinned} teinte="creme" />
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-gray-900">
+                <p className="font-bold leading-snug text-[var(--forest)]">
                   {mp.label}
                   {mp.is_default && (
-                    <span className="ml-2 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-800">
+                    <Etiquette className="ml-2 align-middle">
                       Par défaut
-                    </span>
+                    </Etiquette>
                   )}
                 </p>
                 {mp.description && (
-                  <p className="text-sm text-gray-500">{mp.description}</p>
+                  <p className="text-sm text-gray-600">{mp.description}</p>
                 )}
               </div>
               {isAdmin && (
@@ -1486,7 +1527,7 @@ function MeetingPointsSection({
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="mt-2 btn-ghost px-3.5 py-1.5 text-sm"
+          className="btn-ghost px-3.5 py-2 text-sm font-semibold"
         >
           Ajouter un point de rendez-vous
         </button>
@@ -1495,7 +1536,7 @@ function MeetingPointsSection({
       {isAdmin && adding && (
         <form
           onSubmit={(e) => void addPoint(e)}
-          className="mt-3 space-y-3 rounded-md border border-gray-200 p-4"
+          className="space-y-3 rounded-2xl border border-[var(--bordure)] bg-white p-4"
         >
           <div>
             <label
@@ -1616,18 +1657,23 @@ function ShareInvitation({
   }
 
   return (
-    <div className="mt-4 rounded-md border border-blue-100 bg-blue-50 p-4">
-      <p className="text-sm text-blue-900">
-        Invitez une famille en partageant ce lien. Vous validerez ensuite sa
-        demande avant qu'elle ne voie les trajets.
-      </p>
+    <div className="rounded-3xl border-[1.5px] border-[var(--turquoise)] bg-[var(--menthe)] p-4">
+      <div className="flex items-start gap-3">
+        <Pastille icone={QrCode} teinte="blanc" />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-[var(--forest)]">
+            Invitez une famille en partageant ce lien. Vous validerez ensuite sa
+            demande avant qu'elle ne voie les trajets.
+          </p>
 
-      <p className="mt-2 text-sm text-blue-900">
-        Code d'adhésion :{' '}
-        <span className="font-mono text-base font-semibold tracking-widest">
-          {joinCode}
-        </span>
-      </p>
+          <p className="mt-2 text-sm font-bold text-[var(--forest)]">
+            Code d'adhésion :{' '}
+            <span className="font-mono text-base font-semibold tracking-widest">
+              {joinCode}
+            </span>
+          </p>
+        </div>
+      </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
         {origin && (
@@ -1643,27 +1689,29 @@ function ShareInvitation({
         <button
           type="button"
           onClick={() => void copy('lien')}
-          className="rounded-md border border-blue-200 bg-white px-3.5 py-1.5 text-sm font-medium text-blue-800 hover:bg-blue-50"
+          className="rounded-full border border-[var(--turquoise)] bg-white px-4 py-1.5 text-sm font-semibold text-[var(--forest)] hover:bg-[var(--carte)]"
         >
           Copier le lien
         </button>
         <button
           type="button"
           onClick={() => void copy('message')}
-          className="rounded-md border border-blue-200 bg-white px-3.5 py-1.5 text-sm font-medium text-blue-800 hover:bg-blue-50"
+          className="rounded-full border border-[var(--turquoise)] bg-white px-4 py-1.5 text-sm font-semibold text-[var(--forest)] hover:bg-[var(--carte)]"
         >
           Copier le message
         </button>
       </div>
 
       {copied && (
-        <p className="mt-2 text-sm text-blue-800">
+        <p className="mt-2 text-sm text-[var(--forest)]">
           {copied === 'lien' ? 'Lien copié.' : 'Message copié.'}
         </p>
       )}
 
       {origin && (
-        <p className="mt-2 break-all font-mono text-xs text-blue-700">{link}</p>
+        <p className="mt-2 break-all font-mono text-xs text-[var(--turquoise-deep)]">
+          {link}
+        </p>
       )}
     </div>
   )
@@ -1778,35 +1826,28 @@ function PartagerDemande({
   }
 
   return (
-    <div className="mt-6 rounded-md border border-amber-200 bg-amber-50 p-4">
-      <p className="text-sm font-semibold text-amber-900">
-        Personne n’est disponible dans ce hub pour l’instant.
-      </p>
-      <p className="mt-1 text-sm text-amber-900">
-        Partager la demande dans un groupe (équipe, classe…) ? Les parents qui
-        font ce trajet pourront rejoindre le hub, après validation par un
-        responsable.
-      </p>
+    <div className="mt-6 space-y-3">
+      <LigneCarte
+        actif
+        icone={Bell}
+        teinte="blanc"
+        titre="Personne n’est disponible dans ce hub pour l’instant."
+        sousTitre="Partager la demande dans un groupe (équipe, classe…) ? Les parents qui font ce trajet pourront rejoindre le hub, après validation par un responsable."
+        statut="info"
+        libelleStatut="information"
+      />
       {!ouvert ? (
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setOuvert(true)}
-            className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
-          >
+        <div className="space-y-3">
+          <BoutonBas icone={Bell} onClick={() => setOuvert(true)}>
             Partager dans un groupe
-          </button>
-          <button
-            type="button"
-            onClick={() => setMasque(true)}
-            className="btn-ghost px-3.5 py-1.5 text-sm"
-          >
+          </BoutonBas>
+          <BoutonBas variante="secondaire" onClick={() => setMasque(true)}>
             Attendre encore
-          </button>
+          </BoutonBas>
         </div>
       ) : (
-        <div className="mt-3 space-y-2">
-          <label className="block text-sm text-amber-900">
+        <div className="space-y-2 rounded-2xl border border-[var(--bordure)] bg-white p-4">
+          <label className="block text-sm font-medium text-[var(--forest)]">
             Message (modifiable)
             <textarea
               rows={4}
@@ -1816,7 +1857,7 @@ function PartagerDemande({
               className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
             />
           </label>
-          <p className="text-xs text-amber-800">
+          <p className="text-xs text-gray-600">
             Le lien remplacera « {LIEN} ». N’ajoutez ni prénom, ni âge, ni
             adresse : le message part hors de Mooveee.
           </p>
@@ -1851,9 +1892,9 @@ function PartagerDemande({
           </div>
         </div>
       )}
-      {fait && <p className="mt-2 text-sm text-teal-800">{fait}</p>}
+      {fait && <p className="text-sm text-teal-800">{fait}</p>}
       {erreur && (
-        <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
+        <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
           {erreur}
         </p>
       )}
@@ -1935,17 +1976,25 @@ function ValidatedMemberRow({
   }
 
   return (
-    <li className="py-3 text-sm">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-gray-900">{memberDisplayName(member)}</span>
-        <div className="flex items-center gap-2">
-          {member.is_admin && <span className="text-gray-500">Admin</span>}
+    <li className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="flex items-center gap-3">
+          <Pastille
+            initiale={member.first_name.slice(0, 1).toUpperCase()}
+            teinte="menthe"
+          />
+          <span className="font-bold text-[var(--forest)]">
+            {memberDisplayName(member)}
+          </span>
+        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {member.is_admin && <Etiquette>Admin</Etiquette>}
           {canChangeRole && !confirming && (
             <button
               type="button"
               onClick={() => void setRole(!member.is_admin)}
               disabled={submitting}
-              className="rounded-md border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-full border border-[var(--bordure)] bg-white px-3 py-1.5 text-sm font-semibold text-[var(--forest)] hover:bg-[var(--carte)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {member.is_admin ? 'Retirer le rôle' : 'Nommer responsable'}
             </button>
@@ -1954,7 +2003,7 @@ function ValidatedMemberRow({
             <button
               type="button"
               onClick={() => setConfirming(true)}
-              className="rounded-md border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50"
+              className="rounded-full border border-[var(--bordure)] bg-white px-3 py-1.5 text-sm font-semibold text-[var(--forest)] hover:bg-[var(--carte)]"
             >
               Retirer
             </button>
@@ -1965,7 +2014,7 @@ function ValidatedMemberRow({
                 type="button"
                 onClick={() => setConfirming(false)}
                 disabled={submitting}
-                className="rounded-md border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-full border border-[var(--bordure)] bg-white px-3 py-1.5 text-sm font-semibold text-[var(--forest)] hover:bg-[var(--carte)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Annuler
               </button>
@@ -1973,7 +2022,7 @@ function ValidatedMemberRow({
                 type="button"
                 onClick={() => void remove()}
                 disabled={submitting}
-                className="rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-full border border-red-200 bg-white px-3 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? 'Retrait…' : 'Confirmer le retrait'}
               </button>
@@ -2048,17 +2097,28 @@ function PendingMemberRow({
   }
 
   return (
-    <li className="py-3">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-sm text-gray-900">
-          {memberDisplayName(member)}
+    <li className="rounded-2xl border-[1.5px] border-[var(--turquoise)] bg-[var(--menthe)] px-4 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="flex items-center gap-3">
+          <Pastille
+            initiale={member.first_name.slice(0, 1).toUpperCase()}
+            teinte="blanc"
+          />
+          <span className="font-bold text-[var(--forest)]">
+            {memberDisplayName(member)}
+            <Clock3
+              aria-hidden
+              className="ml-2 inline h-5 w-5 align-text-bottom text-[#e39a1c]"
+            />
+            <span className="sr-only">en attente</span>
+          </span>
         </span>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => void refuse()}
             disabled={submitting}
-            className="rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-full border border-red-200 bg-white px-3 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             Refuser
           </button>
@@ -2221,8 +2281,10 @@ function JoinHubForm({
   }
 
   return (
-    <div className="island-shell rounded-3xl p-8">
-      <h2 className="text-lg font-semibold text-gray-900">Rejoindre un hub</h2>
+    <section className="space-y-3">
+      <h2 className="text-lg font-bold text-[var(--forest)]">
+        Rejoindre un hub
+      </h2>
 
       {message && (
         <p className="mt-3 rounded-md bg-green-50 p-3 text-sm text-green-800">
@@ -2231,19 +2293,19 @@ function JoinHubForm({
       )}
 
       {!open ? (
-        <button
-          type="button"
+        <BoutonBas
+          icone={QrCode}
+          variante="secondaire"
           onClick={() => {
             setOpen(true)
             setMessage(null)
           }}
-          className="mt-4 w-full btn-ghost px-4 py-2 text-sm"
         >
           Saisir un code d’adhésion
-        </button>
+        </BoutonBas>
       ) : (
-        <>
-          <form onSubmit={search} className="mt-4 flex gap-3">
+        <div className="space-y-3 rounded-3xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4">
+          <form onSubmit={search} className="flex gap-3">
             <input
               type="text"
               required
@@ -2251,7 +2313,7 @@ function JoinHubForm({
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               maxLength={6}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 font-mono text-sm uppercase tracking-widest focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full field-lagoon px-3 py-2 font-mono text-sm uppercase tracking-widest"
             />
             <button
               type="submit"
@@ -2270,7 +2332,7 @@ function JoinHubForm({
           )}
 
           {foundHub && (
-            <div className="mt-4 rounded-md border border-gray-200 p-4">
+            <div className="mt-4 rounded-2xl border border-[var(--bordure)] bg-white p-4">
               {alreadyMemberHubIds.includes(foundHub.id) ? (
                 <p className="text-sm text-gray-600">
                   Vous êtes déjà membre de « {foundHub.name} », ou votre demande
@@ -2278,10 +2340,10 @@ function JoinHubForm({
                 </p>
               ) : (
                 <>
-                  <p className="text-sm font-medium text-gray-900">
+                  <p className="font-bold text-[var(--forest)]">
                     {foundHub.name}
                   </p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-600">
                     {KIND_LABELS[foundHub.kind]} · {foundHub.municipality}
                   </p>
 
@@ -2316,9 +2378,9 @@ function JoinHubForm({
               Une erreur est survenue : {error}
             </p>
           )}
-        </>
+        </div>
       )}
-    </div>
+    </section>
   )
 }
 
@@ -2413,19 +2475,18 @@ function CreateHubForm({
   }
 
   return (
-    <div className="island-shell rounded-3xl p-8">
-      <h2 className="text-lg font-semibold text-gray-900">Créer un hub</h2>
+    <section className="space-y-3">
+      <h2 className="text-lg font-bold text-[var(--forest)]">Créer un hub</h2>
 
       {!open ? (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="mt-4 w-full btn-ghost px-4 py-2 text-sm"
-        >
+        <BoutonBas icone={Plus} onClick={() => setOpen(true)}>
           Créer un nouveau hub
-        </button>
+        </BoutonBas>
       ) : (
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-4 rounded-3xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4"
+        >
           <div>
             <label
               htmlFor="hub-name"
@@ -2539,6 +2600,6 @@ function CreateHubForm({
           </div>
         </form>
       )}
-    </div>
+    </section>
   )
 }

@@ -11,7 +11,7 @@
 
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, CircleCheck, Clock3, Info } from 'lucide-react'
-import type { ComponentProps, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 
 export type Teinte =
@@ -147,6 +147,13 @@ export function IconeStatut({
   )
 }
 
+/** Cible d'un lien : route, paramètres et recherche (typage souple). */
+export type CibleLien = {
+  to: string
+  params?: Record<string, string>
+  search?: Record<string, unknown>
+}
+
 type LigneProps = {
   icone?: LucideIcon
   initiale?: string
@@ -216,12 +223,14 @@ export function LigneLien({
   params,
   search,
   ...props
-}: LigneProps & Pick<ComponentProps<typeof Link>, 'to' | 'params' | 'search'>) {
+}: LigneProps & CibleLien) {
   return (
     <Link
-      to={to}
-      params={params}
-      search={search}
+      // Cible fournie par l'écran appelant ; le typage par route de
+      // TanStack ne traverse pas un composant générique.
+      to={to as never}
+      params={params as never}
+      search={search as never}
       className={`${classeLigne(props.actif)} hover:border-[var(--turquoise)]`}
     >
       <CorpsLigne {...props} />
@@ -310,7 +319,7 @@ export function Illustration({
 type BoutonBasProps = {
   icone?: LucideIcon
   children: ReactNode
-  variante?: 'principal' | 'secondaire'
+  variante?: 'principal' | 'secondaire' | 'alerte'
 }
 
 function contenuBouton({ icone: Icone, children }: BoutonBasProps) {
@@ -327,7 +336,11 @@ function contenuBouton({ icone: Icone, children }: BoutonBasProps) {
 
 function classeBouton(variante: BoutonBasProps['variante']) {
   return `relative flex w-full items-center justify-between rounded-[20px] px-5 py-4 text-left text-base no-underline ${
-    variante === 'secondaire' ? 'btn-ghost' : 'btn-lagoon'
+    variante === 'secondaire'
+      ? 'btn-ghost'
+      : variante === 'alerte'
+        ? 'bg-[#e8694a] font-bold text-white shadow-[0_4px_0_#b94c31]'
+        : 'btn-lagoon'
   }`
 }
 
@@ -338,17 +351,16 @@ export function BoutonBasLien({
   search,
   variante = 'principal',
   ...props
-}: BoutonBasProps &
-  Pick<ComponentProps<typeof Link>, 'to' | 'params' | 'search'>) {
+}: BoutonBasProps & CibleLien) {
   return (
     <div className="relative">
       {variante === 'principal' && (
         <Etincelles className="absolute -top-4 left-12" />
       )}
       <Link
-        to={to}
-        params={params}
-        search={search}
+        to={to as never}
+        params={params as never}
+        search={search as never}
         className={classeBouton(variante)}
       >
         {contenuBouton(props)}

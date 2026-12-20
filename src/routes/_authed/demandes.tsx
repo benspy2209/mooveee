@@ -3,6 +3,21 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { LIBELLE_BESOIN, etatBesoin, regrouperBesoins } from '@/lib/besoins'
+import {
+  BoutonBas,
+  BoutonBasLien,
+  Etiquette,
+  Illustration,
+  Pastille,
+  TitreEcran,
+} from '@/components/ui-mooveee'
+import {
+  ArrowRight,
+  CalendarDays,
+  Car,
+  Inbox,
+  MessageCircle,
+} from 'lucide-react'
 
 import type { Database } from '@/types/database'
 
@@ -18,14 +33,22 @@ const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
   expire: 'Expirée',
 }
 
-const REQUEST_STATUS_STYLES: Record<RequestStatus, string> = {
-  en_attente: 'bg-amber-50 text-amber-800',
-  en_discussion: 'bg-blue-50 text-blue-800',
-  accepte: 'bg-green-50 text-green-800',
-  refuse: 'bg-red-50 text-red-800',
-  annule: 'bg-gray-100 text-gray-500',
-  expire: 'bg-gray-100 text-gray-500',
+const REQUEST_STATUS_TEINTES: Record<
+  RequestStatus,
+  'menthe' | 'soleil' | 'peche' | 'lavande'
+> = {
+  en_attente: 'soleil',
+  en_discussion: 'lavande',
+  accepte: 'menthe',
+  refuse: 'peche',
+  annule: 'peche',
+  expire: 'peche',
 }
+
+// Carte posée sur le fond crème (planches 37, 38 : pas de grande carte
+// qui enveloppe la page).
+const CARTE =
+  'rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5'
 
 function formatTripDate(iso: string): string {
   return new Date(iso).toLocaleString('fr-BE', {
@@ -292,128 +315,124 @@ function DemandesPage() {
 
   return (
     <main className="min-h-screen px-4 py-8">
-      <div className="mx-auto w-full max-w-lg space-y-6">
-        <div className="island-shell rounded-3xl p-8">
-          <h1 className="display-title text-2xl font-semibold">
-            Les demandes de place
-          </h1>
+      <div className="mx-auto w-full max-w-lg space-y-5">
+        <TitreEcran
+          titre="Les demandes de place"
+          sousTitre="Ce que vous recevez, ce que vous avez demandé."
+        />
 
-          <h2 className="mt-6 text-sm font-medium text-gray-700">
-            Demandes reçues sur mes trajets
-          </h2>
-          {received.length === 0 ? (
-            <p className="mt-2 text-sm text-gray-500">
-              Aucune demande reçue pour le moment.
-            </p>
-          ) : (
-            <ul className="mt-2 divide-y divide-gray-100">
-              {received.map((request) => (
-                <ReceivedRequestRow
-                  key={request.id}
-                  request={request}
-                  requesterName={
-                    requesterNames.get(request.requester_id) ??
-                    'Un parent du hub'
-                  }
-                  firstContact={firstContactIds.has(request.id)}
-                  onChanged={() => void load()}
-                />
-              ))}
-            </ul>
-          )}
-
-          <h2 className="mt-8 text-sm font-medium text-gray-700">
-            Mes demandes envoyées
-          </h2>
-          {sent.length === 0 ? (
-            <div className="mt-2">
-              <p className="text-sm text-gray-500">
-                Aucune demande envoyée. Les trajets où une famille offre des
-                places sont dans vos hubs.
-              </p>
-              {/* La phrase seule obligeait à deviner le chemin : le bouton
-                  mène là où se trouvent les places (retour du porteur,
-                  20/10/2026). */}
-              <Link
-                to="/hubs"
-                className="btn-lagoon mt-3 inline-block px-3.5 py-1.5 text-sm font-semibold"
-              >
-                Voir les trajets de mes hubs
-              </Link>
-            </div>
-          ) : (
-            <ul className="mt-2 divide-y divide-gray-100">
-              {regrouperBesoins(
-                sent.map((request) => {
-                  const trip = sentTrips.get(request.trip_id)
-                  return {
-                    ...request,
-                    direction: trip?.direction ?? null,
-                    jour: trip?.scheduled_at
-                      ? new Date(trip.scheduled_at).toLocaleDateString(
-                          'en-CA',
-                          { timeZone: 'Europe/Brussels' },
-                        )
-                      : null,
-                  }
-                }),
-              ).map((besoin) => {
-                // Aller et retour d'un même enfant le même jour : un seul
-                // besoin, jamais « assuré » tant que les deux places ne
-                // sont pas acceptées (défaut signalé par le porteur).
-                if (besoin.demandes.length === 2) {
-                  const etat = etatBesoin(besoin)
-                  const premiere = besoin.demandes[0]
-                  return (
-                    <li key={besoin.cle} className="py-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <p className="text-sm font-semibold text-gray-900">
-                          Aller-retour pour{' '}
-                          {premiere.children?.first_name ?? 'un enfant'}
-                        </p>
-                        <span
-                          className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
-                            etat.code === 'obtenu'
-                              ? REQUEST_STATUS_STYLES.accepte
-                              : etat.code === 'a_trouver'
-                                ? REQUEST_STATUS_STYLES.refuse
-                                : REQUEST_STATUS_STYLES.en_attente
-                          }`}
-                        >
-                          {LIBELLE_BESOIN[etat.code]}
-                        </span>
-                      </div>
-                      <div className="mt-2 space-y-3 border-l-2 border-gray-100 pl-3">
-                        {besoin.demandes.map((request) => (
-                          <SentRequestBody
-                            key={request.id}
-                            request={request}
-                            trip={sentTrips.get(request.trip_id)}
-                            dropoffAt={dropoffs.get(
-                              `${request.trip_id}|${request.child_id}`,
-                            )}
-                          />
-                        ))}
-                      </div>
-                    </li>
-                  )
+        <h2 className="pt-2 text-sm font-semibold text-gray-700">
+          Demandes reçues sur mes trajets
+        </h2>
+        {received.length === 0 ? (
+          <p className={`${CARTE} text-sm text-gray-500`}>
+            Aucune demande reçue pour le moment.
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {received.map((request) => (
+              <ReceivedRequestRow
+                key={request.id}
+                request={request}
+                requesterName={
+                  requesterNames.get(request.requester_id) ?? 'Un parent du hub'
                 }
-                const request = besoin.demandes[0]
+                firstContact={firstContactIds.has(request.id)}
+                onChanged={() => void load()}
+              />
+            ))}
+          </ul>
+        )}
+
+        <h2 className="pt-4 text-sm font-semibold text-gray-700">
+          Mes demandes envoyées
+        </h2>
+        {sent.length === 0 ? (
+          <div className="space-y-4">
+            <p className="text-sm text-gray-500">
+              Aucune demande envoyée. Les trajets où une famille offre des
+              places sont dans vos hubs.
+            </p>
+            <Illustration icone={Car} teinte="menthe" />
+            {/* La phrase seule obligeait à deviner le chemin : le bouton
+                mène là où se trouvent les places (retour du porteur,
+                20/10/2026). */}
+            <BoutonBasLien to="/hubs" icone={Inbox}>
+              Voir les trajets de mes hubs
+            </BoutonBasLien>
+          </div>
+        ) : (
+          <ul className="space-y-3">
+            {regrouperBesoins(
+              sent.map((request) => {
+                const trip = sentTrips.get(request.trip_id)
+                return {
+                  ...request,
+                  direction: trip?.direction ?? null,
+                  jour: trip?.scheduled_at
+                    ? new Date(trip.scheduled_at).toLocaleDateString('en-CA', {
+                        timeZone: 'Europe/Brussels',
+                      })
+                    : null,
+                }
+              }),
+            ).map((besoin) => {
+              // Aller et retour d'un même enfant le même jour : un seul
+              // besoin, jamais « assuré » tant que les deux places ne
+              // sont pas acceptées (défaut signalé par le porteur).
+              if (besoin.demandes.length === 2) {
+                const etat = etatBesoin(besoin)
+                const premiere = besoin.demandes[0]
                 return (
-                  <li key={request.id} className="py-3">
-                    <SentRequestBody
-                      request={request}
-                      trip={sentTrips.get(request.trip_id)}
-                      dropoffAt={dropoffs.get(
-                        `${request.trip_id}|${request.child_id}`,
-                      )}
-                    />
+                  <li key={besoin.cle} className={CARTE}>
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="font-bold text-[var(--forest)]">
+                        Aller-retour pour{' '}
+                        {premiere.children?.first_name ?? 'un enfant'}
+                      </p>
+                      <Etiquette
+                        teinte={
+                          etat.code === 'obtenu'
+                            ? 'menthe'
+                            : etat.code === 'a_trouver'
+                              ? 'peche'
+                              : 'soleil'
+                        }
+                        className="shrink-0"
+                      >
+                        {LIBELLE_BESOIN[etat.code]}
+                      </Etiquette>
+                    </div>
+                    <div className="mt-3 space-y-4 border-l-2 border-[var(--menthe-forte)] pl-3">
+                      {besoin.demandes.map((request) => (
+                        <SentRequestBody
+                          key={request.id}
+                          request={request}
+                          trip={sentTrips.get(request.trip_id)}
+                          dropoffAt={dropoffs.get(
+                            `${request.trip_id}|${request.child_id}`,
+                          )}
+                        />
+                      ))}
+                    </div>
                   </li>
                 )
-              })}
-            </ul>
-          )}
-        </div>
+              }
+              const request = besoin.demandes[0]
+              return (
+                <li key={request.id} className={CARTE}>
+                  <SentRequestBody
+                    request={request}
+                    trip={sentTrips.get(request.trip_id)}
+                    dropoffAt={dropoffs.get(
+                      `${request.trip_id}|${request.child_id}`,
+                    )}
+                  />
+                </li>
+              )
+            })}
+          </ul>
+        )}
       </div>
     </main>
   )
@@ -431,13 +450,14 @@ function SentRequestBody({
   return (
     <div className="flex items-start justify-between gap-3">
       <div>
-        <p className="text-sm font-medium text-gray-900">
+        <p className="flex items-start gap-1.5 text-[15px] font-bold leading-snug text-[var(--forest)]">
+          <CalendarDays aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
           {trip?.scheduled_at
             ? `${formatTripDate(trip.scheduled_at)} · ${trip.direction === 'aller' ? 'aller' : 'retour'}`
             : 'Trajet plus disponible dans le hub'}
         </p>
         {trip && (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-600">
             {trip.origin_label} → {trip.destination_label}
             {trip.driver_first_name &&
               ` · Conduit par ${trip.driver_first_name}`}
@@ -460,7 +480,7 @@ function SentRequestBody({
             <Link
               to="/demande/$id"
               params={{ id: request.id }}
-              className="mt-1 inline-block text-sm font-medium text-teal-800 underline"
+              className="mt-2 inline-block rounded-full bg-[var(--menthe)] px-3.5 py-1.5 text-sm font-semibold text-[var(--forest)] no-underline"
             >
               {request.status === 'accepte'
                 ? 'Voir le récapitulatif'
@@ -485,11 +505,12 @@ function SentRequestBody({
             </p>
           ))}
       </div>
-      <span
-        className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${REQUEST_STATUS_STYLES[request.status]}`}
+      <Etiquette
+        teinte={REQUEST_STATUS_TEINTES[request.status]}
+        className="shrink-0"
       >
         {REQUEST_STATUS_LABELS[request.status]}
-      </span>
+      </Etiquette>
     </div>
   )
 }
@@ -556,56 +577,68 @@ function ReceivedRequestRow({
   const trip = request.trips
 
   return (
-    <li className="py-3">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-gray-900">
-            {formatTripDate(trip.scheduled_at)} ·{' '}
-            {trip.direction === 'aller' ? 'aller' : 'retour'}
+    <li className={CARTE}>
+      <div className="flex items-start gap-3">
+        <Pastille initiale={requesterName.charAt(0)} teinte="menthe" />
+        <div className="min-w-0 flex-1">
+          <p className="font-bold leading-snug text-[var(--forest)]">
+            {requesterName}
             {trip.activities?.label && ` · ${trip.activities.label}`}
           </p>
-          <p className="text-sm text-gray-500">
+          <p className="mt-0.5 flex items-start gap-1.5 text-sm text-gray-700">
+            <CalendarDays aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+            {formatTripDate(trip.scheduled_at)} ·{' '}
+            {trip.direction === 'aller' ? 'aller' : 'retour'}
+          </p>
+          <p className="text-sm text-gray-600">
             {trip.origin_label} → {trip.destination_label}
           </p>
           <p className="mt-1 text-sm text-gray-700">
             {requesterName} demande une place pour un enfant.
           </p>
           {request.message && (
-            <p className="mt-1 rounded-md bg-gray-50 p-2 text-sm text-gray-600">
+            <p className="mt-1 rounded-xl bg-[var(--peche-douce)] p-2 text-sm text-gray-700">
               « {request.message} »
             </p>
           )}
         </div>
         {request.status !== 'en_attente' && (
-          <span
-            className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${REQUEST_STATUS_STYLES[request.status]}`}
+          <Etiquette
+            teinte={REQUEST_STATUS_TEINTES[request.status]}
+            className="shrink-0"
           >
             {REQUEST_STATUS_LABELS[request.status]}
-          </span>
+          </Etiquette>
         )}
       </div>
 
       {request.status === 'en_attente' && request.expires_at && (
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-3 text-xs text-gray-600">
           À traiter avant le {formatTripDate(request.expires_at)}. Ouvrir la
           discussion ne réserve rien ; refuser ne demande aucun motif.
         </p>
       )}
 
       {(request.status === 'en_discussion' || request.status === 'accepte') && (
-        <Link
-          to="/demande/$id"
-          params={{ id: request.id }}
-          className="mt-2 inline-block btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
-        >
-          {request.status === 'accepte'
-            ? 'Voir le récapitulatif'
-            : 'Ouvrir le dossier'}
-        </Link>
+        <div className="mt-3">
+          <Link
+            to="/demande/$id"
+            params={{ id: request.id }}
+            className="btn-lagoon flex w-full items-center justify-between rounded-[20px] px-5 py-3 text-left text-base no-underline"
+          >
+            <span className="flex items-center gap-3">
+              <MessageCircle aria-hidden className="h-6 w-6" />
+              {request.status === 'accepte'
+                ? 'Voir le récapitulatif'
+                : 'Ouvrir le dossier'}
+            </span>
+            <ArrowRight aria-hidden className="h-5 w-5" />
+          </Link>
+        </div>
       )}
 
       {request.status === 'en_attente' && firstContact && (
-        <p className="mt-2 rounded-md bg-blue-50 p-3 text-sm text-blue-900">
+        <p className="mt-3 rounded-xl bg-[var(--menthe)] p-3 text-sm text-[var(--forest)]">
           Ce serait le premier trajet entre votre foyer et celui de{' '}
           {requesterName}. Prenez contact avant le trajet pour faire
           connaissance et convenir des détails — rien ne presse, vous restez
@@ -614,28 +647,27 @@ function ReceivedRequestRow({
       )}
 
       {request.status === 'en_attente' && (
-        <div className="mt-2 flex gap-2">
+        <div className="mt-4 space-y-3">
+          <BoutonBas
+            onClick={() => void accept()}
+            disabled={submitting}
+            icone={MessageCircle}
+          >
+            {submitting ? 'Un instant…' : 'Ouvrir la discussion'}
+          </BoutonBas>
           <button
             type="button"
             onClick={() => void refuse()}
             disabled={submitting}
-            className="rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-2xl border-[1.5px] border-[var(--peche)] px-4 py-2.5 text-sm font-semibold text-[#b4452b] hover:bg-[var(--peche-douce)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             Refuser
-          </button>
-          <button
-            type="button"
-            onClick={() => void accept()}
-            disabled={submitting}
-            className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
-          >
-            {submitting ? 'Un instant…' : 'Ouvrir la discussion'}
           </button>
         </div>
       )}
 
       {error && (
-        <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
+        <p className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">
           Une erreur est survenue : {error}
         </p>
       )}

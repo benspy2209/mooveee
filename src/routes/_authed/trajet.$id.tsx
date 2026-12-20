@@ -11,6 +11,27 @@ import {
 
 import type { Fiche, FicheEvenement } from '@/lib/fiche-trajet'
 import { lectureRetard } from '@/lib/retard'
+import {
+  CalendarDays,
+  CarFront,
+  ChevronDown,
+  Clock3,
+  Flag,
+  MapPin,
+  PhoneCall,
+  ShieldAlert,
+  TriangleAlert,
+  UserRound,
+  UserX,
+} from 'lucide-react'
+import {
+  CarteVedette,
+  IconeStatut,
+  LigneBouton,
+  LigneCarte,
+  Pastille,
+  TitreEcran,
+} from '@/components/ui-mooveee'
 
 // Fiche du jour (planches 38 à 52). Chaque bouton DÉCLARE un fait au nom
 // de la personne connectée : l'application ne voit pas l'enfant. Les
@@ -172,9 +193,12 @@ function FicheTrajetPage() {
     .reverse()
     .find((e) => e.kind === 'retard' && e.active)
 
+  const Direction = fiche.direction === 'aller' ? 'Aller' : 'Retour'
+  const classeAction = 'btn-lagoon px-4 py-2 text-sm font-semibold'
+
   return (
-    <main className="min-h-screen px-4 py-8">
-      <div className="mx-auto w-full max-w-lg space-y-5">
+    <main className="min-h-screen px-4 py-6">
+      <div className="mx-auto w-full max-w-lg space-y-4">
         {horsLigne && (
           <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
             <strong>Hors ligne.</strong> Dernière version enregistrée le{' '}
@@ -184,216 +208,268 @@ function FicheTrajetPage() {
           </p>
         )}
 
-        <div className="island-shell rounded-3xl p-6">
-          <p className="island-kicker">Fiche du trajet</p>
-          <h1 className="display-title mt-1 text-2xl font-semibold">
-            {fiche.direction === 'aller' ? 'Aller' : 'Retour'} ·{' '}
-            {heure(fiche.scheduled_at)}
-          </h1>
-          <p className="mt-1 text-sm text-gray-700">
-            {dateLongue(fiche.scheduled_at)}
-            <br />
-            {fiche.origin_label} → {fiche.destination_label}
-          </p>
-          <p className="mt-2 text-sm text-gray-700">
-            Conducteur : {fiche.driver_first_name ?? 'non désigné'}
-            {fiche.meeting_point && (
-              <>
-                <br />
-                Rendez-vous : {fiche.meeting_point}
-              </>
-            )}
-          </p>
+        <TitreEcran
+          titre={
+            <>
+              {Direction} · {heure(fiche.scheduled_at)}
+            </>
+          }
+          sousTitre="Fiche du trajet"
+        />
+
+        <CarteVedette
+          etiquette={
+            fiche.status === 'annule'
+              ? 'Annulé'
+              : retardEnCours?.eta
+                ? 'Retard annoncé'
+                : Direction
+          }
+          teinteEtiquette={
+            fiche.status === 'annule' || retardEnCours?.eta ? 'peche' : 'menthe'
+          }
+        >
+          <div className="flex items-center gap-4">
+            <Pastille icone={CarFront} teinte="peche" taille="lg" />
+            <div className="min-w-0 border-l-2 border-[var(--forest)]/40 pl-4">
+              <p className="text-lg font-bold leading-snug text-[var(--forest)]">
+                {fiche.origin_label} → {fiche.destination_label}
+              </p>
+              <p className="mt-1 flex items-center gap-2 text-sm text-gray-700">
+                <CalendarDays aria-hidden className="h-4 w-4 shrink-0" />
+                {dateLongue(fiche.scheduled_at)}
+              </p>
+            </div>
+          </div>
           {fiche.status === 'annule' && (
-            <p className="mt-3 rounded-md bg-gray-100 p-3 text-sm">
+            <p className="mt-4 rounded-xl bg-gray-100 p-3 text-sm">
               Trajet annulé. L’historique reste consultable.
             </p>
           )}
           {retardEnCours?.eta && (
-            <p className="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
               Retard annoncé par{' '}
               {retardEnCours.actor_first_name ?? 'le conducteur'} : nouvelle
               heure estimée {heure(retardEnCours.eta)}. C’est une estimation,
               pas un engagement.
             </p>
           )}
-        </div>
+        </CarteVedette>
+
+        <LigneCarte
+          icone={UserRound}
+          teinte="menthe"
+          titre={`Conducteur : ${fiche.driver_first_name ?? 'non désigné'}`}
+          sousTitre={
+            fiche.meeting_point ? `Rendez-vous : ${fiche.meeting_point}` : null
+          }
+          statut={fiche.driver_first_name ? 'ok' : 'attente'}
+          libelleStatut={
+            fiche.driver_first_name ? 'conducteur désigné' : 'non désigné'
+          }
+        />
 
         {fiche.agreements.length > 0 && (
-          <div className="island-shell rounded-3xl p-6 text-sm">
-            <h2 className="text-base font-semibold">Ce qui a été convenu</h2>
+          <section className="space-y-3">
+            <h2 className="text-lg font-bold text-[var(--forest)]">
+              Ce qui a été convenu
+            </h2>
             {fiche.agreements.map((a) => (
-              <dl key={a.request_id} className="mt-3 space-y-1">
-                <div>
-                  <dt className="text-xs text-gray-500">Prise en charge</dt>
-                  <dd>
-                    {a.pickup_label}, {heure(a.pickup_at)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-gray-500">Arrivée</dt>
-                  <dd>{a.dropoff_label}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-gray-500">
-                    Adulte qui reçoit l’enfant
-                  </dt>
-                  <dd>{a.receiver_name}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-gray-500">
-                    Plan de secours, en cas d’urgence ou de retard
-                  </dt>
-                  <dd className="font-medium">{a.emergency}</dd>
-                </div>
-              </dl>
+              <div
+                key={a.request_id}
+                className="space-y-2 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4 text-sm"
+              >
+                <dl className="space-y-2">
+                  <div className="flex items-start gap-3">
+                    <Pastille icone={MapPin} teinte="menthe" taille="sm" />
+                    <div>
+                      <dt className="text-xs text-gray-500">Prise en charge</dt>
+                      <dd className="font-semibold text-[var(--forest)]">
+                        {a.pickup_label}, {heure(a.pickup_at)}
+                      </dd>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Pastille icone={Flag} teinte="menthe" taille="sm" />
+                    <div>
+                      <dt className="text-xs text-gray-500">Arrivée</dt>
+                      <dd className="font-semibold text-[var(--forest)]">
+                        {a.dropoff_label}
+                      </dd>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Pastille icone={UserRound} teinte="menthe" taille="sm" />
+                    <div>
+                      <dt className="text-xs text-gray-500">
+                        Adulte qui reçoit l’enfant
+                      </dt>
+                      <dd className="font-semibold text-[var(--forest)]">
+                        {a.receiver_name}
+                      </dd>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Pastille icone={ShieldAlert} teinte="peche" taille="sm" />
+                    <div>
+                      <dt className="text-xs text-gray-500">
+                        Plan de secours, en cas d’urgence ou de retard
+                      </dt>
+                      <dd className="font-bold text-[var(--forest)]">
+                        {a.emergency}
+                      </dd>
+                    </div>
+                  </div>
+                </dl>
+              </div>
             ))}
-          </div>
+          </section>
         )}
 
-        <div className="island-shell rounded-3xl p-6">
-          <h2 className="text-base font-semibold">Enfants à bord</h2>
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold text-[var(--forest)]">
+            Enfants à bord
+          </h2>
           {enfantsAffiches.length === 0 && (
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="text-sm text-gray-500">
               Aucun de vos enfants sur ce trajet.
             </p>
           )}
-          <ul className="mt-3 space-y-4">
-            {enfantsAffiches.map((c) => (
-              <li
-                key={c.child_id}
-                className="rounded-2xl border border-gray-200 p-4"
-              >
-                <p className="text-sm font-semibold">
-                  {c.first_name ?? 'Un enfant'}
-                  {c.booster ? ' · rehausseur' : ''}
-                </p>
-                <p className="mt-0.5 text-sm text-gray-700">
-                  Responsable maintenant :{' '}
-                  <strong>{LIBELLE_GARDE[c.custody]}</strong>
-                </p>
-                {/* L'enfant du foyer conducteur reste avec son propre parent :
-                    pas de transfert à déclarer, seulement l'arrivée. */}
-                {actif && (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {c.custody === 'famille' &&
-                      !(c.mine && fiche.driver_household) &&
-                      (fiche.i_am_driver || c.mine) && (
-                        <button
-                          type="button"
-                          disabled={envoi}
-                          onClick={() =>
-                            void declarer('prise_en_charge', c.child_id)
-                          }
-                          className="btn-lagoon px-3 py-1.5 text-sm font-semibold"
-                        >
-                          {fiche.i_am_driver
-                            ? 'J’ai pris l’enfant en charge'
-                            : 'J’ai confié l’enfant au conducteur'}
-                        </button>
-                      )}
-                    {c.custody === 'conducteur' && fiche.i_am_driver && (
+          {enfantsAffiches.map((c) => (
+            <div key={c.child_id} className="space-y-3">
+              <LigneCarte
+                initiale={(c.first_name ?? 'U').slice(0, 1).toUpperCase()}
+                teinte="peche"
+                titre={`${c.first_name ?? 'Un enfant'}${c.booster ? ' · rehausseur' : ''}`}
+                sousTitre={
+                  <>
+                    Responsable maintenant :{' '}
+                    <strong>{LIBELLE_GARDE[c.custody]}</strong>
+                  </>
+                }
+                actif={c.custody === 'conducteur'}
+                statut={c.custody === 'conducteur' ? 'info' : undefined}
+                libelleStatut="avec le conducteur"
+              />
+              {/* L'enfant du foyer conducteur reste avec son propre parent :
+                  pas de transfert à déclarer, seulement l'arrivée. */}
+              {actif && (
+                <div className="flex flex-wrap gap-2 px-1">
+                  {c.custody === 'famille' &&
+                    !(c.mine && fiche.driver_household) &&
+                    (fiche.i_am_driver || c.mine) && (
                       <button
                         type="button"
                         disabled={envoi}
                         onClick={() =>
-                          void declarer('remise_declaree', c.child_id)
+                          void declarer('prise_en_charge', c.child_id)
                         }
-                        className="btn-lagoon px-3 py-1.5 text-sm font-semibold"
+                        className={classeAction}
                       >
-                        J’ai remis l’enfant
+                        {fiche.i_am_driver
+                          ? 'J’ai pris l’enfant en charge'
+                          : 'J’ai confié l’enfant au conducteur'}
                       </button>
                     )}
-                    {c.custody === 'conducteur' &&
-                      c.mine &&
-                      !fiche.driver_household && (
-                        <button
-                          type="button"
-                          disabled={envoi}
-                          onClick={() =>
-                            void declarer('remise_confirmee', c.child_id)
-                          }
-                          className="btn-lagoon px-3 py-1.5 text-sm font-semibold"
-                        >
-                          J’ai bien reçu l’enfant
-                        </button>
-                      )}
-                    {c.custody !== 'conducteur' &&
-                      (c.mine || fiche.driver_household) && (
-                        <button
-                          type="button"
-                          disabled={envoi}
-                          onClick={() =>
-                            void declarer('arrivee_finale', c.child_id)
-                          }
-                          className="btn-ghost px-3 py-1.5 text-sm"
-                        >
-                          Arrivé à destination
-                        </button>
-                      )}
-                  </div>
-                )}
-                {c.custody === 'conducteur' && (
-                  <p className="mt-2 text-xs text-gray-500">
-                    Tant que la famille n’a pas confirmé la remise, le
-                    conducteur reste responsable. Une remise déclarée seule
-                    reste « à confirmer ».
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
+                  {c.custody === 'conducteur' && fiche.i_am_driver && (
+                    <button
+                      type="button"
+                      disabled={envoi}
+                      onClick={() =>
+                        void declarer('remise_declaree', c.child_id)
+                      }
+                      className={classeAction}
+                    >
+                      J’ai remis l’enfant
+                    </button>
+                  )}
+                  {c.custody === 'conducteur' &&
+                    c.mine &&
+                    !fiche.driver_household && (
+                      <button
+                        type="button"
+                        disabled={envoi}
+                        onClick={() =>
+                          void declarer('remise_confirmee', c.child_id)
+                        }
+                        className={classeAction}
+                      >
+                        J’ai bien reçu l’enfant
+                      </button>
+                    )}
+                  {c.custody !== 'conducteur' &&
+                    (c.mine || fiche.driver_household) && (
+                      <button
+                        type="button"
+                        disabled={envoi}
+                        onClick={() =>
+                          void declarer('arrivee_finale', c.child_id)
+                        }
+                        className="btn-ghost px-4 py-2 text-sm"
+                      >
+                        Arrivé à destination
+                      </button>
+                    )}
+                </div>
+              )}
+              {c.custody === 'conducteur' && (
+                <p className="px-1 text-xs text-gray-500">
+                  Tant que la famille n’a pas confirmé la remise, le conducteur
+                  reste responsable. Une remise déclarée seule reste « à
+                  confirmer ».
+                </p>
+              )}
+            </div>
+          ))}
+        </section>
 
         {actif && (
-          <div className="island-shell rounded-3xl p-6">
-            <h2 className="text-base font-semibold">Pendant le trajet</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={envoi}
-                onClick={() => void declarer('arrive_rdv', null)}
-                className="btn-ghost px-3 py-1.5 text-sm"
-              >
-                Je suis au rendez-vous
-              </button>
-              {fiche.driver_household && (
-                <button
-                  type="button"
-                  onClick={() => setSaisie({ kind: 'retard' })}
-                  className="btn-ghost px-3 py-1.5 text-sm"
-                >
-                  Annoncer un retard
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  setTexte('')
-                  setSaisie({ kind: 'absence' })
-                }}
-                className="btn-ghost px-3 py-1.5 text-sm"
-              >
-                Quelqu’un est absent
-              </button>
-              <button
-                type="button"
-                onClick={() => setSaisie({ kind: 'incident' })}
-                className="rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-700"
-              >
-                Incident
-              </button>
-              <button
-                type="button"
-                onClick={() => setAppelOuvert(!appelOuvert)}
-                aria-expanded={appelOuvert}
-                className="btn-ghost px-3 py-1.5 text-sm"
-              >
-                J’ai tenté d’appeler
-              </button>
-            </div>
+          <section className="space-y-3">
+            <h2 className="text-lg font-bold text-[var(--forest)]">
+              Pendant le trajet
+            </h2>
+            <LigneBouton
+              icone={MapPin}
+              teinte="menthe"
+              titre="Je suis au rendez-vous"
+              disabled={envoi}
+              onClick={() => void declarer('arrive_rdv', null)}
+            />
+            {fiche.driver_household && (
+              <LigneBouton
+                icone={Clock3}
+                teinte="soleil"
+                titre="Annoncer un retard"
+                onClick={() => setSaisie({ kind: 'retard' })}
+              />
+            )}
+            <LigneBouton
+              icone={UserX}
+              teinte="creme"
+              titre="Quelqu’un est absent"
+              onClick={() => {
+                setTexte('')
+                setSaisie({ kind: 'absence' })
+              }}
+            />
+            <LigneBouton
+              icone={PhoneCall}
+              teinte="menthe"
+              titre="J’ai tenté d’appeler"
+              onClick={() => setAppelOuvert(!appelOuvert)}
+              droite={
+                <ChevronDown
+                  aria-hidden
+                  className={`h-5 w-5 ${appelOuvert ? 'rotate-180' : ''}`}
+                />
+              }
+            />
             {appelOuvert && (
-              <div className="mt-3 rounded-md border border-gray-200 p-3">
+              <div
+                role="group"
+                aria-label="Résultat de l’appel"
+                className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4"
+              >
                 <p className="text-sm text-gray-700">
                   Résultat de l’appel (noté au journal, les autres adultes du
                   trajet sont prévenus) :
@@ -413,7 +489,15 @@ function FicheTrajetPage() {
                 </div>
               </div>
             )}
-            <p className="mt-3 text-xs text-gray-500">
+            <LigneBouton
+              icone={TriangleAlert}
+              teinte="blanc"
+              titre="Incident"
+              statut="alerte"
+              libelleStatut="à signaler"
+              onClick={() => setSaisie({ kind: 'incident' })}
+            />
+            <p className="px-1 text-xs text-gray-500">
               Une absence ne change jamais l’adulte responsable : on attend, on
               appelle, on contacte l’adulte de secours. Si l’enfant est déjà à
               bord, le trajet ne peut pas être annulé ; convenez d’un lieu sûr.
@@ -444,9 +528,9 @@ function FicheTrajetPage() {
                     corrects: saisie.corrects,
                   })
                 }}
-                className="mt-4 space-y-3 rounded-md border border-gray-200 p-4"
+                className="space-y-3 rounded-2xl border-[1.5px] border-[var(--turquoise)] bg-[var(--carte)] p-4"
               >
-                <p className="text-sm font-medium">
+                <p className="text-sm font-bold text-[var(--forest)]">
                   {saisie.kind === 'retard'
                     ? 'Annoncer un retard'
                     : saisie.kind === 'absence'
@@ -528,11 +612,11 @@ function FicheTrajetPage() {
                 </div>
               </form>
             )}
-          </div>
+          </section>
         )}
 
         {erreurAction && (
-          <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
+          <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">
             {erreurAction}
           </p>
         )}
@@ -547,15 +631,21 @@ function FicheTrajetPage() {
           }}
         />
 
-        <p className="text-center text-sm">
-          <Link
-            to="/signaler"
-            search={{ trajet: fiche.id }}
-            className="text-gray-600 underline"
-          >
-            Signaler un problème sur ce trajet
-          </Link>
-        </p>
+        <Link
+          to="/signaler"
+          search={{ trajet: fiche.id }}
+          className="flex w-full items-center gap-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5 text-left no-underline hover:border-[var(--turquoise)]"
+        >
+          <Pastille icone={ShieldAlert} teinte="peche" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold leading-snug text-[var(--forest)]">
+              Signaler un problème sur ce trajet
+            </span>
+            <span className="mt-0.5 block text-sm text-gray-600">
+              Confidentiel, lu par une personne de l’équipe
+            </span>
+          </span>
+        </Link>
       </div>
     </main>
   )
@@ -603,8 +693,10 @@ function Chronologie({
   onCorriger: (e: FicheEvenement) => void
 }) {
   return (
-    <div className="island-shell rounded-3xl p-6">
-      <h2 className="text-base font-semibold">Journal du trajet</h2>
+    <section>
+      <h2 className="text-lg font-bold text-[var(--forest)]">
+        Journal du trajet
+      </h2>
       <p className="mt-1 text-xs text-gray-500">
         Chaque ligne est déclarée par la personne nommée. Rien n’est effacé :
         une erreur se corrige par une nouvelle ligne.
@@ -612,34 +704,42 @@ function Chronologie({
       {evenements.length === 0 ? (
         <p className="mt-3 text-sm text-gray-500">Rien n’est encore déclaré.</p>
       ) : (
-        <ol className="mt-3 space-y-2">
+        <ol className="mt-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-1">
           {evenements.map((e) => (
             <li
               key={e.id}
-              className={`text-sm ${e.active ? '' : 'text-gray-400 line-through'}`}
+              className={`flex items-start gap-3 border-b border-dashed border-[var(--bordure)] py-3 text-sm last:border-b-0 ${e.active ? 'text-[var(--forest)]' : 'text-gray-400 line-through'}`}
             >
-              <span className="tabular-nums">{heure(e.occurred_at)}</span> ·{' '}
-              {LIBELLE_EVENEMENT[e.kind] ?? e.kind}
-              {e.child_id && ` · ${nomEnfant.get(e.child_id) ?? 'un enfant'}`}
-              {' · '}
-              {e.actor_first_name ?? 'un adulte'}
-              {e.eta && ` · estimé ${heure(e.eta)}`}
-              {e.note && (
-                <span className="block text-gray-600">« {e.note} »</span>
-              )}
-              {actif && e.active && e.kind !== 'correction' && (
-                <button
-                  type="button"
-                  onClick={() => onCorriger(e)}
-                  className="ml-2 text-xs text-gray-500 underline"
-                >
-                  Signaler une erreur
-                </button>
-              )}
+              <span className="w-12 shrink-0 font-bold tabular-nums">
+                {heure(e.occurred_at)}
+              </span>
+              <IconeStatut
+                statut={e.active ? 'ok' : 'attente'}
+                libelle={e.active ? 'déclaré' : 'corrigé'}
+              />
+              <span className="min-w-0 flex-1">
+                {LIBELLE_EVENEMENT[e.kind] ?? e.kind}
+                {e.child_id && ` · ${nomEnfant.get(e.child_id) ?? 'un enfant'}`}
+                {' · '}
+                {e.actor_first_name ?? 'un adulte'}
+                {e.eta && ` · estimé ${heure(e.eta)}`}
+                {e.note && (
+                  <span className="block text-gray-600">« {e.note} »</span>
+                )}
+                {actif && e.active && e.kind !== 'correction' && (
+                  <button
+                    type="button"
+                    onClick={() => onCorriger(e)}
+                    className="mt-0.5 block text-xs text-gray-500 underline"
+                  >
+                    Signaler une erreur
+                  </button>
+                )}
+              </span>
             </li>
           ))}
         </ol>
       )}
-    </div>
+    </section>
   )
 }

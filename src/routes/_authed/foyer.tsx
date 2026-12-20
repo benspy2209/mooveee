@@ -1,9 +1,32 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, createFileRoute } from '@tanstack/react-router'
-import { Baby, CalendarHeart, Mail } from 'lucide-react'
+import { createFileRoute } from '@tanstack/react-router'
+import {
+  Baby,
+  Check,
+  CalendarHeart,
+  Eye,
+  Home,
+  LogOut,
+  Mail,
+  Palette,
+  ShieldCheck,
+  Type,
+  UserPlus,
+  Users,
+  X,
+  Zap,
+} from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { RelationsFamilles } from '@/components/RelationsFamilles'
+import {
+  BoutonBas,
+  Illustration,
+  LigneCarte,
+  LigneLien,
+  Pastille,
+  TitreEcran,
+} from '@/components/ui-mooveee'
 import { whatsappShareUrl } from '@/lib/invitation'
 import {
   foyerInvitationLink,
@@ -13,6 +36,7 @@ import {
 } from '@/lib/invitation-foyer'
 
 import type { FormEvent } from 'react'
+import type { LucideIcon } from 'lucide-react'
 import type { Database } from '@/types/database'
 import {
   REGLAGES_PAR_DEFAUT,
@@ -228,49 +252,49 @@ function CreateHouseholdScreen({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm island-shell rounded-3xl p-8">
-        <h1 className="display-title text-2xl font-semibold">
-          Créez votre foyer
-        </h1>
-        <p className="mt-2 text-sm text-gray-600">
-          Vous n’appartenez encore à aucun foyer. Donnez-lui un nom pour
-          commencer, par exemple le nom de votre famille.
-        </p>
+    <main className="min-h-screen px-4 py-8">
+      <form
+        onSubmit={handleSubmit}
+        className="mx-auto w-full max-w-lg space-y-4"
+      >
+        <TitreEcran
+          titre="Créez votre foyer"
+          sousTitre="Vous n’appartenez encore à aucun foyer. Donnez-lui un nom pour commencer, par exemple le nom de votre famille."
+        />
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label
-              htmlFor="household-name"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Nom du foyer
-            </label>
-            <input
-              id="household-name"
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
-            />
-          </div>
-
-          {error && (
-            <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-              Une erreur est survenue : {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={submitting || name.trim() === ''}
-            className="w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
+        <div>
+          <label
+            htmlFor="household-name"
+            className="block text-sm font-semibold text-[var(--forest)]"
           >
-            {submitting ? 'Création en cours…' : 'Créer le foyer'}
-          </button>
-        </form>
-      </div>
+            Nom du foyer
+          </label>
+          <input
+            id="household-name"
+            type="text"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="mt-1 w-full field-lagoon px-4 py-3 text-base"
+          />
+        </div>
+
+        {error && (
+          <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
+            Une erreur est survenue : {error}
+          </p>
+        )}
+
+        <Illustration icone={Home} teinte="menthe" />
+
+        <BoutonBas
+          type="submit"
+          icone={Check}
+          disabled={submitting || name.trim() === ''}
+        >
+          {submitting ? 'Création en cours…' : 'Créer le foyer'}
+        </BoutonBas>
+      </form>
     </main>
   )
 }
@@ -290,95 +314,125 @@ function HouseholdScreen({
     (m) => m.user_id === currentUserId && m.is_admin,
   )
 
+  const [inviteOpen, setInviteOpen] = useState(false)
+
   return (
     <main className="min-h-screen px-4 py-8">
       <div className="mx-auto w-full max-w-lg space-y-4">
-        <div className="island-shell rise-in rounded-3xl p-8">
-          <p className="island-kicker">Mon foyer</p>
-          <h1 className="display-title mt-1 text-3xl font-semibold">
-            {household.name}
-          </h1>
+        <TitreEcran
+          titre="Mon foyer"
+          sousTitre={`${household.name} · visible seulement par ce foyer`}
+        />
 
-          <ul className="mt-6 space-y-3">
-            {household.members.map((member, index) => (
-              <li key={member.id} className="flex items-center gap-3">
-                <span className={`avatar-dot alt-${index % 3}`}>
-                  {(member.users?.first_name ?? '?').charAt(0).toUpperCase()}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                  {member.users
-                    ? `${member.users.first_name}${member.users.last_name ? ` ${member.users.last_name}` : ''}`
-                    : 'Profil non renseigné'}
-                  {member.user_id === currentUserId && (
-                    <span className="font-normal text-gray-400"> (vous)</span>
-                  )}
-                </span>
-                <span className="btn-ghost px-3 py-1 text-xs">
-                  {ROLE_LABELS[member.role]}
-                </span>
+        <ul className="space-y-3">
+          {household.members.map((member, index) => {
+            const moi = member.user_id === currentUserId
+            return (
+              <li key={member.id}>
+                <LigneCarte
+                  actif={moi}
+                  statut="ok"
+                  libelleStatut="membre du foyer"
+                  titre={
+                    <>
+                      {member.users
+                        ? `${member.users.first_name}${member.users.last_name ? ` ${member.users.last_name}` : ''}`
+                        : 'Profil non renseigné'}
+                      {moi && <span className="font-normal"> (vous)</span>}
+                    </>
+                  }
+                  sousTitre={ROLE_LABELS[member.role]}
+                  droite={
+                    <span
+                      aria-hidden
+                      className={`avatar-dot order-first alt-${index % 3}`}
+                      style={{ width: 48, height: 48, fontSize: 17 }}
+                    >
+                      {(member.users?.first_name ?? '?')
+                        .charAt(0)
+                        .toUpperCase()}
+                    </span>
+                  }
+                />
               </li>
-            ))}
-            {household.invitations.map((invitation) => (
-              <PendingInvitationRow
-                key={invitation.id}
-                invitation={invitation}
-                householdName={household.name}
-                isAdmin={isAdmin}
-                onChanged={onChanged}
-              />
-            ))}
-          </ul>
+            )
+          })}
+          {household.invitations.map((invitation) => (
+            <PendingInvitationRow
+              key={invitation.id}
+              invitation={invitation}
+              householdName={household.name}
+              isAdmin={isAdmin}
+              onChanged={onChanged}
+            />
+          ))}
+        </ul>
 
-          {isAdmin && (
-            <InviteForm householdId={household.id} onInvited={onChanged} />
-          )}
-        </div>
+        {isAdmin && inviteOpen && (
+          <InviteForm
+            householdId={household.id}
+            onInvited={() => {
+              setInviteOpen(false)
+              onChanged()
+            }}
+            onCancel={() => setInviteOpen(false)}
+          />
+        )}
 
-        <div className="grid grid-cols-2 gap-4">
-          <Link
-            to="/enfants"
-            className="island-shell feature-card rise-in d-1 flex flex-col items-start gap-2 rounded-3xl p-5"
-          >
-            <span className="avatar-dot alt-1">
-              <Baby size={18} aria-hidden />
-            </span>
-            <span className="text-sm font-semibold">Les enfants</span>
-            <span className="text-xs" style={{ color: 'var(--sea-ink-soft)' }}>
-              Profils et photos du foyer
-            </span>
-          </Link>
-
-          <Link
-            to="/activites"
-            className="island-shell feature-card rise-in d-2 flex flex-col items-start gap-2 rounded-3xl p-5"
-          >
-            <span className="avatar-dot alt-2">
-              <CalendarHeart size={18} aria-hidden />
-            </span>
-            <span className="text-sm font-semibold">Les activités</span>
-            <span className="text-xs" style={{ color: 'var(--sea-ink-soft)' }}>
-              Foot, musique, école… et leurs trajets
-            </span>
-          </Link>
-        </div>
+        <ul className="space-y-3">
+          <li>
+            <LigneLien
+              to="/enfants"
+              icone={Baby}
+              teinte="menthe"
+              titre="Les enfants"
+              sousTitre="Profils et photos du foyer"
+            />
+          </li>
+          <li>
+            <LigneLien
+              to="/activites"
+              icone={CalendarHeart}
+              teinte="peche"
+              titre="Les activités"
+              sousTitre="Foot, musique, école… et leurs trajets"
+            />
+          </li>
+        </ul>
 
         <RelationsFamilles />
 
         <ReglagesAffichageCarte />
 
-        <Link
-          to="/qui-voit-quoi"
-          className="block text-center text-sm text-gray-600 underline"
-        >
-          Qui voit quoi de mes informations
-        </Link>
+        <ul className="space-y-3">
+          <li>
+            <LigneLien
+              to="/qui-voit-quoi"
+              icone={ShieldCheck}
+              teinte="menthe"
+              titre="Qui voit quoi de mes informations"
+              statut="info"
+              libelleStatut="à lire"
+            />
+          </li>
+          <li>
+            <LigneLien
+              to="/decouvrir"
+              icone={Home}
+              teinte="lavande"
+              titre="Revoir la visite de Mooveee"
+            />
+          </li>
+        </ul>
 
-        <Link
-          to="/decouvrir"
-          className="block text-center text-sm text-gray-600 underline"
-        >
-          Revoir la visite de Mooveee
-        </Link>
+        {isAdmin && !inviteOpen && (
+          <>
+            <Illustration icone={Home} teinte="menthe" />
+            <BoutonBas icone={UserPlus} onClick={() => setInviteOpen(true)}>
+              Inviter un adulte responsable
+            </BoutonBas>
+          </>
+        )}
 
         {household.members.length > 1 && (
           <QuitterFoyer householdId={household.id} onLeft={onChanged} />
@@ -387,8 +441,9 @@ function HouseholdScreen({
         <button
           type="button"
           onClick={onSignOut}
-          className="rise-in d-3 w-full px-4 py-2 text-sm text-gray-500 hover:text-gray-700"
+          className="rise-in d-3 flex w-full items-center justify-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-800"
         >
+          <LogOut aria-hidden className="h-4 w-4" />
           Se déconnecter
         </button>
       </div>
@@ -399,12 +454,13 @@ function HouseholdScreen({
 function InviteForm({
   householdId,
   onInvited,
+  onCancel,
 }: {
   householdId: string
   onInvited: () => void
+  onCancel: () => void
 }) {
   const { user } = useAuth()
-  const [open, setOpen] = useState(false)
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<HouseholdRole>('parent')
   const [submitting, setSubmitting] = useState(false)
@@ -435,25 +491,18 @@ function InviteForm({
     // d'office : aucun e-mail ne part tant qu'aucun service n'est choisi.
     setEmail('')
     setRole('parent')
-    setOpen(false)
     setSubmitting(false)
     onInvited()
   }
 
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="mt-6 w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
-      >
-        Inviter un adulte responsable
-      </button>
-    )
-  }
-
   return (
-    <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+    <form
+      onSubmit={handleSubmit}
+      className="island-shell space-y-4 rounded-3xl p-5"
+    >
+      <h2 className="text-base font-bold text-[var(--forest)]">
+        Inviter un adulte responsable
+      </h2>
       <div>
         <label
           htmlFor="invite-email"
@@ -503,8 +552,8 @@ function InviteForm({
         <button
           type="button"
           onClick={() => {
-            setOpen(false)
             setError(null)
+            onCancel()
           }}
           className="w-full btn-ghost px-4 py-2 text-sm"
         >
@@ -580,21 +629,20 @@ function PendingInvitationRow({
 
   return (
     <li>
-      <div className="flex items-center gap-3 opacity-80">
-        <span className="avatar-dot" style={{ opacity: 0.45 }}>
-          <Mail size={15} aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1 truncate text-sm">
-          {invitation.email}
-        </span>
-        <span className="btn-ghost px-3 py-1 text-xs">
-          {expired ? 'Lien expiré' : 'Invité·e'}
-        </span>
-      </div>
+      <LigneCarte
+        icone={Mail}
+        teinte="lavande"
+        titre={<span className="break-all">{invitation.email}</span>}
+        sousTitre={
+          expired ? 'Lien expiré' : 'Invité·e · en attente de son accord'
+        }
+        statut="attente"
+        libelleStatut={expired ? 'lien expiré' : 'invitation en attente'}
+      />
       {isAdmin && (
-        <div className="mt-2 pl-11">
+        <div className="mt-2 px-2">
           {open && !expired ? (
-            <div className="rounded-md border border-blue-100 bg-blue-50 p-3 text-sm text-blue-900">
+            <div className="rounded-2xl border border-[var(--turquoise)] bg-[var(--menthe)] p-4 text-sm text-[var(--forest)]">
               <p>
                 Envoyez ce lien à {invitation.email}. Il est valable jusqu’au{' '}
                 {new Date(invitation.expires_at).toLocaleDateString('fr-BE', {
@@ -611,7 +659,7 @@ function PendingInvitationRow({
                     href={whatsappShareUrl(message)}
                     target="_blank"
                     rel="noreferrer"
-                    className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
+                    className="btn-lagoon px-4 py-2 text-sm font-semibold"
                   >
                     Partager par WhatsApp
                   </a>
@@ -619,13 +667,13 @@ function PendingInvitationRow({
                 <button
                   type="button"
                   onClick={() => void copy()}
-                  className="rounded-md border border-blue-200 bg-white px-3.5 py-1.5 text-sm font-medium text-blue-800"
+                  className="rounded-2xl border border-[var(--bordure)] bg-white px-4 py-2 text-sm font-semibold text-[var(--forest)]"
                 >
                   {copied ? 'Message copié' : 'Copier le message'}
                 </button>
               </div>
               {origin && (
-                <p className="mt-2 break-all font-mono text-xs text-blue-700">
+                <p className="mt-2 break-all font-mono text-xs text-[var(--turquoise-deep)]">
                   {link}
                 </p>
               )}
@@ -635,7 +683,7 @@ function PendingInvitationRow({
               <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className="text-xs font-medium text-teal-800 underline"
+                className="text-sm font-semibold text-[var(--turquoise-deep)] underline"
               >
                 Partager le lien d’invitation
               </button>
@@ -645,7 +693,7 @@ function PendingInvitationRow({
             type="button"
             onClick={() => void remove()}
             disabled={removing}
-            className="mt-1 block text-xs text-gray-500 underline"
+            className="mt-1 block text-sm text-gray-600 underline"
           >
             {expired ? 'Retirer et réinviter' : 'Retirer l’invitation'}
           </button>
@@ -674,32 +722,40 @@ function ReglagesAffichageCarte() {
     enregistrerReglages(suivant)
   }
 
-  const options: Array<[keyof ReglagesAffichage, string]> = [
-    ['grandTexte', 'Texte plus grand'],
-    ['contraste', 'Contraste renforcé'],
-    ['sansAnimation', 'Sans animations'],
+  const options: Array<[keyof ReglagesAffichage, string, LucideIcon]> = [
+    ['grandTexte', 'Texte plus grand', Type],
+    ['contraste', 'Contraste renforcé', Palette],
+    ['sansAnimation', 'Sans animations', Zap],
   ]
 
   return (
-    <fieldset className="island-shell rounded-3xl p-5">
+    <fieldset className="space-y-3">
       <legend className="sr-only">Affichage</legend>
-      <p className="text-sm font-semibold text-gray-900" aria-hidden>
-        Affichage
+      <p className="flex items-center gap-2 text-sm text-gray-600" aria-hidden>
+        <Eye className="h-4 w-4" />
+        <span>
+          <span className="font-bold text-[var(--forest)]">Affichage</span> ·
+          sur cet appareil seulement
+        </span>
       </p>
-      <p className="mt-1 text-xs text-gray-500">Sur cet appareil seulement.</p>
-      <div className="mt-3 space-y-2">
-        {options.map(([cle, libelle]) => (
-          <label key={cle} className="flex items-center gap-3 text-sm">
-            <input
-              type="checkbox"
-              checked={r[cle]}
-              onChange={() => basculer(cle)}
-              className="h-4 w-4"
-            />
+      <p className="sr-only">Sur cet appareil seulement.</p>
+      {options.map(([cle, libelle, Icone]) => (
+        <label
+          key={cle}
+          className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5 has-[:checked]:border-[var(--turquoise)] has-[:checked]:bg-[var(--menthe)]"
+        >
+          <Pastille icone={Icone} teinte="creme" />
+          <span className="min-w-0 flex-1 font-bold text-[var(--forest)]">
             {libelle}
-          </label>
-        ))}
-      </div>
+          </span>
+          <input
+            type="checkbox"
+            checked={r[cle]}
+            onChange={() => basculer(cle)}
+            className="h-6 w-6 shrink-0 accent-[var(--turquoise)]"
+          />
+        </label>
+      ))}
     </fieldset>
   )
 }
@@ -744,7 +800,7 @@ function QuitterFoyer({
           Quitter ce foyer
         </button>
       ) : (
-        <div className="rounded-md border border-gray-200 p-4 text-left text-sm">
+        <div className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4 text-left text-sm">
           <p>
             Vous ne verrez plus les enfants, les activités ni les trajets de ce
             foyer, et vous quitterez les hubs où vous le représentiez. Rien
@@ -762,7 +818,7 @@ function QuitterFoyer({
               type="button"
               disabled={envoi}
               onClick={() => void quitter()}
-              className="w-full rounded-md border border-red-200 px-3 py-2 text-sm font-medium text-red-700"
+              className="w-full rounded-2xl border border-red-200 px-3 py-2 text-sm font-medium text-red-700"
             >
               {envoi ? 'Un instant…' : 'Quitter le foyer'}
             </button>
@@ -843,72 +899,92 @@ function AcceptInvitationCard({ onAccepted }: { onAccepted: () => void }) {
 
   return (
     <div className="px-4 pt-8">
-      <div className="mx-auto w-full max-w-sm island-shell rounded-3xl p-6">
+      <div className="mx-auto w-full max-w-lg space-y-4">
         {!preview ? (
           <>
-            <p className="text-sm text-gray-800">
-              Ce lien d’invitation ne correspond pas au compte connecté. Il ne
-              fonctionne qu’avec l’adresse e-mail qui a été invitée.
-            </p>
+            <TitreEcran titre="Invitation" />
+            <LigneCarte
+              icone={Mail}
+              teinte="lavande"
+              statut="alerte"
+              libelleStatut="invitation inutilisable"
+              titre="Ce lien d’invitation ne correspond pas au compte connecté. Il ne fonctionne qu’avec l’adresse e-mail qui a été invitée."
+            />
             <button
               type="button"
               onClick={() => {
                 forgetFoyerInvitation()
                 setChecked(false)
               }}
-              className="mt-3 btn-ghost px-3.5 py-1.5 text-sm"
+              className="btn-ghost px-4 py-2 text-sm"
             >
               Ignorer
             </button>
           </>
         ) : preview.expired ? (
-          <p className="text-sm text-gray-800">
-            Cette invitation a expiré. Demandez un nouveau lien à{' '}
-            {preview.inviter_first_name ?? 'la personne qui vous a invité'}.
-          </p>
+          <>
+            <TitreEcran titre="Invitation expirée" />
+            <LigneCarte
+              icone={Mail}
+              teinte="peche"
+              statut="alerte"
+              libelleStatut="invitation expirée"
+              titre={
+                <>
+                  Cette invitation a expiré. Demandez un nouveau lien à{' '}
+                  {preview.inviter_first_name ??
+                    'la personne qui vous a invité'}
+                  .
+                </>
+              }
+            />
+          </>
         ) : (
           <>
-            <h2 className="display-title text-xl font-semibold">
-              Rejoindre {preview.household_name}
-            </h2>
-            <p className="mt-2 text-sm text-gray-700">
-              {preview.inviter_first_name ?? 'Un parent'} vous invite à
-              rejoindre ce foyer. Vous verrez ses enfants, ses activités et ses
-              trajets, et vous pourrez les organiser ensemble.
-            </p>
+            <TitreEcran
+              titre={`${preview.inviter_first_name ?? 'Un parent'} vous invite`}
+              sousTitre={`Rejoindre ${preview.household_name}`}
+            />
+            <LigneCarte
+              actif
+              icone={Users}
+              teinte="blanc"
+              statut="info"
+              libelleStatut="à savoir"
+              titre="Vous verrez les enfants, les activités et les trajets de ce foyer"
+              sousTitre="Vous pourrez les organiser ensemble."
+            />
             {error && (
-              <p className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">
+              <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
                 {error}
               </p>
             )}
-            <div className="mt-4 flex gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  forgetFoyerInvitation()
-                  setChecked(false)
-                }}
-                className="w-full btn-ghost px-4 py-2 text-sm"
-              >
-                Pas maintenant
-              </button>
-              <button
-                type="button"
-                onClick={() => void decline()}
-                disabled={submitting}
-                className="w-full btn-ghost px-4 py-2 text-sm"
-              >
-                Refuser
-              </button>
-              <button
-                type="button"
-                onClick={() => void accept()}
-                disabled={submitting}
-                className="w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
-              >
-                {submitting ? 'Un instant…' : 'Rejoindre le foyer'}
-              </button>
-            </div>
+            <Illustration icone={ShieldCheck} teinte="lavande" />
+            <BoutonBas
+              icone={Check}
+              onClick={() => void accept()}
+              disabled={submitting}
+            >
+              {submitting ? 'Un instant…' : 'Rejoindre le foyer'}
+            </BoutonBas>
+            <BoutonBas
+              variante="secondaire"
+              icone={X}
+              onClick={() => void decline()}
+              disabled={submitting}
+            >
+              Refuser
+            </BoutonBas>
+            <button
+              type="button"
+              onClick={() => {
+                forgetFoyerInvitation()
+                setChecked(false)
+              }}
+              className="w-full px-4 py-2 text-sm text-gray-600 underline"
+            >
+              Pas maintenant
+            </button>
           </>
         )}
       </div>

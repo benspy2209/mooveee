@@ -7,6 +7,29 @@ import { fromBrusselsWallClock, toBrusselsWallClock } from '@/lib/trips'
 import type { FormEvent } from 'react'
 import type { Database } from '@/types/database'
 import { changementsProposition } from '@/lib/proposition'
+import {
+  BoutonBas,
+  Etiquette,
+  IconeStatut,
+  Pastille,
+  TitreEcran,
+} from '@/components/ui-mooveee'
+import {
+  CalendarDays,
+  Car,
+  CircleCheck,
+  Clock3,
+  ClipboardList,
+  MessageCircle,
+  Send,
+  UserCheck,
+} from 'lucide-react'
+
+// Carte posée sur le fond crème (planches 37 à 46).
+const CARTE =
+  'rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4'
+const BOUTON_REFUS =
+  'w-full rounded-2xl border-[1.5px] border-[var(--peche)] px-4 py-2.5 text-sm font-semibold text-[#b4452b] hover:bg-[var(--peche-douce)] disabled:opacity-60'
 
 // Dossier d'une demande de place (planches 29 à 37, docs/13).
 // Demande → discussion → proposition versionnée → accord des deux
@@ -282,102 +305,121 @@ function DemandePage() {
 
   return (
     <main className="min-h-screen px-4 py-8">
-      <div className="mx-auto w-full max-w-lg space-y-6">
-        <div className="island-shell rounded-3xl p-6">
+      <div className="mx-auto w-full max-w-lg space-y-5">
+        <div>
           <Link to="/demandes" className="text-sm text-gray-600 underline">
             ← Demandes
           </Link>
-          <h1 className="display-title mt-2 text-2xl font-semibold">
-            {demandeur ? 'Ma demande de place' : 'Demande reçue'}
-          </h1>
-          {trajet?.scheduled_at && (
-            <p className="mt-1 text-sm text-gray-700">
-              {trajet.direction === 'aller' ? 'Aller' : 'Retour'} du{' '}
-              {dateLongue(trajet.scheduled_at)}
-              <br />
-              {trajet.origin_label} → {trajet.destination_label}
-            </p>
-          )}
-
-          <ol className="mt-4 flex gap-1" aria-label="Avancement">
-            {ETAPES.map((e, i) => (
-              <li
-                key={e.cle}
-                className="flex-1 text-center text-[11px] font-medium"
-                aria-current={i === etapeCourante ? 'step' : undefined}
-              >
-                <span
-                  className="mb-1 block h-1 rounded-full"
-                  style={{
-                    background:
-                      i <= etapeCourante && ouverte !== false
-                        ? 'var(--lagoon-deep)'
-                        : req.status === 'accepte'
-                          ? 'var(--lagoon-deep)'
-                          : '#e5e7eb',
-                  }}
-                />
-                {e.label}
-              </li>
-            ))}
-          </ol>
-
-          <EtatDemande
-            statut={req.status}
-            echeance={req.expires_at}
-            demandeur={demandeur}
-          />
-
-          {req.message && (
-            <p className="mt-3 rounded-md bg-gray-50 p-3 text-sm text-gray-700">
-              Message de la demande : « {req.message} »
-            </p>
-          )}
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            {!demandeur && req.status === 'en_attente' && (
-              <button
-                type="button"
-                disabled={action}
-                onClick={() => void appeler('open_trip_request_discussion')}
-                className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
-              >
-                Ouvrir la discussion
-              </button>
-            )}
-            {!demandeur && ouverte && (
-              <button
-                type="button"
-                disabled={action}
-                onClick={() => void appeler('refuse_trip_request')}
-                className="rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600"
-              >
-                Refuser
-              </button>
-            )}
-            {demandeur && ouverte && (
-              <button
-                type="button"
-                disabled={action}
-                onClick={() => void appeler('withdraw_trip_request')}
-                className="btn-ghost px-3.5 py-1.5 text-sm"
-              >
-                Retirer ma demande
-              </button>
-            )}
+          <div className="mt-2">
+            <TitreEcran
+              titre={demandeur ? 'Ma demande de place' : 'Demande reçue'}
+            />
           </div>
-          {erreurAction && (
-            <p className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">
-              {erreurAction}
-            </p>
+        </div>
+
+        {trajet?.scheduled_at && (
+          <section className="island-shell relative mt-3 rounded-3xl p-5 pt-7">
+            <Etiquette
+              teinte={trajet.direction === 'aller' ? 'menthe' : 'soleil'}
+              className="absolute -top-3 left-5 px-3.5 py-1 text-sm"
+            >
+              {trajet.direction === 'aller' ? 'Aller' : 'Retour'}
+            </Etiquette>
+            <div className="flex items-center gap-4">
+              <Pastille icone={Car} teinte="peche" taille="lg" />
+              <div className="min-w-0 flex-1 border-l-2 border-[var(--menthe-forte)] pl-4">
+                <p className="font-bold leading-snug text-[var(--forest)]">
+                  {trajet.origin_label} → {trajet.destination_label}
+                </p>
+                <p className="mt-1 flex items-start gap-1.5 text-sm text-gray-700">
+                  <CalendarDays
+                    aria-hidden
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                  />
+                  {dateLongue(trajet.scheduled_at)}
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <ol className="flex gap-1" aria-label="Avancement">
+          {ETAPES.map((e, i) => (
+            <li
+              key={e.cle}
+              className="flex-1 text-center text-[11px] font-medium"
+              aria-current={i === etapeCourante ? 'step' : undefined}
+            >
+              <span
+                className="mb-1 block h-1.5 rounded-full"
+                style={{
+                  background:
+                    i <= etapeCourante && ouverte !== false
+                      ? 'var(--turquoise)'
+                      : req.status === 'accepte'
+                        ? 'var(--turquoise)'
+                        : 'var(--bordure)',
+                }}
+              />
+              {e.label}
+            </li>
+          ))}
+        </ol>
+
+        <EtatDemande
+          statut={req.status}
+          echeance={req.expires_at}
+          demandeur={demandeur}
+        />
+
+        {req.message && (
+          <p className="rounded-2xl bg-[var(--peche-douce)] p-3 text-sm text-gray-700">
+            Message de la demande : « {req.message} »
+          </p>
+        )}
+
+        <div className="space-y-3">
+          {!demandeur && req.status === 'en_attente' && (
+            <BoutonBas
+              disabled={action}
+              onClick={() => void appeler('open_trip_request_discussion')}
+              icone={MessageCircle}
+            >
+              Ouvrir la discussion
+            </BoutonBas>
+          )}
+          {!demandeur && ouverte && (
+            <button
+              type="button"
+              disabled={action}
+              onClick={() => void appeler('refuse_trip_request')}
+              className={BOUTON_REFUS}
+            >
+              Refuser
+            </button>
+          )}
+          {demandeur && ouverte && (
+            <button
+              type="button"
+              disabled={action}
+              onClick={() => void appeler('withdraw_trip_request')}
+              className="w-full btn-ghost px-4 py-2.5 text-sm"
+            >
+              Retirer ma demande
+            </button>
           )}
         </div>
+        {erreurAction && (
+          <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
+            {erreurAction}
+          </p>
+        )}
 
         {req.status === 'accepte' && (
           <Link
             to="/trajet/$id"
             params={{ id: req.trip_id }}
-            className="block island-shell rounded-3xl p-5 text-center text-sm font-semibold text-teal-800 underline"
+            className="block rounded-2xl border-[1.5px] border-[var(--turquoise)] bg-[var(--menthe)] p-4 text-center text-sm font-bold text-[var(--forest)] no-underline"
           >
             Ouvrir la fiche du trajet (jour J)
           </Link>
@@ -441,18 +483,36 @@ function EtatDemande({
       'Demande expirée sans réservation. Aucune place n’est bloquée ; le besoin peut être relancé.',
   }
   return (
-    <div className="mt-4 rounded-md bg-blue-50 p-3 text-sm text-blue-900">
-      <p>{texte[statut]}</p>
-      {(statut === 'en_attente' || statut === 'en_discussion') && echeance && (
-        <p className="mt-1 font-medium">Échéance : {dateLongue(echeance)}</p>
-      )}
+    <div className={`${CARTE} flex items-center gap-3`}>
+      <Pastille
+        icone={statut === 'accepte' ? CircleCheck : Clock3}
+        teinte={statut === 'accepte' ? 'menthe' : 'soleil'}
+      />
+      <div className="min-w-0 flex-1 text-sm text-[var(--forest)]">
+        <p className="font-semibold">{texte[statut]}</p>
+        {(statut === 'en_attente' || statut === 'en_discussion') &&
+          echeance && (
+            <p className="mt-1 text-gray-600">
+              Échéance : {dateLongue(echeance)}
+            </p>
+          )}
+      </div>
+      <IconeStatut
+        statut={
+          statut === 'accepte'
+            ? 'ok'
+            : statut === 'en_attente' || statut === 'en_discussion'
+              ? 'attente'
+              : 'info'
+        }
+      />
     </div>
   )
 }
 
 function RecapProposition({ p }: { p: Proposition }) {
   return (
-    <dl className="mt-3 space-y-1.5 text-sm">
+    <dl className="mt-3 space-y-2 text-sm">
       <Ligne titre="Prise en charge">
         {p.pickup_label}, {dateLongue(p.pickup_at)}
       </Ligne>
@@ -481,7 +541,7 @@ function Changements({
 }) {
   const liste = changementsProposition(avant, apres)
   return (
-    <p className="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+    <p className="mt-3 rounded-xl bg-[#fbe3a0] p-3 text-sm font-semibold text-[var(--forest)]">
       {liste.length === 0
         ? 'Aucune différence avec le plan en vigueur.'
         : `Ce qui change : ${liste.join(', ')}.`}
@@ -544,21 +604,21 @@ function PanneauProposition({
   }
 
   return (
-    <div className="island-shell rounded-3xl p-6">
+    <div className="space-y-4">
       {enVigueur && (
-        <>
-          <h2 className="text-base font-semibold">Plan en vigueur</h2>
+        <section className={CARTE}>
+          <h2 className="display-title text-xl">Plan en vigueur</h2>
           <p className="mt-1 text-xs text-gray-500">
             Version {enVigueur.version}, approuvée par les deux familles.
           </p>
           <RecapProposition p={enVigueur} />
-        </>
+        </section>
       )}
 
       {enAttente ? (
-        <div className={enVigueur ? 'mt-5 border-t border-gray-100 pt-4' : ''}>
-          <h2 className="text-base font-semibold">
-            {reserve ? 'Modification en attente' : 'Proposition'}
+        <section className={CARTE}>
+          <h2 className="display-title text-xl">
+            {reserve ? 'Modification en attente' : 'Trajet à valider'}
           </h2>
           <p className="mt-1 text-xs text-gray-500">
             Version {enAttente.version} · {dateLongue(enAttente.created_at)}
@@ -567,32 +627,44 @@ function PanneauProposition({
           </p>
           {enVigueur && <Changements avant={enVigueur} apres={enAttente} />}
           <RecapProposition p={enAttente} />
-          <div className="mt-4 rounded-md bg-gray-50 p-3 text-sm">
-            <p>
-              Votre accord :{' '}
-              <strong>{jaiApprouve ? 'donné' : 'attendu'}</strong> · Autre
-              famille : <strong>{autreApprouve ? 'donné' : 'attendu'}</strong>
+          <div className="mt-4 border-t border-[var(--bordure)] pt-3 text-sm">
+            <p className="space-y-2">
+              <span className="flex items-center gap-2">
+                <IconeStatut
+                  statut={jaiApprouve ? 'ok' : 'attente'}
+                  libelle={jaiApprouve ? 'donné' : 'attendu'}
+                />
+                Votre accord :{' '}
+                <strong>{jaiApprouve ? 'donné' : 'attendu'}</strong>
+              </span>
+              <span className="flex items-center gap-2">
+                <IconeStatut
+                  statut={autreApprouve ? 'ok' : 'attente'}
+                  libelle={autreApprouve ? 'donné' : 'attendu'}
+                />
+                Autre famille :{' '}
+                <strong>{autreApprouve ? 'donné' : 'attendu'}</strong>
+              </span>
             </p>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-4 space-y-3">
               {!jaiApprouve ? (
-                <button
-                  type="button"
+                <BoutonBas
                   disabled={action}
                   onClick={() => void appeler('approve_trip_request_proposal')}
-                  className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
+                  icone={CircleCheck}
                 >
                   {reserve
                     ? 'Approuver la modification'
                     : autreApprouve
                       ? 'Approuver et réserver'
                       : 'Approuver cette version'}
-                </button>
+                </BoutonBas>
               ) : (
                 <button
                   type="button"
                   disabled={action}
                   onClick={() => void appeler('withdraw_trip_request_approval')}
-                  className="btn-ghost px-3.5 py-1.5 text-sm"
+                  className="w-full btn-ghost px-4 py-2.5 text-sm"
                 >
                   Retirer mon accord
                 </button>
@@ -602,24 +674,24 @@ function PanneauProposition({
                   type="button"
                   disabled={action}
                   onClick={() => void appeler('reject_trip_request_proposal')}
-                  className="rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600"
+                  className={BOUTON_REFUS}
                 >
                   {reserve ? 'Refuser la modification' : 'Ne pas retenir'}
                 </button>
               )}
             </div>
           </div>
-        </div>
+        </section>
       ) : (
         !enVigueur && (
-          <>
-            <h2 className="text-base font-semibold">Proposition</h2>
+          <section className={CARTE}>
+            <h2 className="display-title text-xl">Proposition</h2>
             <p className="mt-2 text-sm text-gray-600">
               Aucune proposition pour l’instant. Une fois d’accord dans la
               discussion, l’une des deux familles reporte les conditions ici :
               c’est ce récapitulatif, et lui seul, que les deux approuvent.
             </p>
-          </>
+          </section>
         )
       )}
 
@@ -651,8 +723,9 @@ function PanneauProposition({
         <button
           type="button"
           onClick={() => setFormOuvert(true)}
-          className="mt-4 text-sm font-medium text-teal-800 underline"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--menthe)] px-4 py-3 text-sm font-bold text-[var(--forest)]"
         >
+          <ClipboardList aria-hidden className="h-5 w-5" />
           {enVigueur || enAttente
             ? 'Proposer une modification'
             : 'Faire une proposition'}
@@ -660,7 +733,7 @@ function PanneauProposition({
       )}
 
       {historique.length > 0 && (
-        <details className="mt-4 text-sm text-gray-600">
+        <details className={`${CARTE} text-sm text-gray-600`}>
           <summary>Versions précédentes ({historique.length})</summary>
           <ul className="mt-2 space-y-1">
             {historique.map((x) => (
@@ -700,8 +773,8 @@ function RelationFamille({ requestId }: { requestId: string }) {
   }
 
   return (
-    <div className="island-shell rounded-3xl p-6 text-sm">
-      <h2 className="text-base font-semibold">Et après ce trajet ?</h2>
+    <div className={`${CARTE} text-sm`}>
+      <h2 className="display-title text-xl">Et après ce trajet ?</h2>
       {fait ? (
         <p className="mt-2 text-gray-700">{fait}</p>
       ) : (
@@ -714,15 +787,16 @@ function RelationFamille({ requestId }: { requestId: string }) {
             <button
               type="button"
               onClick={() => void appeler('propose_family_link')}
-              className="btn-ghost px-3.5 py-1.5 text-sm"
+              className="btn-ghost px-3.5 py-2 text-sm"
             >
+              <UserCheck aria-hidden className="mr-1.5 inline h-4 w-4" />
               Garder un lien avec cette famille
             </button>
             {confirmerBlocage ? (
               <button
                 type="button"
                 onClick={() => void appeler('block_household_from_request')}
-                className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
+                className="rounded-2xl bg-[#d9573a] px-3.5 py-2 text-sm font-semibold text-white"
               >
                 Confirmer le blocage
               </button>
@@ -730,7 +804,7 @@ function RelationFamille({ requestId }: { requestId: string }) {
               <button
                 type="button"
                 onClick={() => setConfirmerBlocage(true)}
-                className="rounded-md border border-red-200 px-3 py-1.5 text-sm text-red-700"
+                className="rounded-2xl border-[1.5px] border-[var(--peche)] px-3.5 py-2 text-sm font-semibold text-[#b4452b]"
               >
                 Bloquer cette famille
               </button>
@@ -751,9 +825,9 @@ function Ligne({
   children: React.ReactNode
 }) {
   return (
-    <div>
-      <dt className="text-xs text-gray-500">{titre}</dt>
-      <dd className="text-gray-900">{children}</dd>
+    <div className="rounded-xl bg-[var(--peche-douce)] px-3 py-2">
+      <dt className="text-xs text-gray-600">{titre}</dt>
+      <dd className="font-semibold text-[var(--forest)]">{children}</dd>
     </div>
   )
 }
@@ -845,7 +919,7 @@ function FormulaireProposition({
   return (
     <form
       onSubmit={(e) => void envoyer(e)}
-      className="mt-4 space-y-3 rounded-md border border-gray-200 p-4"
+      className="mt-4 space-y-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-white/60 p-4"
     >
       <p className="text-xs text-gray-500">
         Reportez ce qui a été convenu. Un point de rendez-vous précis : « près
@@ -907,7 +981,7 @@ function FormulaireProposition({
         Un autre adulte reprend l’enfant en chemin (relais)
       </label>
       {avecRelais && (
-        <div className="space-y-3 rounded-md bg-gray-50 p-3">
+        <div className="space-y-3 rounded-xl bg-[var(--menthe)] p-3">
           <p className="text-xs text-gray-500">
             Un seul relais. Il doit nommer l’adulte qui reprend l’enfant : aucun
             segment sans adulte responsable.
@@ -999,8 +1073,9 @@ function FormulaireProposition({
         <button
           type="submit"
           disabled={envoi || !pickupAt}
-          className="w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
+          className="flex w-full items-center justify-center gap-2 btn-lagoon px-4 py-2.5 text-sm font-semibold"
         >
+          <Send aria-hidden className="h-4 w-4" />
           {envoi ? 'Envoi…' : 'Proposer'}
         </button>
       </div>
@@ -1048,8 +1123,8 @@ function Discussion({
   }
 
   return (
-    <div className="island-shell rounded-3xl p-6">
-      <h2 className="text-base font-semibold">Discussion</h2>
+    <div className="space-y-3">
+      <h2 className="display-title text-2xl">Discussion</h2>
       <p className="mt-1 text-xs text-gray-500">
         Visible par vos deux familles seulement. Vous pouvez aussi vous appeler
         : Mooveee ne lit pas les échanges extérieurs, reportez ce qui est
@@ -1064,11 +1139,15 @@ function Discussion({
           return (
             <li
               key={m.id}
-              className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${
-                moi ? 'ml-auto bg-teal-50 text-teal-900' : 'bg-gray-100'
+              className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
+                moi
+                  ? 'ml-auto bg-[var(--turquoise)] text-white'
+                  : 'border border-[var(--bordure)] bg-white text-[var(--forest)]'
               }`}
             >
-              <p className="text-[11px] font-medium text-gray-500">
+              <p
+                className={`text-[11px] font-medium ${moi ? 'text-white/85' : 'text-gray-500'}`}
+              >
                 {moi ? 'Vous' : (noms.get(m.author_id) ?? 'L’autre famille')} ·{' '}
                 {new Date(m.created_at).toLocaleTimeString('fr-BE', {
                   timeZone: 'Europe/Brussels',
@@ -1098,6 +1177,7 @@ function Discussion({
           disabled={envoi || texte.trim() === ''}
           className="btn-lagoon shrink-0 px-3.5 py-2 text-sm font-semibold"
         >
+          <Send aria-hidden className="mr-1.5 inline h-4 w-4" />
           Envoyer
         </button>
       </form>

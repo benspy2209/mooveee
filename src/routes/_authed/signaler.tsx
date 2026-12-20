@@ -2,6 +2,23 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute, useSearch } from '@tanstack/react-router'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
+import {
+  ArrowLeftRight,
+  CircleCheck,
+  MessageCircle,
+  Send,
+  ShieldAlert,
+  TriangleAlert,
+  UserX,
+} from 'lucide-react'
+import {
+  BoutonBas,
+  Etiquette,
+  LigneCarte,
+  Pastille,
+  TitreEcran,
+} from '@/components/ui-mooveee'
+import type { LucideIcon } from 'lucide-react'
 
 import type { FormEvent } from 'react'
 import type { Database } from '@/types/database'
@@ -46,6 +63,15 @@ const CATEGORIES = [
   },
   { value: 'autre', label: 'Autre chose', mineur: false },
 ] as const
+
+// Pastille de chaque catégorie (planche 65).
+const ICONE_CATEGORIE: Record<string, LucideIcon> = {
+  securite_enfant: TriangleAlert,
+  mauvaise_remise: ArrowLeftRight,
+  statut_errone: CircleCheck,
+  comportement_adulte: UserX,
+  autre: MessageCircle,
+}
 
 const LIBELLE_STATUT: Record<ReportStatus, string> = {
   ouvert: 'Reçu',
@@ -123,54 +149,63 @@ function SignalerPage() {
   }
 
   return (
-    <main className="min-h-screen px-4 py-8">
-      <div className="mx-auto w-full max-w-lg space-y-6">
-        <div className="island-shell rounded-3xl p-8">
-          <h1 className="display-title text-2xl font-semibold">
-            Signaler un problème
-          </h1>
+    <main className="min-h-screen px-4 py-6">
+      <div className="mx-auto w-full max-w-lg space-y-5">
+        <TitreEcran
+          titre="Signaler"
+          sousTitre="Accessible depuis toute fiche"
+        />
 
-          <p className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-900">
-            <strong>Un enfant est en danger maintenant ?</strong> Appelez le{' '}
-            <a href="tel:112" className="font-semibold underline">
-              112
-            </a>
-            . Mooveee n’est pas un service d’urgence.
-          </p>
+        <p className="rounded-2xl border-[1.5px] border-[#f2b8a6] bg-[var(--peche-douce)] p-4 text-sm text-[var(--forest)]">
+          <strong>Un enfant est en danger maintenant ?</strong> Appelez le{' '}
+          <a href="tel:112" className="font-bold underline">
+            112
+          </a>
+          . Mooveee n’est pas un service d’urgence.
+        </p>
 
-          {envoye ? (
-            <div className="mt-5 rounded-md bg-green-50 p-4 text-sm text-green-900">
-              <p className="font-medium">Votre signalement est enregistré.</p>
-              <p className="mt-1">
-                Une personne de l’équipe Mooveee le lit et vous recontacte.
-                Aucune décision n’est prise automatiquement. Le trajet concerné
-                et son historique ne sont ni modifiés ni effacés.
+        {envoye ? (
+          <div className="rounded-2xl border-[1.5px] border-[var(--turquoise)] bg-[var(--menthe)] p-4 text-sm text-[var(--forest)]">
+            <p className="flex items-center gap-2 font-bold">
+              <CircleCheck aria-hidden className="h-5 w-5" />
+              Votre signalement est enregistré.
+            </p>
+            <p className="mt-2">
+              Une personne de l’équipe Mooveee le lit et vous recontacte. Aucune
+              décision n’est prise automatiquement. Le trajet concerné et son
+              historique ne sont ni modifiés ni effacés.
+            </p>
+            <button
+              type="button"
+              onClick={() => setEnvoye(false)}
+              className="mt-3 btn-ghost px-3.5 py-1.5 text-sm"
+            >
+              Faire un autre signalement
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={(e) => void envoyer(e)} className="space-y-5">
+            {trajet && (
+              <p className="text-sm text-gray-600">
+                Ce signalement sera rattaché au trajet que vous avez ouvert.
               </p>
-              <button
-                type="button"
-                onClick={() => setEnvoye(false)}
-                className="mt-3 btn-ghost px-3.5 py-1.5 text-sm"
-              >
-                Faire un autre signalement
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={(e) => void envoyer(e)} className="mt-5 space-y-5">
-              {trajet && (
-                <p className="text-sm text-gray-600">
-                  Ce signalement sera rattaché au trajet que vous avez ouvert.
-                </p>
-              )}
+            )}
 
-              <fieldset>
-                <legend className="text-sm font-medium text-gray-700">
-                  De quoi s’agit-il ?
-                </legend>
-                <div className="mt-2 space-y-2">
-                  {CATEGORIES.map((c) => (
+            <fieldset>
+              <legend className="mb-2 text-sm font-semibold text-gray-700">
+                De quoi s’agit-il ?
+              </legend>
+              <div className="space-y-3">
+                {CATEGORIES.map((c) => {
+                  const Icone = ICONE_CATEGORIE[c.value] ?? ShieldAlert
+                  return (
                     <label
                       key={c.value}
-                      className="flex cursor-pointer items-center gap-3 rounded-xl border border-gray-200 px-3 py-2.5 text-sm"
+                      className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] bg-[var(--carte)] px-4 py-3.5 has-[:checked]:border-[var(--turquoise)] has-[:checked]:bg-[var(--menthe)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--turquoise)] ${
+                        c.value === 'securite_enfant'
+                          ? 'border-[#f2b8a6]'
+                          : 'border-[var(--bordure)]'
+                      }`}
                     >
                       <input
                         type="radio"
@@ -178,98 +213,117 @@ function SignalerPage() {
                         value={c.value}
                         checked={categorie === c.value}
                         onChange={() => choisirCategorie(c.value)}
+                        className="sr-only"
                       />
-                      {c.label}
+                      <Pastille
+                        icone={Icone}
+                        teinte={
+                          c.value === 'securite_enfant' ? 'peche' : 'creme'
+                        }
+                      />
+                      <span className="min-w-0 flex-1 font-bold leading-snug text-[var(--forest)]">
+                        {c.label}
+                      </span>
+                      {categorie === c.value && (
+                        <CircleCheck
+                          aria-hidden
+                          className="h-6 w-6 shrink-0 text-[var(--valide)]"
+                        />
+                      )}
                     </label>
-                  ))}
-                </div>
-              </fieldset>
-
-              <label className="flex items-start gap-3 text-sm text-gray-800">
-                <input
-                  type="checkbox"
-                  checked={mineur}
-                  onChange={(e) => setMineur(e.target.checked)}
-                  className="mt-0.5"
-                />
-                <span>
-                  Un enfant est concerné. Votre signalement sera traité en
-                  priorité par une personne, jamais automatiquement.
-                </span>
-              </label>
-
-              <div>
-                <label
-                  htmlFor="signalement-texte"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Que s’est-il passé ?
-                </label>
-                <textarea
-                  id="signalement-texte"
-                  rows={5}
-                  maxLength={1000}
-                  value={texte}
-                  onChange={(e) => setTexte(e.target.value)}
-                  className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
-                />
-                <p className="mt-1 text-xs text-gray-500">
-                  Décrivez les faits, le jour et l’heure. Inutile d’ajouter des
-                  informations de santé ou des détails sur l’enfant qui ne sont
-                  pas nécessaires pour comprendre.
-                </p>
+                  )
+                })}
               </div>
+            </fieldset>
 
-              {erreur && (
-                <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-                  Une erreur est survenue : {erreur}
-                </p>
-              )}
+            <label className="flex items-start gap-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4 text-sm text-gray-800">
+              <input
+                type="checkbox"
+                checked={mineur}
+                onChange={(e) => setMineur(e.target.checked)}
+                className="mt-0.5"
+              />
+              <span>
+                Un enfant est concerné. Votre signalement sera traité en
+                priorité par une personne, jamais automatiquement.
+              </span>
+            </label>
 
-              <button
-                type="submit"
-                disabled={envoi || !categorie || texte.trim() === ''}
-                className="w-full btn-lagoon px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+            <div>
+              <label
+                htmlFor="signalement-texte"
+                className="block text-sm font-semibold text-gray-700"
               >
-                {envoi ? 'Envoi…' : 'Envoyer le signalement'}
-              </button>
-            </form>
-          )}
-        </div>
+                Que s’est-il passé ?
+              </label>
+              <textarea
+                id="signalement-texte"
+                rows={5}
+                maxLength={1000}
+                value={texte}
+                onChange={(e) => setTexte(e.target.value)}
+                className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Décrivez les faits, le jour et l’heure. Inutile d’ajouter des
+                informations de santé ou des détails sur l’enfant qui ne sont
+                pas nécessaires pour comprendre.
+              </p>
+            </div>
+
+            {erreur && (
+              <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">
+                Une erreur est survenue : {erreur}
+              </p>
+            )}
+
+            <BoutonBas
+              type="submit"
+              icone={Send}
+              disabled={envoi || !categorie || texte.trim() === ''}
+            >
+              {envoi ? 'Envoi…' : 'Envoyer le signalement'}
+            </BoutonBas>
+          </form>
+        )}
 
         {mesSignalements.length > 0 && (
-          <div className="island-shell rounded-3xl p-8">
-            <h2 className="text-sm font-medium text-gray-700">
+          <section className="space-y-3">
+            <h2 className="text-lg font-bold text-[var(--forest)]">
               Mes signalements
             </h2>
-            <ul className="mt-2 divide-y divide-gray-100">
-              {mesSignalements.map((s) => (
-                <li
-                  key={s.id}
-                  className="flex items-center justify-between gap-3 py-2.5 text-sm"
-                >
-                  <span>
-                    {CATEGORIES.find((c) => c.value === s.category)?.label ??
-                      (s.category === 'suppression_compte'
-                        ? 'Suppression du compte'
-                        : s.category)}
-                    <span className="block text-xs text-gray-500">
-                      {new Date(s.created_at).toLocaleString('fr-BE', {
-                        timeZone: 'Europe/Brussels',
-                        day: 'numeric',
-                        month: 'long',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </span>
-                  </span>
-                  <span className="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+            {mesSignalements.map((s) => (
+              <LigneCarte
+                key={s.id}
+                icone={ShieldAlert}
+                teinte="creme"
+                titre={
+                  CATEGORIES.find((c) => c.value === s.category)?.label ??
+                  (s.category === 'suppression_compte'
+                    ? 'Suppression du compte'
+                    : s.category)
+                }
+                sousTitre={new Date(s.created_at).toLocaleString('fr-BE', {
+                  timeZone: 'Europe/Brussels',
+                  day: 'numeric',
+                  month: 'long',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+                droite={
+                  <Etiquette
+                    teinte={
+                      s.status === 'ouvert' || s.status === 'en_cours'
+                        ? 'soleil'
+                        : 'menthe'
+                    }
+                  >
                     {LIBELLE_STATUT[s.status]}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+                  </Etiquette>
+                }
+              />
+            ))}
+          </section>
         )}
 
         <p className="text-center text-sm">

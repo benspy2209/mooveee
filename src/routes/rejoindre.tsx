@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import {
-  Link,
-  Navigate,
-  createFileRoute,
-  useSearch,
-} from '@tanstack/react-router'
+import { Navigate, createFileRoute, useSearch } from '@tanstack/react-router'
+import { QrCode, ShieldCheck } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
+import {
+  BoutonBasLien,
+  CarteVedette,
+  LigneCarte,
+  Pastille,
+  TitreEcran,
+} from '@/components/ui-mooveee'
 import { normalizeJoinCode, rememberInvitation } from '@/lib/invitation'
 
 export const Route = createFileRoute('/rejoindre')({
@@ -45,7 +48,7 @@ function RejoindrePage() {
   if (!valid) {
     return (
       <Shell>
-        <p className="mt-4 text-sm" style={{ color: 'var(--sea-ink-soft)' }}>
+        <p className="text-sm text-gray-600">
           Ce lien d'invitation est incomplet ou périmé. Demandez à la personne
           qui vous l'a envoyé de le partager à nouveau, ou saisissez le code
           d'adhésion directement dans l'application.
@@ -57,7 +60,7 @@ function RejoindrePage() {
   if (loading || !remembered) {
     return (
       <Shell>
-        <p className="mt-4 text-sm text-gray-500">Un instant…</p>
+        <p className="text-sm text-gray-500">Un instant…</p>
       </Shell>
     )
   }
@@ -72,38 +75,50 @@ function RejoindrePage() {
 
   return (
     <Shell>
-      <p className="mt-4 text-sm" style={{ color: 'var(--sea-ink-soft)' }}>
+      <p className="text-sm text-gray-600">
         Vous êtes invité à rejoindre un groupe de familles qui partagent les
         trajets de leurs enfants.
       </p>
-      <p className="mt-3 text-sm" style={{ color: 'var(--sea-ink-soft)' }}>
+      <p className="text-sm text-gray-600">
         Connectez-vous avec votre adresse email, ou créez votre compte : nous
         garderons cette invitation de côté. Un responsable du groupe devra
         accepter votre demande avant que vous ne voyiez les trajets.
       </p>
 
-      <p className="mt-6 text-center font-mono text-2xl tracking-[0.3em] text-gray-900">
-        {valid}
-      </p>
+      <CarteVedette etiquette="Cercle">
+        <div className="flex items-center gap-4">
+          <Pastille icone={QrCode} teinte="peche" taille="lg" />
+          <p className="border-l-2 border-[var(--forest)]/40 pl-4 font-mono text-2xl font-bold tracking-[0.2em] text-[var(--forest)]">
+            {valid}
+          </p>
+        </div>
+      </CarteVedette>
 
-      <Link
-        to="/login"
-        className="btn-lagoon mt-6 block w-full px-4 py-2.5 text-center text-sm font-semibold"
-      >
+      <LigneCarte
+        icone={ShieldCheck}
+        titre="Un responsable valide chaque demande"
+        statut="info"
+        libelleStatut="information"
+      />
+
+      <BoutonBasLien to="/login" icone={QrCode}>
         Continuer
-      </Link>
+      </BoutonBasLien>
     </Shell>
   )
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="island-shell rise-in w-full max-w-sm rounded-3xl p-8">
-        <p className="island-kicker">Invitation</p>
-        <h1 className="app-wordmark mt-3 text-4xl">
+    <main className="flex min-h-screen items-center justify-center px-4 py-8">
+      <div className="rise-in w-full max-w-sm space-y-4">
+        <h1 className="app-wordmark text-4xl">
           Moov<em>eee</em>
         </h1>
+        <TitreEcran
+          titre="Invitation reçue"
+          sousTitre="Accès privé, limité à un cercle"
+        />
         {children}
       </div>
     </main>

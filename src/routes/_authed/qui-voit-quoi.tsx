@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { Download, Eye, Trash2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { Illustration, Pastille, TitreEcran } from '@/components/ui-mooveee'
 import { useAuth } from '@/lib/auth'
 
 // Planche 08 : expliquer, sans jargon, qui voit chaque donnée et quand le
@@ -92,25 +94,28 @@ function ExportDonnees() {
   }
 
   return (
-    <div className="mt-6 rounded-md border border-gray-200 p-4">
-      <p className="text-sm font-semibold text-gray-900">Vos données</p>
-      <p className="mt-1 text-sm text-gray-600">
-        Téléchargez une copie de ce que Mooveee garde sur vous et votre foyer,
-        dans un fichier lisible par un autre service.
-      </p>
-      <button
-        type="button"
-        onClick={() => void telecharger()}
-        disabled={envoi}
-        className="mt-3 btn-ghost px-3 py-1.5 text-sm"
-      >
-        {envoi ? 'Préparation…' : 'Télécharger mes données'}
-      </button>
-      {erreur && (
-        <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {erreur}
+    <div className="flex items-start gap-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4">
+      <Pastille icone={Download} />
+      <div className="min-w-0 flex-1">
+        <p className="font-bold text-[var(--forest)]">Vos données</p>
+        <p className="mt-1 text-sm text-gray-600">
+          Téléchargez une copie de ce que Mooveee garde sur vous et votre foyer,
+          dans un fichier lisible par un autre service.
         </p>
-      )}
+        <button
+          type="button"
+          onClick={() => void telecharger()}
+          disabled={envoi}
+          className="mt-3 btn-ghost px-3 py-1.5 text-sm"
+        >
+          {envoi ? 'Préparation…' : 'Télécharger mes données'}
+        </button>
+        {erreur && (
+          <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
+            Une erreur est survenue : {erreur}
+          </p>
+        )}
+      </div>
     </div>
   )
 }
@@ -141,57 +146,58 @@ function SuppressionCompte() {
   }
 
   return (
-    <div className="mt-4 rounded-md border border-gray-200 p-4">
-      <p className="text-sm font-semibold text-gray-900">
-        Supprimer mon compte
-      </p>
-      {fait ? (
-        <p className="mt-1 text-sm text-teal-800">
-          Demande reçue. Une personne de l’équipe Mooveee la traite dans le mois
-          et vous prévient ; les trajets en cours sont réglés d’abord. Vous la
-          suivez dans « Signaler un problème ».
-        </p>
-      ) : (
-        <>
-          <p className="mt-1 text-sm text-gray-600">
-            Vos données sont effacées par une personne, dans le mois, après
-            règlement des trajets en cours. Les autres membres du foyer gardent
-            les leurs.
+    <div className="flex items-start gap-3 rounded-2xl border-[1.5px] border-[#f3b9a8] bg-[#fff1ec] p-4">
+      <Pastille icone={Trash2} teinte="blanc" />
+      <div className="min-w-0 flex-1">
+        <p className="font-bold text-[var(--forest)]">Supprimer mon compte</p>
+        {fait ? (
+          <p className="mt-1 text-sm text-teal-800">
+            Demande reçue. Une personne de l’équipe Mooveee la traite dans le
+            mois et vous prévient ; les trajets en cours sont réglés d’abord.
+            Vous la suivez dans « Signaler un problème ».
           </p>
-          {!confirmer ? (
-            <button
-              type="button"
-              onClick={() => setConfirmer(true)}
-              className="mt-3 btn-ghost px-3 py-1.5 text-sm"
-            >
-              Demander la suppression
-            </button>
-          ) : (
-            <div className="mt-3 flex gap-2">
+        ) : (
+          <>
+            <p className="mt-1 text-sm text-gray-600">
+              Vos données sont effacées par une personne, dans le mois, après
+              règlement des trajets en cours. Les autres membres du foyer
+              gardent les leurs.
+            </p>
+            {!confirmer ? (
               <button
                 type="button"
-                onClick={() => setConfirmer(false)}
-                className="w-full btn-ghost px-3 py-2 text-sm"
+                onClick={() => setConfirmer(true)}
+                className="mt-3 btn-ghost px-3 py-1.5 text-sm"
               >
-                Annuler
+                Demander la suppression
               </button>
-              <button
-                type="button"
-                disabled={envoi}
-                onClick={() => void demander()}
-                className="w-full rounded-md border border-red-200 px-3 py-2 text-sm font-medium text-red-700"
-              >
-                {envoi ? 'Un instant…' : 'Confirmer la demande'}
-              </button>
-            </div>
-          )}
-        </>
-      )}
-      {erreur && (
-        <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {erreur}
-        </p>
-      )}
+            ) : (
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmer(false)}
+                  className="w-full btn-ghost px-3 py-2 text-sm"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="button"
+                  disabled={envoi}
+                  onClick={() => void demander()}
+                  className="w-full rounded-md border border-red-200 px-3 py-2 text-sm font-medium text-red-700"
+                >
+                  {envoi ? 'Un instant…' : 'Confirmer la demande'}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+        {erreur && (
+          <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
+            Une erreur est survenue : {erreur}
+          </p>
+        )}
+      </div>
     </div>
   )
 }
@@ -199,25 +205,32 @@ function SuppressionCompte() {
 function QuiVoitQuoi() {
   return (
     <main className="min-h-screen px-4 py-8">
-      <div className="mx-auto w-full max-w-lg island-shell rounded-3xl p-8">
-        <h1 className="display-title text-2xl font-semibold">Qui voit quoi</h1>
-        <p className="mt-2 text-sm text-gray-600">
-          Ce que chaque personne peut voir de vos informations, et à quel moment
-          le partage commence ou s’arrête.
-        </p>
-        <dl className="mt-6 space-y-5">
+      <div className="mx-auto w-full max-w-lg space-y-4">
+        <TitreEcran
+          titre="Qui voit quoi"
+          sousTitre="Ce que chaque personne peut voir de vos informations, et à quel moment le partage commence ou s’arrête."
+        />
+        <dl className="space-y-3">
           {LIGNES.map((l) => (
-            <div key={l.quoi}>
-              <dt className="text-sm font-semibold text-gray-900">{l.quoi}</dt>
-              <dd className="mt-1 text-sm text-gray-700">
-                <span className="font-medium">Qui : </span>
-                {l.qui}
-              </dd>
-              <dd className="mt-0.5 text-sm text-gray-600">{l.quand}</dd>
+            <div
+              key={l.quoi}
+              className="flex items-start gap-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5"
+            >
+              <Pastille icone={Eye} />
+              <div className="min-w-0 flex-1">
+                <dt className="font-bold leading-snug text-[var(--forest)]">
+                  {l.quoi}
+                </dt>
+                <dd className="mt-1 text-sm text-[var(--forest)]">
+                  <span className="font-semibold">Qui : </span>
+                  {l.qui}
+                </dd>
+                <dd className="mt-0.5 text-sm text-gray-600">{l.quand}</dd>
+              </div>
             </div>
           ))}
         </dl>
-        <p className="mt-6 text-sm">
+        <p className="text-sm">
           Vous pouvez retirer le consentement photo d’un enfant depuis{' '}
           <Link to="/enfants" className="underline">
             Les enfants
@@ -233,8 +246,12 @@ function QuiVoitQuoi() {
           </Link>
           .
         </p>
+        <h2 className="pt-2 text-xl font-bold text-[var(--forest)]">
+          Vie privée
+        </h2>
         <ExportDonnees />
         <SuppressionCompte />
+        <Illustration icone={Eye} teinte="peche" />
       </div>
     </main>
   )

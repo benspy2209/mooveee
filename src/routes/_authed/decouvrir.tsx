@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { marquerVisiteVue } from '@/lib/visite'
 import { ILLUSTRATIONS } from '@/components/IllustrationsVisite'
+import { ArrowRight } from 'lucide-react'
+import { BoutonBas, Etiquette, TitreEcran } from '@/components/ui-mooveee'
 
 // Visite de découverte dans l'application (docs/08, demandé avant le
 // pilote). Sept écrans courts, chacun renvoie à l'endroit concerné. Elle
@@ -91,47 +93,57 @@ function DecouvrirPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-start justify-center px-4 py-8">
-      <div className="w-full max-w-sm island-shell rounded-3xl p-8">
-        <p className="island-kicker" aria-live="polite">
-          Étape {index + 1} sur {ETAPES.length}
-        </p>
-        <div className="mt-2 flex gap-1" aria-hidden>
+    <main className="min-h-screen px-4 py-6">
+      <div className="mx-auto w-full max-w-lg space-y-4">
+        <div aria-live="polite">
+          <Etiquette teinte="soleil">
+            Étape {index + 1} sur {ETAPES.length}
+          </Etiquette>
+        </div>
+        <div className="flex gap-1" aria-hidden>
           {ETAPES.map((e, i) => (
             <span
               key={e.titre}
-              className="h-1 flex-1 rounded-full"
+              className="h-1.5 flex-1 rounded-full"
               style={{
-                background: i <= index ? 'var(--lagoon-deep)' : '#e5e7eb',
+                background:
+                  i <= index ? 'var(--turquoise-deep)' : 'var(--bordure)',
               }}
             />
           ))}
         </div>
 
-        <div className="mt-5 overflow-hidden rounded-2xl">
+        <TitreEcran titre={etape.titre} />
+
+        <div className="overflow-hidden rounded-3xl border-[1.5px] border-[var(--bordure)]">
           <Illustration />
         </div>
 
-        <h1 className="display-title mt-5 text-2xl font-semibold">
-          {etape.titre}
-        </h1>
-        {etape.texte.map((t) => (
-          <p key={t} className="mt-3 text-sm text-gray-700">
-            {t}
-          </p>
-        ))}
+        <div className="space-y-3">
+          {etape.texte.map((t) => (
+            <p key={t} className="text-sm text-gray-700">
+              {t}
+            </p>
+          ))}
+        </div>
 
         {etape.lien && (
           <Link
             to={etape.lien.to}
             onClick={() => marquerVisiteVue()}
-            className="mt-4 inline-block text-sm font-medium text-teal-800 underline"
+            className="flex items-center justify-between rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5 font-bold text-[var(--turquoise-deep)] no-underline hover:border-[var(--turquoise)]"
           >
             {etape.lien.label}
+            <ArrowRight aria-hidden className="h-5 w-5" />
           </Link>
         )}
 
-        <div className="mt-8 flex gap-3">
+        <div className="space-y-3 pt-4">
+          <BoutonBas
+            onClick={() => (derniere ? terminer() : setIndex(index + 1))}
+          >
+            {derniere ? 'Commencer' : 'Suivant'}
+          </BoutonBas>
           {index > 0 ? (
             <button
               type="button"
@@ -149,13 +161,6 @@ function DecouvrirPage() {
               Passer
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => (derniere ? terminer() : setIndex(index + 1))}
-            className="w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
-          >
-            {derniere ? 'Commencer' : 'Suivant'}
-          </button>
         </div>
       </div>
     </main>

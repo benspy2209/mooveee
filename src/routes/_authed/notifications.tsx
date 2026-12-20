@@ -3,6 +3,13 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { emitNotificationsSeen } from '@/lib/notifications'
+import { Bell, CarFront, Inbox } from 'lucide-react'
+import {
+  Etiquette,
+  Illustration,
+  LigneCarte,
+  TitreEcran,
+} from '@/components/ui-mooveee'
 
 // Boîte de notifications (moteur : migration 0031). Planche 74 : on
 // distingue « nouvelle » et « vue » ; une notification vue ne vaut
@@ -23,7 +30,7 @@ interface Notification {
 // Où mène une notification : le dossier de la demande, la fiche du
 // trajet, sinon la liste.
 function Destination({ n }: { n: Notification }) {
-  const classe = 'font-medium text-teal-800 underline'
+  const classe = 'font-bold text-[var(--turquoise-deep)] underline'
   if (n.request_id && n.kind !== 'trajet_bientot') {
     return (
       <Link to="/demande/$id" params={{ id: n.request_id }} className={classe}>
@@ -89,62 +96,63 @@ function NotificationsPage() {
   }, [load])
 
   return (
-    <main className="min-h-screen px-4 py-8">
-      <div className="mx-auto w-full max-w-lg">
-        <div className="island-shell rounded-3xl p-8">
-          <h1 className="display-title text-2xl font-semibold">
-            Notifications
-          </h1>
-          <p className="mt-2 text-sm text-gray-600">
-            Ce qui s’est passé sur vos trajets et vos demandes. Une notification
-            informe : elle ne réserve ni ne confirme rien.
-          </p>
+    <main className="min-h-screen px-4 py-6">
+      <div className="mx-auto w-full max-w-lg space-y-4">
+        <TitreEcran
+          titre="Notifications"
+          sousTitre="Ce qui s’est passé sur vos trajets et vos demandes. Une notification informe : elle ne réserve ni ne confirme rien."
+        />
 
-          {loading ? (
-            <p className="mt-6 text-sm text-gray-500">Chargement…</p>
-          ) : error ? (
-            <p className="mt-6 rounded-md bg-red-50 p-3 text-sm text-red-800">
-              Une erreur est survenue : {error}
-            </p>
-          ) : items.length === 0 ? (
-            <p className="mt-6 text-sm text-gray-500">
+        {loading ? (
+          <p className="text-sm text-gray-500">Chargement…</p>
+        ) : error ? (
+          <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">
+            Une erreur est survenue : {error}
+          </p>
+        ) : items.length === 0 ? (
+          <>
+            <p className="text-sm text-gray-500">
               Rien pour le moment. Vous serez prévenu ici quand une famille
               demande une place sur vos trajets, quand on répond à vos demandes,
               et la veille de chaque trajet.
             </p>
-          ) : (
-            <ul className="mt-5 divide-y divide-gray-100">
-              {items.map((n) => (
-                <li key={n.id} className="py-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-sm font-semibold text-gray-900">
-                      {n.title}
-                    </p>
-                    {!n.seen_at && (
-                      <span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-800">
-                        Nouveau
+            <Illustration icone={Bell} teinte="lavande" />
+          </>
+        ) : (
+          <ul className="space-y-3">
+            {items.map((n) => (
+              <li key={n.id}>
+                <LigneCarte
+                  icone={n.trip_id ? CarFront : n.request_id ? Inbox : Bell}
+                  teinte={n.seen_at ? 'creme' : 'menthe'}
+                  actif={!n.seen_at}
+                  titre={n.title}
+                  sousTitre={
+                    <>
+                      {n.body}
+                      <span className="mt-1 flex items-center justify-between gap-3 text-xs text-gray-500">
+                        <span>
+                          {new Date(n.created_at).toLocaleString('fr-BE', {
+                            timeZone: 'Europe/Brussels',
+                            weekday: 'short',
+                            day: 'numeric',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                        <Destination n={n} />
                       </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-sm text-gray-700">{n.body}</p>
-                  <div className="mt-1 flex items-center justify-between gap-3 text-xs text-gray-500">
-                    <span>
-                      {new Date(n.created_at).toLocaleString('fr-BE', {
-                        timeZone: 'Europe/Brussels',
-                        weekday: 'short',
-                        day: 'numeric',
-                        month: 'short',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </span>
-                    <Destination n={n} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+                    </>
+                  }
+                  droite={
+                    !n.seen_at ? <Etiquette>Nouveau</Etiquette> : undefined
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </main>
   )
