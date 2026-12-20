@@ -129,9 +129,9 @@ réalistes par semaine].
 | Fonctionnalité | Opérationnel | Reste | Date réaliste |
 | --- | --- | --- | --- |
 | Compte, connexion, profils | Connexion par code d'accès et lien e-mail, profil, foyer, enfants, autre adulte invité par lien | E-mail réel (SMTP Brevo pas branché), récupération de compte | [À COMPLÉTER] |
-| Hubs et invitations | Création, code, lien `/rejoindre`, pacte, validation, journal, retrait, suspension | Lien par demande (boucle d'invitation, étape 1) | [À COMPLÉTER] |
+| Hubs et invitations | Création, code, lien `/rejoindre`, pacte, validation, journal, retrait, suspension, partage d'une demande sans réponse avec lien mesuré (branche piste-c) | Réponses de Stéphane aux 5 questions ; arrivée directe sur la demande (étape 3) | [À COMPLÉTER] |
 | Mode Solo / communauté | Hub « En démarrage » sans plafond (interdit 8) | Rien | Fait |
-| Calendrier familial | Semaine / Jour / Mois, couleurs, statuts, récurrences, marges, génération jusqu'à 1 an | Accueil « piste C » | [À COMPLÉTER] |
+| Calendrier familial | Semaine / Jour / Mois, couleurs, statuts, récurrences, marges, génération jusqu'à 1 an, accueil « piste C » (branche piste-c) | Retours de Stéphane sur l'accueil | [À COMPLÉTER] |
 | Trajets et demandes | Besoin, plusieurs enfants, relais, publication avec relecture, négociation, double accord, modification versionnée, annulation, une date déplacée, arrêt de série | Demande urgente ciblée (SOS) | [À COMPLÉTER] |
 | Matching | Détection d'opportunités en observation, recherche dans les hubs | Proximité géographique (aucune distance calculée aujourd'hui) | À trancher |
 | Carte / géolocalisation | Lieux publics (Photon/OSM) | Fond de carte à choisir ; position en direct = avis juridique | Hors pilote |
