@@ -1,0 +1,91 @@
+01 | PARCOURS 1 · ACCÈS AU FOYER | Télécharger Mooveee et créer son compte | Marc installe l'app librement, sans invitation. Téléphone et courriel vérifiés : son foyer reste privé. | écrans: 2
+02 | PARCOURS 1 · ACCÈS AU FOYER | Créer le foyer et choisir les responsables | Marc crée le foyer et invite Julie comme co-responsable. Chacun a des droits explicites. | écrans: 2
+03 | PARCOURS 1 · ACCÈS AU FOYER | Julie accepte de rejoindre le foyer | Nouveau : la co-responsable valide elle-même son entrée et voit les droits qu'on lui propose. | écrans: 2
+04 | PARCOURS 1 · ACCÈS AU FOYER | Créer une fiche enfant minimale | Prénom, activité, besoin de siège. Rien de médical, rien de visible hors des trajets concernés. | écrans: 2
+05 | PARCOURS 1 · ACCÈS AU FOYER | Remplir le calendrier du foyer | Marc ajoute les activités de la semaine. Pour chaque aller et retour, le foyer note qui s'en charge. | écrans: 2
+06 | PARCOURS 1 · ACCÈS AU FOYER | Désigner les adultes autorisés | Qui peut recevoir Emma ? Le foyer décide, trajet par trajet. Mamie Josée devient adulte de secours. | écrans: 2
+07 | PARCOURS 1 · ACCÈS AU FOYER | Organiser son foyer, même seul | Rappels, qui conduit, prochain trajet : Mooveee est utile dès le premier jour, sans autre famille dans l'app. | écrans: 2
+08 | PARCOURS 1 · ACCÈS AU FOYER | Rejoindre le cercle de son club | Quand le foyer n'a pas de solution, Marc entre le code du Tennis Club. Il voit ce que le cercle ouvre, et ce qu'il n'ouvre pas. | écrans: 2
+09 | PARCOURS 1 · ACCÈS AU FOYER | Le club valide l'accès de Marc | Anne, gestionnaire du Tennis Club, confirme que Marc est bien parent d'une élève. Elle ne voit aucun trajet. | écrans: 2
+10 | PARCOURS 1 · ACCÈS AU FOYER | Choisir ses cercles : club et quartier | Marc active le cercle officiel du club et le cercle de son quartier. Il voit toujours où il cherche. | écrans: 2
+11 | PARCOURS 1 · ACCÈS AU FOYER | Créer un cercle de quartier | Nouveau : sans invitation d'un club, un parent crée un cercle pour ses voisins et les invite par lien ou QR. | écrans: 2
+12 | PARCOURS 1 · ACCÈS AU FOYER | Régler confidentialité, localisation et micro | Carte approximative, position en direct coupée, micro demandé seulement au premier usage du mode vocal. | écrans: 2
+13 | PARCOURS 2 · BESOIN & RECHERCHE | L'accueil met en avant le prochain trajet | L'accueil part de la prochaine activité. L'aller et le retour sont deux trajets suivis séparément. | écrans: 2
+14 | PARCOURS 2 · BESOIN & RECHERCHE | Dicter son besoin en une phrase | Marc parle comme à un ami. Mooveee transcrit en direct, sans rien publier. | écrans: 2
+15 | PARCOURS 2 · BESOIN & RECHERCHE | Relire ce que Mooveee a compris | Chaque valeur déduite est surlignée. Ce qui est incertain est demandé, jamais deviné. | écrans: 2
+16 | PARCOURS 2 · BESOIN & RECHERCHE | Transformer la demande dictée en fiche anonymisée | Ce que Marc a dit reste chez lui. Les autres familles voient une fiche neutre : « Enfant 1 », des zones et des horaires. | écrans: 2
+17 | PARCOURS 2 · BESOIN & RECHERCHE | Traiter les préférences dites à l'oral | Marc a ajouté « une conductrice, quelqu'un que je connais ». Mooveee les range en critères privés, chacun avec sa règle. | écrans: 2
+18 | PARCOURS 2 · BESOIN & RECHERCHE | Choisir où chercher : club, quartier ou les deux | La demande dictée précisait « au club ou dans le quartier ». Marc confirme le périmètre avant toute diffusion. | écrans: 2
+19 | PARCOURS 2 · BESOIN & RECHERCHE | Sans la voix : choisir le sens du trajet | Le même besoin, au doigt. Cocher aller et retour prépare deux demandes liées, pas une réservation unique. | écrans: 2
+20 | PARCOURS 2 · BESOIN & RECHERCHE | Sélectionner les enfants concernés | Seuls les enfants du foyer apparaissent. Léo a natation à la même heure, ailleurs. | écrans: 2
+21 | PARCOURS 2 · BESOIN & RECHERCHE | Décider si la fratrie voyage ensemble | Si Marc ajoute Léo : destinations différentes, donc deux demandes liées plutôt qu'un seul trajet. | écrans: 2
+22 | PARCOURS 2 · BESOIN & RECHERCHE | Définir une fenêtre horaire réaliste | Sortie de garderie à 16 h 30, arrivée avant 16 h 50 : dix minutes de marge avant le cours. | écrans: 2
+23 | PARCOURS 2 · BESOIN & RECHERCHE | Choisir des points de rendez-vous clairs | Départ : sortie de la garderie. Arrivée : accueil du club. Des lieux publics, nommés précisément. | écrans: 2
+24 | PARCOURS 2 · BESOIN & RECHERCHE | Trajet direct ou relais | Direct par défaut. Un relais n'est possible qu'avec un adulte nommé à chaque bout. | écrans: 2
+25 | PARCOURS 2 · BESOIN & RECHERCHE | Vérifier les demandes avant publication | Un seul écran pour relire l'aller et le retour, et savoir exactement qui les verra. | écrans: 2
+26 | PARCOURS 2 · BESOIN & RECHERCHE | Suivre une recherche en cours | Mooveee cherche dans les deux cercles. L'aller trouve vite, le retour pas encore. | écrans: 2
+27 | PARCOURS 2 · BESOIN & RECHERCHE | Lire le macaron de compatibilité | Deux axes : détour et écart horaire. Au-delà de 15 minutes d'écart, la piste est exclue, quel que soit le détour. | écrans: 2
+28 | PARCOURS 2 · BESOIN & RECHERCHE | Explorer carte et liste sans exposer le domicile | Les repères sont arrondis : on voit une zone, jamais une adresse. La liste montre les mêmes résultats. | écrans: 2
+29 | PARCOURS 2 · BESOIN & RECHERCHE | Ouvrir le détail d'une possibilité | Sophie fait déjà ce trajet avec son propre enfant. Elle a une place et un rehausseur. | écrans: 2
+30 | PARCOURS 2 · BESOIN & RECHERCHE | Retour : aucun résultat dans le club | Personne au club ne fait le retour vers le quartier. Mooveee propose des pistes, sans changer la demande. | écrans: 2
+31 | PARCOURS 2 · BESOIN & RECHERCHE | Demander de l'aide au cercle, à la voix | Marc dicte un message court. Mooveee retire le détail privé avant l'envoi. | écrans: 2
+32 | PARCOURS 2 · BESOIN & RECHERCHE | Recevoir une réponse du cercle | Thomas, un voisin, rentre du même cours vers le quartier. Sa réponse devient une piste, pas une réservation. | écrans: 2
+33 | PARCOURS 3 · PROPOSER UNE PLACE | Sophie dicte son offre | Sophie fait déjà le trajet. Elle le dit en une phrase ; Mooveee prépare une offre qu'elle relira. | écrans: 2
+34 | PARCOURS 3 · PROPOSER UNE PLACE | Publier volontairement un trajet | Sophie choisit le trajet, la période et le cercle. Son calendrier reste privé. | écrans: 2
+35 | PARCOURS 3 · PROPOSER UNE PLACE | Déclarer places et siège adapté | Une place utilisable, pas seulement libre : rehausseur fourni et installé par Sophie. | écrans: 2
+36 | PARCOURS 3 · PROPOSER UNE PLACE | Vérifier ce que les familles verront | Aperçu exact de l'offre côté parent : zone de départ, horaire et le prénom d'usage de Sophie, sans aucun prénom d'enfant. | écrans: 2
+37 | PARCOURS 3 · PROPOSER UNE PLACE | Recevoir une demande côté conducteur | Sophie voit juste assez pour décider : un enfant, un horaire compatible, un besoin de siège. | écrans: 2
+38 | PARCOURS 3 · PROPOSER UNE PLACE | Accepter, demander une précision ou refuser | Trois réponses distinctes. Un oui ouvre la discussion, il ne réserve rien. | écrans: 2
+39 | PARCOURS 3 · PROPOSER UNE PLACE | Demander l'ouverture du contact | Marc demande à Sophie d'échanger. Les coordonnées restent cachées tant qu'elle n'a pas accepté. | écrans: 2
+40 | PARCOURS 3 · PROPOSER UNE PLACE | Accepter ou refuser le contact | Sophie choisit le canal : chat Mooveee, et son téléphone si elle le souhaite. | écrans: 2
+41 | PARCOURS 3 · PROPOSER UNE PLACE | Continuer après un refus ou un silence | Si Sophie ne répond pas à temps, la demande expire proprement et la recherche reprend. | écrans: 2
+42 | PARCOURS 3 · PROPOSER UNE PLACE | Discuter, puis revenir à l'accord | Marc et Sophie se mettent d'accord dans le chat. Le récapitulatif dans Mooveee reste la seule version de référence. | écrans: 2
+43 | PARCOURS 3 · PROPOSER UNE PLACE | Construire la proposition structurée | Chaque étape a un adulte responsable : la garderie confie Emma, Sophie la conduit, le moniteur l'accueille. | écrans: 2
+44 | PARCOURS 3 · PROPOSER UNE PLACE | Relire le même récapitulatif des deux côtés | Marc et Sophie valident exactement la même version. Une modification annule les accords concernés. | écrans: 2
+45 | PARCOURS 3 · PROPOSER UNE PLACE | Finaliser la réservation | La place est rebloquée au moment de réserver. Les deux foyers reçoivent la confirmation. | écrans: 2
+46 | PARCOURS 3 · PROPOSER UNE PLACE | Gérer un conflit de place ou une expiration | Si la place part ailleurs avant la réservation, aucune fausse confirmation : la demande revient en recherche. | écrans: 2
+47 | PARCOURS 3 · PROPOSER UNE PLACE | Participer aux frais du trajet | Nouveau : la participation suit l'indemnité kilométrique belge. Sophie reçoit des Mooves, jamais d'argent liquide. | écrans: 2
+48 | PARCOURS 4 · JOUR DU TRAJET | Ouvrir la fiche du jour | Jeudi 26 novembre. Aller avec Sophie, retour avec Thomas : deux trajets, deux responsables. | écrans: 2
+49 | PARCOURS 4 · JOUR DU TRAJET | Arriver au rendez-vous | Sophie arrive à la garderie. Elle se déclare présente ; Emma est encore sous la garde de l'école. | écrans: 2
+50 | PARCOURS 4 · JOUR DU TRAJET | Confirmer la prise en charge | La garderie confie Emma à Sophie, autorisée par Marc auprès de l'école. Le responsable change à cet instant. | écrans: 2
+51 | PARCOURS 4 · JOUR DU TRAJET | Partager sa progression (facultatif) | Sophie peut partager sa position pendant ce seul trajet. Elle peut refuser sans rien annuler. | écrans: 2
+52 | PARCOURS 4 · JOUR DU TRAJET | Suivre l'itinéraire convenu | Les points exacts sont visibles par les adultes du trajet. Tout changement de lieu passe par un nouvel accord. | écrans: 2
+53 | PARCOURS 4 · JOUR DU TRAJET | Le QR, une aide et pas une preuve | À la remise, un code temporaire évite les erreurs de saisie. La confirmation humaine reste obligatoire. | écrans: 2
+54 | PARCOURS 4 · JOUR DU TRAJET | Arriver au club et confier Emma | 16 h 50 : Sophie confie Emma au moniteur. Le trajet aller se termine, le cours peut commencer. | écrans: 2
+55 | PARCOURS 4 · JOUR DU TRAJET | Le conducteur n'est pas là | 16 h 40, pas de Sophie. Emma reste à la garderie : rien ne change de mains sans quelqu'un pour la recevoir. | écrans: 2
+56 | PARCOURS 4 · JOUR DU TRAJET | Annoncer un retard hors marge, à la voix | Sophie conduit : elle annonce son retard sans toucher l'écran. +15 min, c'est au-delà des 10 min de marge. | écrans: 2
+57 | PARCOURS 4 · JOUR DU TRAJET | Retour : récupérer Emma au club | 18 h 05 : le moniteur confie Emma et Nora à Thomas. Le retour commence. | écrans: 2
+58 | PARCOURS 4 · JOUR DU TRAJET | Recevoir Emma à la maison | 18 h 20 : Thomas déclare la remise, Julie confirme la réception. Le trajet se clôt à ce moment. | écrans: 2
+59 | PARCOURS 4 · JOUR DU TRAJET | Le receveur est absent | Personne à la maison. Emma reste avec Thomas tant qu'un adulte autorisé ne la reçoit pas. | écrans: 2
+60 | PARCOURS 4 · JOUR DU TRAJET | Annuler avant la prise en charge (conducteur) | Sophie a un empêchement à midi. Emma n'est pas encore avec elle : l'annulation est simple et la place est libérée. | écrans: 2
+61 | PARCOURS 4 · JOUR DU TRAJET | Annuler côté parent : Emma est malade | Nouveau : 7 h 45, Emma a de la fièvre. Marc annule l'aller et le retour ; Sophie et Thomas sont prévenus. | écrans: 2
+62 | PARCOURS 4 · JOUR DU TRAJET | Panne ou urgence après la prise en charge | Emma est déjà à bord. Pas de bouton « Annuler » : on ouvre un incident et on garde le responsable. | écrans: 2
+63 | PARCOURS 4 · JOUR DU TRAJET | Continuer sans réseau ni batterie | La fiche du trajet est chargée avant le départ. Sans réseau, les appels et le plan B restent accessibles. | écrans: 2
+64 | PARCOURS 4 · JOUR DU TRAJET | Clore la journée et son journal | Une chronologie de qui a déclaré quoi. Un désaccord ouvre une correction traçable. | écrans: 2
+65 | PARCOURS 4 · JOUR DU TRAJET | Signaler un incident et bloquer | Depuis n'importe quelle fiche : sécurité, mauvaise remise, comportement. Le signalement est confidentiel. | écrans: 2
+66 | PARCOURS 5 · AJUSTER & RÉPÉTER | Proposer un changement essentiel | Pour le jeudi 3 décembre, Sophie propose 16 h 35 et la sortie rue de l'Église. L'ancien plan reste valable. | écrans: 2
+67 | PARCOURS 5 · AJUSTER & RÉPÉTER | Comparer et accepter la nouvelle version | Les différences sont surlignées en texte, pas seulement en couleur. Marc accepte en connaissance de cause. | écrans: 2
+68 | PARCOURS 5 · AJUSTER & RÉPÉTER | Refuser sans perdre le plan | Variante : Marc trouve la marge trop courte et refuse. Le 16 h 30 initial reste en vigueur. | écrans: 2
+69 | PARCOURS 5 · AJUSTER & RÉPÉTER | Petit retard dans la marge, à la voix | Sophie annonce 5 minutes de retard. Arrivée 16 h 55, toujours avant le cours : pas de nouvel accord nécessaire. | écrans: 2
+70 | PARCOURS 5 · AJUSTER & RÉPÉTER | Proposer de garder un lien | Après trois trajets réussis avec Sophie, Marc propose un lien. La confiance se construit trajet après trajet. | écrans: 2
+71 | PARCOURS 5 · AJUSTER & RÉPÉTER | Accepter le lien sans rien réserver | Sophie accepte. Leurs futures demandes se trouveront plus vite, mais chacune restera à accepter. | écrans: 2
+72 | PARCOURS 5 · AJUSTER & RÉPÉTER | Retirer un lien ou bloquer | Retirer le lien et bloquer sont deux choix séparés. Un trajet déjà réservé est traité à part. | écrans: 2
+73 | PARCOURS 5 · AJUSTER & RÉPÉTER | Créer une série à la voix | Après le trajet du 26 novembre : « tous les jeudis jusqu'aux vacances de Noël ». Mooveee liste trois dates et exclut les congés. | écrans: 2
+74 | PARCOURS 5 · AJUSTER & RÉPÉTER | Accepter les dates d'une série | Sophie accepte les trois dates d'un coup, parce que la liste est complète et explicite. | écrans: 2
+75 | PARCOURS 5 · AJUSTER & RÉPÉTER | Modifier une seule date | Le 10 décembre, Emma a un tournoi : Marc ne touche qu'à cette date. | écrans: 2
+76 | PARCOURS 5 · AJUSTER & RÉPÉTER | Modifier ou arrêter les dates futures | Après le 3 décembre, Marc veut changer l'heure des dates restantes. L'écran montre exactement les dates touchées. | écrans: 2
+77 | PARCOURS 5 · AJUSTER & RÉPÉTER | Fin de saison : tout arrêter proprement | Nouveau : en juin, Emma arrête le tennis. Séries, offres et accès au cercle se ferment sans rien oublier. | écrans: 2
+78 | PARCOURS 6 · VIE DU CERCLE | Relier le club et le quartier | Anne propose de relier les deux cercles, pour que les familles membres d'un seul voient aussi les pistes de l'autre. | écrans: 2
+79 | PARCOURS 6 · VIE DU CERCLE | Voir d'où vient une possibilité | Chaque résultat affiche son cercle d'origine en toutes lettres, pas seulement par une couleur. | écrans: 2
+80 | PARCOURS 6 · VIE DU CERCLE | Demande urgente ciblée, à la voix | Thomas est malade à 16 h. Marc dicte une demande urgente pour le retour de 18 h 05. | écrans: 2
+81 | PARCOURS 6 · VIE DU CERCLE | Modérer le cercle et suspendre un accès | Un membre est signalé. Anne suspend les nouvelles demandes, sans toucher aux trajets en cours. | écrans: 2
+82 | PARCOURS 6 · VIE DU CERCLE | Consulter ses Mooves | Un solde lisible, chaque mouvement daté et expliqué. Aucun classement entre parents. | écrans: 2
+83 | PARCOURS 6 · VIE DU CERCLE | Être créditée après le trajet | Sophie reçoit ses 25 Mooves quand la remise au club est confirmée, pas avant. | écrans: 2
+84 | PARCOURS 6 · VIE DU CERCLE | Solde insuffisant | Si le solde ne couvre plus la participation, Marc voit le montant exact avant de payer. | écrans: 2
+85 | PARCOURS 6 · VIE DU CERCLE | Convertir ses Mooves en bon | Sophie échange ses Mooves contre un bon chez un partenaire local. Jamais de retrait en argent. | écrans: 2
+86 | PARCOURS 6 · VIE DU CERCLE | Comprendre l'état d'une notification | Envoyé, reçu, lu : trois états techniques, aucun ne vaut accord. | écrans: 2
+87 | PARCOURS 6 · VIE DU CERCLE | Le mode accessible, voix comprise | Grands boutons, contraste, lecteur d'écran, et la voix pour tout dire sans taper. | écrans: 2
+88 | PARCOURS 6 · VIE DU CERCLE | Le tableau du gestionnaire de cercle | Anne voit membres, invitations et signalements. Aucune carte des domiciles, aucun trajet individuel non autorisé. | écrans: 2
+89 | PARCOURS 6 · VIE DU CERCLE | Mesurer l'impact collectif | Trajets partagés, kilomètres évités, CO₂ estimé : des tendances, jamais des personnes. | écrans: 2
+90 | PARCOURS 6 · VIE DU CERCLE | Gérer ses données et supprimer son compte | Voir, télécharger, retirer un consentement, supprimer. Les trajets en cours sont traités d'abord. | écrans: 2
+91 | PARCOURS 6 · VIE DU CERCLE | Se préparer sans compter sur les notifications | Si un message n'est pas lu, le plan B est à portée de pouce : appel, adulte de secours, autre piste. | écrans: 2
