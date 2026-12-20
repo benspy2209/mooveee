@@ -139,9 +139,9 @@ function AppHeader({ pathname }: { pathname: string }) {
   return (
     <header className="app-header sticky top-0 z-40">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3">
-        <span className="app-wordmark text-lg">
+        <Link to="/accueil" className="app-wordmark text-lg">
           Moov<em>eee</em>
-        </span>
+        </Link>
         <Link
           to="/notifications"
           aria-label={

@@ -95,8 +95,23 @@ function memberName(member: Member): string {
   return `${member.users.first_name}${member.users.last_name ? ` ${member.users.last_name}` : ''}`
 }
 
+// Lien depuis l'accueil « piste C » : ouvre directement un trajet, à la
+// bonne date. Paramètres facultatifs : sans eux, la page se comporte
+// exactement comme avant.
+interface SemaineSearch {
+  trajet?: string
+  jour?: string
+}
+
 export const Route = createFileRoute('/_authed/semaine')({
   component: SemainePage,
+  validateSearch: (search: Record<string, unknown>): SemaineSearch => ({
+    trajet: typeof search.trajet === 'string' ? search.trajet : undefined,
+    jour:
+      typeof search.jour === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(search.jour)
+        ? search.jour
+        : undefined,
+  }),
 })
 
 function SemainePage() {
@@ -133,7 +148,12 @@ function SemainePage() {
   // heure murale bruxelloise. La semaine reste la vue par défaut.
   const today = toBrusselsWallClock(new Date())
   const [vue, setVue] = useState<Vue>('semaine')
-  const [ancre, setAncre] = useState<WallClock>({ ...today, hh: 0, mm: 0 })
+  const { jour: jourDemande } = Route.useSearch()
+  const [ancre, setAncre] = useState<WallClock>(() => {
+    if (!jourDemande) return { ...today, hh: 0, mm: 0 }
+    const [y, m, d] = jourDemande.split('-').map(Number)
+    return { y, m, d, hh: 0, mm: 0 }
+  })
   const plage = plageVue(vue, ancre)
   const weekStart = plage.debut
   const weekEnd = plage.fin
@@ -642,7 +662,10 @@ function WeekScreen({
   onChanged: () => void
   onTripPatched: (tripId: string, patch: Partial<Trip>) => void
 }) {
-  const [selectedTripId, setSelectedTripId] = useState<string | null>(null)
+  const { trajet: trajetDemande } = Route.useSearch()
+  const [selectedTripId, setSelectedTripId] = useState<string | null>(
+    trajetDemande ?? null,
+  )
   const [generating, setGenerating] = useState(false)
   const [horizonDays, setHorizonDays] = useState(DEFAULT_HORIZON_DAYS)
   const [generationProgress, setGenerationProgress] = useState<{

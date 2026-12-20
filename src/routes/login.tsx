@@ -26,7 +26,7 @@ function LoginPage() {
   // page de connexion n'a plus de raison d'être, direction le foyer.
   if (!loading && session) {
     // Même règle qu'à la racine : une invitation en attente mène aux hubs.
-    return <Navigate to={readInvitation() ? '/hubs' : '/foyer'} />
+    return <Navigate to={readInvitation() ? '/hubs' : '/accueil'} />
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
