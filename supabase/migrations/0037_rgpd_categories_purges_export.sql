@@ -31,7 +31,10 @@ alter table reports drop constraint if exists reports_category_fermee;
 alter table reports add constraint reports_category_fermee
   check (category in (
     'securite_enfant', 'mauvaise_remise', 'statut_errone',
-    'comportement_adulte', 'autre'
+    'comportement_adulte', 'autre',
+    -- Planche 90 : demande d'effacement (art. 17), exécutée par
+    -- l'opérateur avec erase_user (0021), jamais automatiquement.
+    'suppression_compte'
   )) not valid;
 
 alter table reports drop constraint if exists reports_body_longueur;

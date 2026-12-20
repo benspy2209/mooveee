@@ -250,7 +250,9 @@ function SignalerPage() {
                 >
                   <span>
                     {CATEGORIES.find((c) => c.value === s.category)?.label ??
-                      s.category}
+                      (s.category === 'suppression_compte'
+                        ? 'Suppression du compte'
+                        : s.category)}
                     <span className="block text-xs text-gray-500">
                       {new Date(s.created_at).toLocaleString('fr-BE', {
                         timeZone: 'Europe/Brussels',
