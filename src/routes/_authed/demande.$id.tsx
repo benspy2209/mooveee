@@ -949,6 +949,11 @@ function FormulaireProposition({
           onChange={(e) => setUrgence(e.target.value)}
           className={champ}
         />
+        {/* Dossier RGPD du 15/12 : un adulte et un moyen de le joindre,
+            jamais d'information médicale (art. 9). */}
+        <span className="mt-1 block text-xs font-normal text-gray-500">
+          Un adulte à joindre et comment. Aucune information médicale.
+        </span>
       </label>
       <label className="block text-sm font-medium text-gray-700">
         Note (facultatif)
