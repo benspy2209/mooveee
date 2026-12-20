@@ -199,7 +199,14 @@ Reste, dans l'ordre :
 2. **Ben** : compléter les `[À COMPLÉTER]` du questionnaire pilote et répondre à
    Stéphane avant le RDV 21-23/12.
 3. **Stéphane** : répondre aux 5 questions de la boucle (les choix provisoires
-   ci-dessus changent alors) ; trancher la demande urgente.
+   ci-dessus changent alors) ; trancher la demande urgente ; et surtout
+   **le moment où les Mooves sont attribués** (planche 83 : à la remise
+   confirmée, pas à la réservation). Ce choix débloque un vrai trou P0 relevé
+   dans `docs/15` : un parent ne peut pas annuler une place déjà réservée
+   (planche 61, `withdraw_trip_request` refuse le statut `accepte`), et
+   l'annulation par le conducteur ne reprend pas les Mooves (planche 60).
+   Autres écarts de `docs/15` : accepter toute une série en un geste (74),
+   seuil d'écart 15 min du deck contre 90 min dans le code (27).
 4. **Ben, puis code** : notifications push PWA (clés VAPID + fonction Edge à
    déployer) et e-mail (compte Brevo SMTP) ; démo en ligne (projet Supabase
    séparé à créer). Je ne code pas sans pouvoir tester de bout en bout.
