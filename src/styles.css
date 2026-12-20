@@ -7,25 +7,44 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --sea-ink: #173a40;
-  --sea-ink-soft: #416166;
-  --lagoon: #4fb8b2;
-  --lagoon-deep: #328f97;
-  --palm: #2f6a4a;
-  --sand: #e7f0e8;
-  --foam: #f3faf5;
-  --surface: rgba(255, 255, 255, 0.74);
-  --surface-strong: rgba(255, 255, 255, 0.9);
-  --line: rgba(23, 58, 64, 0.14);
-  --inset-glint: rgba(255, 255, 255, 0.82);
-  --kicker: rgba(47, 106, 74, 0.9);
-  --bg-base: #e7f3ec;
-  --header-bg: rgba(251, 255, 248, 0.84);
-  --chip-bg: rgba(255, 255, 255, 0.8);
-  --chip-line: rgba(47, 106, 74, 0.18);
-  --link-bg-hover: rgba(255, 255, 255, 0.9);
-  --hero-a: rgba(79, 184, 178, 0.36);
-  --hero-b: rgba(47, 106, 74, 0.2);
+  /* Identité visuelle de Stéphane (maquettes C et V3, décembre 2026).
+     Couleurs relevées au pixel dans les maquettes. Les anciens noms de
+     variables sont gardés : tout l'existant prend le nouveau thème. */
+  --forest: #0e4c3f;
+  --forest-deep: #0b3d33;
+  --creme: #fbf3e6;
+  --carte: #fffcf6;
+  --bordure: #ebdfd1;
+  --turquoise: #0ab0a5;
+  --turquoise-deep: #07867e;
+  --menthe: #dff1e6;
+  --menthe-forte: #bfe5cb;
+  --peche: #fcddd1;
+  --peche-douce: #fcefe2;
+  --valide: #2d9e5a;
+  --soleil: #f6b52e;
+  --lavande: #e3daf5;
+  --violet: #8562c5;
+
+  --sea-ink: var(--forest);
+  --sea-ink-soft: #5b6e66;
+  --lagoon: var(--turquoise);
+  --lagoon-deep: var(--turquoise-deep);
+  --palm: var(--valide);
+  --sand: var(--creme);
+  --foam: var(--creme);
+  --surface: var(--carte);
+  --surface-strong: var(--carte);
+  --line: var(--bordure);
+  --inset-glint: rgba(255, 255, 255, 0.9);
+  --kicker: var(--valide);
+  --bg-base: var(--creme);
+  --header-bg: var(--forest);
+  --chip-bg: var(--menthe);
+  --chip-line: var(--menthe-forte);
+  --link-bg-hover: var(--menthe-forte);
+  --hero-a: transparent;
+  --hero-b: transparent;
 
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
@@ -117,8 +136,23 @@
   --sidebar-ring: oklch(0.442 0.017 285.786);
 }
 
+/* Gris de l'interface teintés vers le vert forêt des maquettes : tout
+   le texte « gray » de l'existant suit la nouvelle identité. */
+@theme {
+  --color-gray-50: #f8f3ea;
+  --color-gray-100: #f1eadf;
+  --color-gray-200: #e6dccf;
+  --color-gray-300: #d3cabd;
+  --color-gray-400: #9aa59f;
+  --color-gray-500: #6c7a74;
+  --color-gray-600: #566a62;
+  --color-gray-700: #3d5a50;
+  --color-gray-800: #1f4a3f;
+  --color-gray-900: #0e4c3f;
+}
+
 @theme inline {
-  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -167,53 +201,32 @@ body {
   margin: 0;
   color: var(--sea-ink);
   font-family: var(--font-sans);
-  background-color: var(--bg-base);
-  background:
-    radial-gradient(1100px 620px at -8% -10%, var(--hero-a), transparent 58%),
-    radial-gradient(1050px 620px at 112% -12%, var(--hero-b), transparent 62%),
-    radial-gradient(720px 380px at 50% 115%, rgba(79, 184, 178, 0.1), transparent 68%),
-    linear-gradient(180deg, color-mix(in oklab, var(--sand) 68%, white) 0%, var(--foam) 44%, var(--bg-base) 100%);
+  background: var(--creme);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  opacity: 0.28;
-  background:
-    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.8), transparent 34%),
-    radial-gradient(circle at 78% 26%, rgba(79, 184, 178, 0.2), transparent 42%),
-    radial-gradient(circle at 42% 82%, rgba(47, 106, 74, 0.14), transparent 36%);
+  content: none;
 }
 
 body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  opacity: 0.14;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(circle at 50% 30%, black, transparent 78%);
+  content: none;
 }
 
-a {
-  color: var(--lagoon-deep);
-  text-decoration-color: rgba(50, 143, 151, 0.4);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-}
-
-a:hover {
-  color: #246f76;
+/* Dans la couche de base : sinon cette règle, hors couche, l'emporte
+   sur les classes utilitaires (text-white…) posées sur un lien. */
+@layer base {
+  a {
+    color: var(--turquoise-deep);
+    text-decoration-color: rgba(7, 134, 126, 0.4);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+  a:hover {
+    color: var(--forest);
+  }
 }
 
 code {
@@ -246,25 +259,21 @@ pre code {
 }
 
 .display-title {
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  color: var(--forest);
+  letter-spacing: -0.015em;
 }
 
 .island-shell {
-  border: 1px solid var(--line);
-  background: linear-gradient(165deg, var(--surface-strong), var(--surface));
-  box-shadow:
-    0 1px 0 var(--inset-glint) inset,
-    0 22px 44px rgba(30, 90, 72, 0.1),
-    0 6px 18px rgba(23, 58, 64, 0.08);
-  backdrop-filter: blur(4px);
+  border: 1.5px solid var(--bordure);
+  background: var(--carte);
+  box-shadow: 0 2px 0 rgba(235, 223, 209, 0.7);
 }
 
 .feature-card {
-  background: linear-gradient(165deg, color-mix(in oklab, var(--surface-strong) 93%, white 7%), var(--surface));
-  box-shadow:
-    0 1px 0 var(--inset-glint) inset,
-    0 18px 34px rgba(30, 90, 72, 0.1),
-    0 4px 14px rgba(23, 58, 64, 0.06);
+  background: var(--carte);
+  box-shadow: 0 2px 0 rgba(235, 223, 209, 0.7);
 }
 
 .feature-card:hover {
@@ -275,7 +284,10 @@ pre code {
 button,
 .island-shell,
 a {
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease,
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
     transform 180ms ease;
   -webkit-tap-highlight-color: transparent;
 }
@@ -298,11 +310,13 @@ a:where(.block.rounded-md):active {
 }
 
 .island-kicker {
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  display: inline-block;
+  border-radius: 999px;
+  background: var(--menthe-forte);
+  padding: 2px 12px;
   font-weight: 700;
-  font-size: 0.69rem;
-  color: var(--kicker);
+  font-size: 0.75rem;
+  color: var(--forest);
 }
 
 .nav-link {
@@ -356,22 +370,52 @@ a:where(.block.rounded-md):active {
 /* ——— Shell applicatif : chrome translucide, le contenu défile dessous ——— */
 
 .app-header {
-  border-bottom: 1px solid var(--line);
-  background: color-mix(in oklab, var(--header-bg) 88%, transparent 12%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  position: sticky;
+  background: var(--forest);
+  color: #fff;
+}
+/* Bord ondulé sous l'en-tête (maquettes C et V3). */
+.app-header::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: 14px;
+  pointer-events: none;
+  background: no-repeat center top / 100% 100%
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 14' preserveAspectRatio='none'%3E%3Cpath d='M0 0h400v6c-40 8-80 8-120 3S200 0 160 4 80 14 40 10 0 4 0 4z' fill='%230e4c3f'/%3E%3C/svg%3E");
 }
 
 .app-wordmark {
-  font-family: 'Fraunces', Georgia, serif;
-  font-weight: 700;
-  color: var(--sea-ink);
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--forest);
+  text-decoration: none;
   letter-spacing: -0.01em;
+  padding-right: 0.6em;
+}
+/* Sur l'en-tête vert, le logo passe en blanc (maquettes). */
+.app-header .app-wordmark {
+  color: #fff;
+}
+/* Les petits traits jaunes du logo. */
+.app-wordmark::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -0.25em;
+  width: 0.58em;
+  height: 0.58em;
+  background: no-repeat center / contain
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cg stroke='%23f6b52e' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 6 2 1'/%3E%3Cpath d='M7 8l4-4'/%3E%3Cpath d='M8 12h5'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .app-wordmark em {
-  font-style: italic;
-  color: var(--lagoon-deep);
+  font-style: normal;
+  color: inherit;
 }
 
 .app-tabbar {
@@ -379,10 +423,8 @@ a:where(.block.rounded-md):active {
   inset-inline: 0;
   bottom: 0;
   z-index: 40;
-  border-top: 1px solid var(--line);
-  background: color-mix(in oklab, var(--header-bg) 90%, transparent 10%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  border-top: 1.5px solid var(--bordure);
+  background: var(--carte);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -401,31 +443,30 @@ a:where(.block.rounded-md):active {
   border: 1px solid transparent;
   border-radius: 999px;
   padding: 4px 14px;
-  transition: background-color 180ms ease, border-color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
 }
 
 .tab-item.is-active {
-  color: var(--lagoon-deep);
+  color: var(--forest);
 }
 
 .tab-item.is-active .tab-glyph {
-  background: var(--chip-bg);
-  border-color: var(--chip-line);
+  background: var(--menthe);
+  border-color: var(--menthe-forte);
 }
 
 .btn-lagoon {
   color: #fff;
-  background: linear-gradient(150deg, var(--lagoon) 0%, var(--lagoon-deep) 100%);
-  border-radius: 999px;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.35) inset,
-    0 10px 22px rgba(50, 143, 151, 0.32);
+  background: var(--turquoise);
+  border-radius: 18px;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--turquoise-deep);
 }
 
 .btn-lagoon:hover {
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.35) inset,
-    0 12px 26px rgba(50, 143, 151, 0.42);
+  background: #0bbdb1;
 }
 
 .btn-lagoon:disabled {
@@ -434,30 +475,31 @@ a:where(.block.rounded-md):active {
 }
 
 .field-lagoon {
-  border: 1px solid var(--line);
-  background: var(--surface-strong);
+  border: 1.5px solid var(--bordure);
+  background: #fff;
   border-radius: 14px;
-  color: var(--sea-ink);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  color: var(--forest);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .field-lagoon:focus {
   outline: none;
-  border-color: var(--lagoon-deep);
-  box-shadow: 0 0 0 3px rgba(79, 184, 178, 0.25);
+  border-color: var(--turquoise);
+  box-shadow: 0 0 0 3px rgba(10, 176, 165, 0.22);
 }
 
 .btn-ghost {
-  border: 1px solid var(--chip-line);
-  background: var(--chip-bg);
-  color: var(--lagoon-deep);
-  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background: var(--menthe);
+  color: var(--forest);
+  border-radius: 16px;
   font-weight: 600;
 }
 
 .btn-ghost:hover {
-  background: var(--link-bg-hover);
-  border-color: color-mix(in oklab, var(--lagoon-deep) 40%, var(--chip-line));
+  background: var(--menthe-forte);
 }
 
 .btn-ghost:disabled {
@@ -476,16 +518,16 @@ a:where(.block.rounded-md):active {
   font-weight: 700;
   font-size: 0.85rem;
   color: #fff;
-  background: linear-gradient(150deg, var(--lagoon), var(--lagoon-deep));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset;
+  background: var(--violet);
+  box-shadow: 0 0 0 3px #fff;
 }
 
 .avatar-dot.alt-1 {
-  background: linear-gradient(150deg, #57b98a, var(--palm));
+  background: var(--turquoise);
 }
 
 .avatar-dot.alt-2 {
-  background: linear-gradient(150deg, #e8b04b, #c98a2e);
+  background: #f07b5c;
 }
 
 /* Fil de trajet (timeline origine→destination, réf. covoiturage) :
