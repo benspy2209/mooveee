@@ -1363,6 +1363,7 @@ export type Database = {
           dedup_key: string
           email_sent_at: string | null
           email_status: string
+          hub_id: string | null
           id: string
           kind: string
           request_id: string | null
@@ -1378,6 +1379,7 @@ export type Database = {
           dedup_key: string
           email_sent_at?: string | null
           email_status?: string
+          hub_id?: string | null
           id?: string
           kind: string
           request_id?: string | null
@@ -1392,6 +1394,7 @@ export type Database = {
           dedup_key?: string
           email_sent_at?: string | null
           email_status?: string
+          hub_id?: string | null
           id?: string
           kind?: string
           request_id?: string | null
@@ -1401,6 +1404,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "notifications_hub_id_fkey"
+            columns: ["hub_id"]
+            isOneToOne: false
+            referencedRelation: "hubs"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "notifications_request_id_fkey"
             columns: ["request_id"]
