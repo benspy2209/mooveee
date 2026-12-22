@@ -6,6 +6,7 @@ import {
   useState,
 } from 'react'
 import { supabase } from '@/lib/supabase'
+import { traduireErreurAuth } from '@/lib/erreurs-auth'
 
 import type { ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
@@ -37,11 +38,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
   const [profile, setProfile] = useState<UserProfile | null>(null)
-  // true au départ pour éviter une redirection /bienvenue avant la
-  // première lecture du profil.
-  const [profileLoading, setProfileLoading] = useState(true)
+  // Identifiant pour lequel le profil a été lu. Le chargement se DÉDUIT
+  // de l'écart avec la session courante, dans le même rendu : un état
+  // posé par un effet arrivait un rendu trop tard, la garde voyait
+  // « session sans profil » et renvoyait tout lien direct vers
+  // /bienvenue puis /foyer (retour de Stéphane, 22/12).
+  const [profileFor, setProfileFor] = useState<string | null>(null)
 
   const userId = session?.user.id ?? null
+  const profileLoading = userId !== null && profileFor !== userId
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -62,12 +67,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!userId) {
       setProfile(null)
-      setProfileLoading(false)
+      setProfileFor(null)
       return
     }
 
     let cancelled = false
-    setProfileLoading(true)
 
     supabase
       .from('users')
@@ -80,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           console.error('Lecture du profil impossible :', error.message)
         }
         setProfile(data ?? null)
-        setProfileLoading(false)
+        setProfileFor(userId)
       })
 
     return () => {
@@ -93,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email,
       options: { emailRedirectTo: window.location.origin },
     })
-    return { error: error?.message ?? null }
+    return { error: error ? traduireErreurAuth(error.message) : null }
   }, [])
 
   // Le même envoi signInWithOtp produit un lien ET un code à 6 chiffres
@@ -105,7 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       token,
       type: 'email',
     })
-    return { error: error?.message ?? null }
+    return { error: error ? traduireErreurAuth(error.message) : null }
   }, [])
 
   const createProfile = useCallback(

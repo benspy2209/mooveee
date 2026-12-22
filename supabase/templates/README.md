@@ -22,6 +22,18 @@ Deux causes, corrigées le 20/10/2026 :
    `src/routes/login.tsx`). Même avec le code dans l'email, la saisie était
    impossible. Aligné à **6**.
 
+## Premier email d'un nouveau compte (22/12/2026)
+
+Un compte qui n'existe pas encore reçoit le template « Confirm signup »
+(`mailer_templates_confirmation_content`), pas « Magic Link ». Il était
+resté celui de Supabase : « Confirm your email address », en anglais et
+sans code (retour de Stéphane du 22/12). Source : `confirmation.html`,
+sujet « Bienvenue sur Mooveee : votre code ». Posé en prod le 22/12 et
+vérifié par relecture de la config (le PATCH répond 200 avant que la
+lecture ne reflète la valeur : relire après quelques secondes). Pour le
+rejouer, ajouter au `body` ci-dessous :
+`mailer_subjects_confirmation` et `mailer_templates_confirmation_content`.
+
 ## Appliquer
 
 `SUPABASE_ACCESS_TOKEN` doit être dans l'environnement (jeton personnel

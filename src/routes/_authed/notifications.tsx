@@ -27,14 +27,21 @@ interface Notification {
   request_id: string | null
 }
 
-// Où mène une notification : le dossier de la demande, la fiche du
-// trajet, sinon la liste.
+// Où mène une notification : le dossier de la demande, la page des hubs
+// (adhésion, 0041), la fiche du trajet, sinon la liste.
 function Destination({ n }: { n: Notification }) {
   const classe = 'font-bold text-[var(--turquoise-deep)] underline'
   if (n.request_id && n.kind !== 'trajet_bientot') {
     return (
       <Link to="/demande/$id" params={{ id: n.request_id }} className={classe}>
         Voir
+      </Link>
+    )
+  }
+  if (n.kind.startsWith('adhesion_hub')) {
+    return (
+      <Link to="/hubs" className={classe}>
+        Voir le hub
       </Link>
     )
   }

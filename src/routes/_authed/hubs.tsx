@@ -2235,7 +2235,10 @@ function JoinHubForm({
       household_id: householdId,
     })
 
-    if (memberError) {
+    // 23505 : la demande existe déjà (double clic, deuxième essai). Ce
+    // n'est pas un échec pour le parent : on poursuit comme si elle
+    // venait de partir (retour de Stéphane, 22/12).
+    if (memberError && memberError.code !== '23505') {
       setError(memberError.message)
       setSubmitting(false)
       return
@@ -2249,7 +2252,7 @@ function JoinHubForm({
         pact_version: PACT_VERSION,
       })
 
-    if (pactError) {
+    if (pactError && pactError.code !== '23505') {
       setError(pactError.message)
       setSubmitting(false)
       return

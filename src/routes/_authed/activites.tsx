@@ -6,7 +6,11 @@ import { supabase } from '@/lib/supabase'
 import {
   DEFAULT_HORIZON_DAYS,
   MARGES_PAR_DEFAUT,
+  addDays,
+  fromBrusselsWallClock,
   generateTripsForHousehold,
+  toBrusselsWallClock,
+  weekdayOf,
 } from '@/lib/trips'
 import { PlaceField } from '@/components/PlaceField'
 import {
@@ -159,22 +163,26 @@ function nombreOuNull(valeur: string): number | null {
   return Number.isFinite(n) && n >= 0 ? n : null
 }
 
+// Heures saisies et affichées en heure BELGE, quel que soit le fuseau
+// de l'appareil. Avant le 22/12, un ordinateur réglé en UTC enregistrait
+// 14:34 comme 14:34 UTC, affiché 15:34 partout ailleurs (retour de
+// Stéphane) : seule la génération des trajets était en Europe/Brussels.
 function toTimeInput(iso: string | null): string {
   if (!iso) return ''
-  const d = new Date(iso)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  const w = toBrusselsWallClock(new Date(iso))
+  return `${String(w.hh).padStart(2, '0')}:${String(w.mm).padStart(2, '0')}`
 }
 
 function toDateInput(iso: string | null): string {
   if (!iso) return ''
-  const d = new Date(iso)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const w = toBrusselsWallClock(new Date(iso))
+  return `${w.y}-${String(w.m).padStart(2, '0')}-${String(w.d).padStart(2, '0')}`
 }
 
 function combine(dateStr: string, timeStr: string): Date {
-  const [year, month, day] = dateStr.split('-').map(Number)
-  const [hours, minutes] = timeStr.split(':').map(Number)
-  return new Date(year, month - 1, day, hours, minutes)
+  const [y, m, d] = dateStr.split('-').map(Number)
+  const [hh, mm] = timeStr.split(':').map(Number)
+  return fromBrusselsWallClock({ y, m, d, hh, mm })
 }
 
 // Prochaine date (aujourd'hui inclus) tombant sur l'un des jours cochés.
@@ -184,12 +192,12 @@ function nextAnchorDate(dayCodes: Array<string>): string {
   const jsDays = WEEKDAYS.filter((d) => dayCodes.includes(d.code)).map(
     (d) => d.jsDay,
   )
-  const d = new Date()
+  let d = toBrusselsWallClock(new Date())
   for (let i = 0; i < 7; i++) {
-    if (jsDays.includes(d.getDay())) break
-    d.setDate(d.getDate() + 1)
+    if (jsDays.includes(weekdayOf(d))) break
+    d = addDays(d, 1)
   }
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  return `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`
 }
 
 function describeActivity(activity: Activity): string {
@@ -207,6 +215,7 @@ function describeActivity(activity: Activity): string {
   if (activity.starts_at) {
     const d = new Date(activity.starts_at)
     const date = d.toLocaleDateString('fr-BE', {
+      timeZone: 'Europe/Brussels',
       weekday: 'long',
       day: 'numeric',
       month: 'long',
