@@ -1,59 +1,142 @@
-# PLAN — Branches A à E du guide (13/12/2026)
+# PLAN — Document unique de Stéphane (23/12/2026), étape 1
 
-Demande de Ben : « va au bout, ABCDE ». Source : `docs/12` (82 planches) et
-le guide « arborescence et index » de Stéphane. Branche C faite le 13/12
-(négociation, `docs/13`).
+Source : `docs/stephane-2026-12/Mooveee - Document unique FINAL pour Benjamin.pdf`.
+Il remplace tous les documents précédents de Stéphane. Son mode d'emploi :
+comparer au code, proposer un plan pour l'étape 1 seulement, coder après
+validation, tester, s'arrêter. Le plan précédent (branches A à E, 13/12) est
+terminé, il reste dans l'historique git.
 
-Chaque lot : migration testée en local (`supabase/tests/`), écran vérifié
-dans le navigateur sur la base locale, commit. Les migrations sont
-appliquées en prod par Ben, puis push.
+## 1. Comparaison avec le code (24/12, lecture du code + base prod)
 
-## Lot D — Jour du trajet (planches 38-52) — sécurité de l'enfant
+### Ce qui existe déjà (chapitre 4, « à ne pas casser »)
+Foyer seul, fiche enfant minimale, Qui voit quoi, export et suppression,
+adhésion par code ou lien + pacte, validation et suspension avec journal,
+publication avec aperçu, négociation numérotée (v2 qui ne remplace la v1
+qu'après accord), refus sans motif, jour J (journal, retard, 112, pas
+d'annulation après prise en charge), Mooves symétriques et privés. Tout est
+en place ; à revérifier après chaque lot.
 
-- [x] Journal d'événements par trajet, en ajout seul (52) : arrivée au
-      rendez-vous (39), prise en charge (41), remise déclarée et remise
-      confirmée par l'adulte qui reçoit (45), arrivée finale (47), retard
-      avec heure estimée (48, 58), absence (40, 46), incident (50),
-      correction tracée (52). Vérif : tests SQL des droits par rôle.
-- [x] Adulte responsable calculé à partir des événements (38, 41, 45).
-- [x] Interdiction d'annuler un trajet après une prise en charge sans
-      remise confirmée (50). Vérif : test SQL.
-- [x] Fiche du jour `/trajet/:id` pour le conducteur et les familles à
-      bord : récapitulatif réservé, contacts d'urgence, adulte
-      responsable, actions, chronologie (38). Copie hors ligne (51).
-- [x] Notifications des événements aux autres participants.
+### Étape 1, partie A : les 7 bugs bloquants sont confirmés dans le code
 
-## Lot A — Accès (planches 05, 06, 08)
+| Bug | Cause trouvée |
+|---|---|
+| Activité modifiée = 2 séries | La génération ne fait qu'ajouter (clé activité + sens + heure). Rien ne retire ni ne déplace l'ancienne série. En prod : Solfège a 2 séries d'aller, Tennis jusqu'à 4. |
+| Activité supprimée, trajets restent | `trips.activity_id on delete set null` : les trajets deviennent orphelins, restent publiés et réservables. |
+| `/invitation-foyer` renvoie au foyer | Après connexion, l'app va à `/accueil` sans regarder l'invitation au foyer ; et si l'invité a déjà un foyer, la carte d'acceptation ne s'affiche jamais. |
+| Redemander une place réservée, échéance après le départ | Aucun index n'empêche une nouvelle demande quand une est acceptée ; aucune vérification « trajet futur » ; l'échéance a un plancher `now()+30 min` qui dépasse le départ. |
+| 08:30 convenu, 08:35 ailleurs | L'heure convenue est dans la proposition seulement ; fiche, titres et notifications lisent l'heure du trajet. |
+| « Parking du club » pour le solfège | Le formulaire prend le premier hub du parent et son point par défaut, quelle que soit la destination. |
+| Messages techniques en anglais | Environ 90 endroits affichent le message brut de Supabase (doublons, droits, réseau). Ex. réel : réinviter le même e-mail au foyer → « duplicate key value… ». |
 
-- [x] Adultes autorisés par enfant, avec rôles demander / conduire /
-      recevoir, révocables (05). Utilisés dans la proposition.
-- [x] Journal des validations et retraits d'un hub (06).
-- [x] Écran « Qui voit quoi » (08).
+Partie B (fuseau, e-mail, liens directs, notification au responsable) :
+corrigée le 22/12, à retester en ligne par Stéphane.
 
-## Lot B — Besoin (planches 11-12, 15, 17, 22)
+### Parties C et D : toutes confirmées, sauf deux à préciser
+- Confirmés : trajet bientôt sans conducteur, « Personne n'est disponible »,
+  refus sans confirmation, champ adulte qui ressemble à une liste vide,
+  rehausseur absent chez le conducteur, « Domicile » sans zone, code au lieu
+  du nom du cercle, Mooves crédités à la réservation, déclarations acceptées
+  2 h avant, blocage à sens unique, invitation foyer qui laisse croire à un
+  e-mail, bandeaux qui restent, « en attente » ×3, trajets passés « À
+  organiser », « En discussion » au lieu de « À vous de répondre », activité
+  sans nom, « Proposer une place » vers 3 pages, « l'retour », « École »
+  présélectionné.
+- À préciser : l'écart d'une minute sur l'échéance (les deux écrans
+  formatent pareil, l'échéance est recalculée à l'ouverture de la
+  discussion : probablement une donnée périmée) ; « Trajets à venir » (le
+  libellé n'existe pas tel quel).
+- « hub » encore visible à environ 57 endroits, plus les textes de
+  notification en base. Fond crème et Poppins : déjà en place.
+- Qui a invité qui : seulement pour les invitations au foyer et les liens
+  de partage. Rien pour une entrée par code tapé.
+- Steftest : faisable avec le système de code d'accès existant (compte +
+  mot de passe fixe + secret `ACCESS_CODE_EMAILS` en prod).
 
-- [x] Demander pour plusieurs enfants, ensemble ou séparément, contrôle
-      des places (11-12).
-- [x] Un relais dans la proposition : lieu, heure, adulte nommé (15).
-- [x] Relecture avant publication d'un trajet : ce que verra le hub (17, 27).
-- [x] Recherche sans résultat : sorties claires (22).
+### Contradictions et risques
+1. **Trajet réservé quand l'activité change** : le document veut une
+   proposition de changement aux deux familles. Faisable avec la v2 de
+   négociation existante, mais c'est le point le plus délicat du lot.
+2. **Vacances scolaires** : rien n'existe. Il faut un calendrier (FWB ou
+   Flandre ? ils diffèrent) et l'exclusion à la génération. Le document en
+   parle en C (étape 1) et au chapitre 7 (étape 2, « garder une date »).
+3. **Mooves après le dépôt** : déplacer le crédit de la réservation vers
+   la remise déclarée par le conducteur (le document supprime la
+   confirmation par l'autre famille). Conforme à la Note d'arbitrage.
+4. **Page d'invitation lisible sans compte** : il faudrait une fonction
+   ouverte aux visiteurs anonymes, ce que 0038 avait évité exprès. Proposé :
+   afficher le nom du cercle et le trajet juste après la connexion.
+5. **Zone de départ** : aucune zone n'existe sur les foyers. Proposé :
+   afficher le point de rendez-vous s'il y en a un, sinon le code postal du
+   conducteur. Le code postal est déjà la zone floutée autorisée par
+   l'interdit 6, mais il devient visible du cercle : à valider.
+6. **Suppression des anciens trajets de Stéphane** : un des Solfège 08:35
+   est réservé. Il reste, conformément à « non réservés ».
+7. **Copie avant de commencer** : tag git facile ; la copie de la base prod
+   demande le mot de passe de la base ou un export depuis le tableau de
+   bord Supabase.
 
-## Lot E — Modifier et recommencer (planches 55-65, 69)
+## 2. Plan de l'étape 1 (en lots, chacun testé puis commité)
 
-- [x] Modification versionnée après réservation : l'ancien plan reste en
-      vigueur tant que la nouvelle version n'est pas approuvée par les
-      deux (55-57).
-- [x] Liens entre familles et blocage (59-61).
-- [x] Déplacer une seule date, arrêter les dates futures d'une série (64-65).
-- [x] Suspendre les nouvelles demandes d'un membre du hub (69).
+Chaque lot : test SQL en local (`supabase/tests/`) et/ou test unitaire,
+écran vérifié sur le build de prod local, commit. Migrations à partir de
+0042, appliquées en prod après le feu vert de Ben.
 
-## Exclu, avec la raison
+**Lot 0 — Sauvegarde.** Tag git `avant-etape-1`, export de la base prod.
+Vérif : tag poussé, fichier d'export présent.
 
-- 16, 75 voix ; 42, 44, 76, 77 QR et suivi en direct : avis juridique
-  requis (interdit n° 6, transferts).
-- 19 macaron : abandonné le 15/08 (décision de Ben).
-- 20, 43 carte : fournisseur de fond de carte à choisir.
-- 07, 66, 67 hubs de proximité et liens entre hubs : gelés (CLAUDE.md, v4 §6).
-- 02 vérification du téléphone : demande un fournisseur de SMS.
-- 23, 68 demande diffusée au hub : à cadrer (risque de sur-sollicitation).
-- 72, 73 achat de Mooves, bons d'achat : interdits n° 1 et 2.
+**Lot 1 — Activités sans doublon (0042).**
+- Fonction `reschedule_activity_series` : supprime les trajets futurs sans
+  autre famille, régénère, laisse le passé intact ; pour un trajet
+  réservé, crée une proposition de changement (v2) aux deux familles.
+- Fonction `delete_activity` : retire les trajets futurs ; si une autre
+  famille est réservée, l'écran le dit avant, puis elle est prévenue.
+- Nettoyage des doublons déjà en base (trajets futurs non réservés en
+  dehors de l'heure actuelle de l'activité), dont ceux de Stéphane.
+- Vérif : changer l'heure → un trajet par sens et par jour ; supprimer →
+  rien dans le calendrier ni dans le cercle.
+
+**Lot 2 — Demandes (0043).** Une demande active par enfant et par trajet,
+y compris quand une est acceptée ; aucune demande après le départ ;
+échéance jamais après le départ. Vérif : tests SQL des trois cas.
+
+**Lot 3 — Heure convenue.** Fiche, titres, bandeaux et notifications
+affichent l'heure de la proposition acceptée pour la famille concernée.
+Vérif : proposition à 08:30 sur un trajet à 08:35 → 08:30 partout.
+
+**Lot 4 — Invitation au foyer.** Après connexion, l'app ouvre
+l'invitation en attente ; bandeau dans l'app ; cas « déjà dans un foyer »
+expliqué ; écran qui dit qu'aucun e-mail ne part (WhatsApp). Vérif : lien
+ouvert par un nouveau compte, sur téléphone, jusqu'au foyer rejoint.
+
+**Lot 5 — Messages en français.** Traducteur général (doublon, droits,
+contrainte, réseau, ligne introuvable), appliqué à tous les écrans.
+Vérif : test unitaire + plus aucun `error.message` affiché brut.
+
+**Lot 6 — « Cercle de confiance » partout.** Tous les libellés écran et
+les textes de notification en base. Les noms dans le code restent.
+Vérif : recherche de « hub » dans les textes visibles = 0.
+
+**Lot 7 — Écarts C.** Notification sans conducteur ; un seul état de
+trajet ; confirmation avant refus ; champ adulte libre ; rehausseur chez
+le conducteur ; zone de départ ; nom du cercle sur l'invitation ; Mooves
+après le dépôt, rien à l'annulation ; confirmation si déclaration plus de
+15 min avant ; blocage dans les deux sens et « Débloquer » visible ;
+point de rendez-vous lié à la destination ; vacances (selon réponse).
+
+**Lot 8 — Finitions D.** Les 11 points de la liste, plus la vérification
+du plantage à la déconnexion sur téléphone.
+
+**Lot 9 — Les trois demandes annexes.** Compte Steftest à code fixe ;
+« invité par » enregistré à chaque entrée dans un cercle (code, lien ou
+invitation) ; suppression des anciens trajets de Stéphane (lot 1).
+
+**Fin de l'étape 1 :** les 6 critères du document, plus tout le chapitre 4
+repassé. Puis arrêt, en attendant que Stéphane valide.
+
+## 3. Décisions à obtenir avant de coder
+
+1. Vacances : calendrier FWB, Flandre, ou reporter à l'étape 2 ?
+2. Zone de départ : point de rendez-vous, sinon code postal du conducteur ?
+3. Seuil de déclaration anticipée : 15 min (proposé) ?
+4. Blocage dans les deux sens : oui ?
+5. Steftest : OK pour créer le compte et changer le secret en prod ?
