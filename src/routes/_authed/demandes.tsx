@@ -195,6 +195,30 @@ function DemandesPage() {
       })
     }
 
+    // Heure à retenir : celle convenue avec l'autre famille (0044).
+    const allTripIds = [
+      ...new Set([
+        ...sentTripIds,
+        ...receivedResult.data.map((r) => r.trip_id),
+      ]),
+    ]
+    if (allTripIds.length > 0) {
+      const { data: display } = await supabase.rpc('my_trip_display', {
+        p_trips: allTripIds,
+      })
+      const shownAt = new Map(
+        (display ?? []).map((d) => [d.trip_id, d.shown_at]),
+      )
+      tripInfos.forEach((info, id) => {
+        const at = shownAt.get(id)
+        if (at) tripInfos.set(id, { ...info, scheduled_at: at })
+      })
+      receivedResult.data.forEach((r) => {
+        const at = shownAt.get(r.trip_id)
+        if (at) r.trips.scheduled_at = at
+      })
+    }
+
     // Nom du parent demandeur : via hub_member_profiles, jamais users.
     const hubIds = [
       ...new Set(

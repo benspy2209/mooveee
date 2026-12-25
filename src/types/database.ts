@@ -2711,6 +2711,15 @@ export type Database = {
         }[]
       }
       my_household_for_request: { Args: { p_request: string }; Returns: string }
+      my_trip_display: {
+        Args: { p_trips: string[] }
+        Returns: {
+          annule: boolean
+          shown_at: string
+          termine: boolean
+          trip_id: string
+        }[]
+      }
       note_call_attempt: {
         Args: { p_result: string; p_trip: string }
         Returns: string

@@ -38,6 +38,13 @@ function Destination({ n }: { n: Notification }) {
       </Link>
     )
   }
+  if (n.kind === 'conducteur_manquant') {
+    return (
+      <Link to="/semaine" className={classe}>
+        Trouver un conducteur
+      </Link>
+    )
+  }
   if (n.kind.startsWith('adhesion_hub')) {
     return (
       <Link to="/hubs" className={classe}>

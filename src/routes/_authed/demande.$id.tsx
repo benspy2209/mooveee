@@ -180,6 +180,14 @@ function DemandePage() {
         .maybeSingle()
       info = data
     }
+    // Heure à retenir : celle convenue avec l'autre famille (0044).
+    if (info) {
+      const { data: display } = await supabase.rpc('my_trip_display', {
+        p_trips: [r.trip_id],
+      })
+      const shown = display?.at(0)?.shown_at
+      if (shown) info = { ...info, scheduled_at: shown }
+    }
 
     const [propsRes, msgsRes] = await Promise.all([
       supabase

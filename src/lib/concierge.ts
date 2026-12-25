@@ -142,8 +142,25 @@ export async function fetchUpcomingTripReminders(
     })
   }
 
-  reminders.sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))
-  return reminders
+  // Heure convenue avec l'autre famille (0044), et ni trajet terminé ni
+  // annulé dans le bandeau « à venir ».
+  if (reminders.length === 0) return reminders
+  const { data: display } = await supabase.rpc('my_trip_display', {
+    p_trips: [...new Set(reminders.map((r) => r.tripId))],
+  })
+  const byTrip = new Map((display ?? []).map((d) => [d.trip_id, d]))
+  const visibles = reminders
+    .filter((r) => {
+      const d = byTrip.get(r.tripId)
+      return !d || (!d.termine && !d.annule)
+    })
+    .map((r) => ({
+      ...r,
+      scheduledAt: byTrip.get(r.tripId)?.shown_at ?? r.scheduledAt,
+    }))
+
+  visibles.sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))
+  return visibles
 }
 
 // --- 2 et 3. Hubs : stagnation en démarrage, inactivité ---------------
