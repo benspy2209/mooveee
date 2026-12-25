@@ -571,6 +571,7 @@ export type Database = {
           id: string
           starts_on: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -775,6 +776,13 @@ export type Database = {
             columns: ["hub_id"]
             isOneToOne: false
             referencedRelation: "hubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hub_members_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "users"
             referencedColumns: ["id"]
           },
           {
@@ -1371,6 +1379,7 @@ export type Database = {
           credited_at: string
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           credited_at?: string
@@ -2577,6 +2586,7 @@ export type Database = {
           seats_available: number | null
           status: Database["public"]["Enums"]["trip_status"] | null
         }
+        ComputedFields: never
         Insert: {
           children_count?: never
           departure_zone?: never
@@ -2702,6 +2712,17 @@ export type Database = {
         }
         Returns: string
       }
+      declare_trip_event_base: {
+        Args: {
+          p_child?: string
+          p_corrects?: string
+          p_eta?: string
+          p_kind: string
+          p_note?: string
+          p_trip: string
+        }
+        Returns: string
+      }
       decline_household_invitation: {
         Args: { p_token: string }
         Returns: undefined
@@ -2731,6 +2752,10 @@ export type Database = {
           household_name: string
           inviter_first_name: string
         }[]
+      }
+      households_blocked: {
+        Args: { p_a: string; p_b: string }
+        Returns: boolean
       }
       hub_for_join_code: {
         Args: { p_code: string }
@@ -2889,10 +2914,10 @@ export type Database = {
       share_link_preview: {
         Args: { p_token: string }
         Returns: {
-          direction: Database["public"]["Enums"]["trip_direction"] | null
+          direction: Database["public"]["Enums"]["trip_direction"]
           hub_name: string
-          lieu: string | null
-          scheduled_at: string | null
+          lieu: string
+          scheduled_at: string
         }[]
       }
       stop_activity_series: {
@@ -2902,6 +2927,7 @@ export type Database = {
           conserves: number
         }[]
       }
+      texte_cercle: { Args: { p: string }; Returns: string }
       trip_arrival_margin: { Args: { p_trip: string }; Returns: number }
       trip_child_custody: {
         Args: { p_child: string; p_trip: string }
@@ -2924,6 +2950,7 @@ export type Database = {
         }[]
       }
       trip_day_sheet: { Args: { p_trip: string }; Returns: Json }
+      trip_day_sheet_base: { Args: { p_trip: string }; Returns: Json }
       trip_event_active: { Args: { p_event: string }; Returns: boolean }
       trip_hidden_by_block: {
         Args: { p_trip_household: string }
@@ -2954,6 +2981,10 @@ export type Database = {
       trip_request_first_contact: {
         Args: { p_request: string }
         Returns: boolean
+      }
+      trip_time_for_user: {
+        Args: { p_trip: string; p_user: string }
+        Returns: string
       }
       withdraw_trip_request: { Args: { p_request: string }; Returns: undefined }
       withdraw_trip_request_approval: {

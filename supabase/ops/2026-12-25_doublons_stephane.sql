@@ -9,7 +9,7 @@
 --   Solfège sam. 08:00-09:00 → aller 07:35, retour 09:10 (gardés)
 --   Tennis  lun. 14:34-16:10 → aller 14:09, retour 16:20 (gardés)
 -- Séries supprimées : Solfège 08:35 et 10:10, Tennis 15:09 et 17:20
--- (51 trajets, dont 1 avec la demande de test, supprimée en cascade).
+-- (51 trajets actifs + 1 doublon déjà annulé, dont 1 avec la demande de test ; lancé le 25/12 : 52 supprimés).
 -- Les mouvements Mooves de la réservation de test restent au registre
 -- (trip_id mis à null) : rien n'est effacé du registre.
 
@@ -26,7 +26,7 @@ select t.id
    and (a.label, to_char(t.scheduled_at at time zone 'Europe/Brussels', 'HH24:MI')) in
        (('Solfège', '08:35'), ('Solfège', '10:10'), ('Tennis', '15:09'), ('Tennis', '17:20'));
 
--- Contrôle : 51 attendu. Si le nombre diffère, faire « rollback; ».
+-- Contrôle : 52 au 25/12 (déjà exécuté). Si le nombre diffère, faire « rollback; ».
 select count(*) as a_supprimer from _a_supprimer;
 
 delete from trips where id in (select id from _a_supprimer);
