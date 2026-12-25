@@ -200,9 +200,36 @@ export async function generateTripsForHousehold(
   householdId: string,
   horizonDays: number,
   onProgress?: (done: number, total: number) => void,
-): Promise<{ insertedCount: number }> {
+): Promise<{
+  insertedCount: number
+  retires: number
+  deplaces: number
+  propositions: number
+  aTraiter: number
+}> {
   const now = new Date()
   const todayBxl = toBrusselsWallClock(now)
+  // Les trajets déjà créés plus loin (génération sur un an) doivent
+  // aussi suivre l'activité : l'horizon s'étend jusqu'au dernier trajet
+  // futur existant du foyer (0042).
+  const { data: lastTrip, error: lastError } = await supabase
+    .from('trips')
+    .select('scheduled_at')
+    .eq('household_id', householdId)
+    .not('activity_id', 'is', null)
+    .order('scheduled_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (lastError) {
+    throw new Error(lastError.message)
+  }
+  const requested = fromBrusselsWallClock(
+    addDays({ ...todayBxl, hh: 0, mm: 0 }, horizonDays),
+  )
+  const lastAt = lastTrip ? new Date(lastTrip.scheduled_at) : null
+  if (lastAt && lastAt >= requested) {
+    horizonDays = Math.ceil((lastAt.getTime() - now.getTime()) / 86_400_000) + 1
+  }
   const horizon = fromBrusselsWallClock(
     addDays({ ...todayBxl, hh: 0, mm: 0 }, horizonDays),
   )
@@ -253,6 +280,13 @@ export async function generateTripsForHousehold(
   }
 
   const newTrips: Array<NewTrip> = []
+  // Toutes les occurrences attendues, existantes ou non : la base retire
+  // ensuite les trajets futurs qui n'y figurent plus (0042).
+  const expected: Array<{
+    activity_id: string
+    direction: TripDirection
+    scheduled_at: string
+  }> = []
 
   function pushOccurrence(
     activity: ActivityForGeneration,
@@ -282,6 +316,11 @@ export async function generateTripsForHousehold(
     for (const occ of occurrences) {
       const iso = occ.at.toISOString()
       const key = cleOccurrence(activity.id, occ.direction, iso)
+      expected.push({
+        activity_id: activity.id,
+        direction: occ.direction,
+        scheduled_at: iso,
+      })
       if (existingKeys.has(key)) continue
       existingKeys.add(key)
       newTrips.push({
@@ -366,6 +405,28 @@ export async function generateTripsForHousehold(
         newTrips.length,
       )
     }
+  }
+
+  // Une activité modifiée ne laisse pas son ancienne série (0042) :
+  // trajets futurs hors des occurrences attendues retirés, ou déplacés
+  // avec une proposition de changement si une autre famille est concernée.
+  const { data: reconcile, error: reconcileError } = await supabase.rpc(
+    'reconcile_activity_trips',
+    {
+      p_household: householdId,
+      p_expected: expected,
+      p_from: now.toISOString(),
+      p_until: horizon.toISOString(),
+    },
+  )
+  if (reconcileError) {
+    throw new Error(reconcileError.message)
+  }
+  const bilan = reconcile.at(0) ?? {
+    retires: 0,
+    deplaces: 0,
+    propositions: 0,
+    a_traiter: 0,
   }
 
   // Rattachement des enfants — rattrapage intégré : chaque génération
@@ -503,5 +564,11 @@ export async function generateTripsForHousehold(
     }
   }
 
-  return { insertedCount }
+  return {
+    insertedCount,
+    retires: bilan.retires,
+    deplaces: bilan.deplaces,
+    propositions: bilan.propositions,
+    aTraiter: bilan.a_traiter,
+  }
 }

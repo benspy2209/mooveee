@@ -536,17 +536,38 @@ function ActivityRow({
   onDeleted: () => void
 }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  // Familles concernées par un trajet futur : dit AVANT la suppression
+  // (0042). null tant que le compte n'est pas connu.
+  const [famillesConcernees, setFamillesConcernees] = useState<number | null>(
+    null,
+  )
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  async function askDelete() {
+    setError(null)
+    setConfirmingDelete(true)
+    setFamillesConcernees(null)
+    const { data, error: countError } = await supabase.rpc('delete_activity', {
+      p_activity: activity.id,
+      p_dry_run: true,
+    })
+    if (countError) {
+      setError(countError.message)
+      return
+    }
+    setFamillesConcernees(data.at(0)?.annules ?? 0)
+  }
 
   async function handleDelete() {
     setError(null)
     setDeleting(true)
 
-    const { error: deleteError } = await supabase
-      .from('activities')
-      .delete()
-      .eq('id', activity.id)
+    // Retire les trajets futurs, annule ceux où une autre famille est
+    // concernée (elle est prévenue), puis supprime l'activité.
+    const { error: deleteError } = await supabase.rpc('delete_activity', {
+      p_activity: activity.id,
+    })
 
     if (deleteError) {
       setError(deleteError.message)
@@ -603,7 +624,7 @@ function ActivityRow({
             </button>
             <button
               type="button"
-              onClick={() => setConfirmingDelete(true)}
+              onClick={() => void askDelete()}
               className="rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50"
             >
               Supprimer
@@ -614,8 +635,16 @@ function ActivityRow({
 
       {confirmingDelete && (
         <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Supprimer l’activité « {activity.label} » ? Cette action est
+          Supprimer l’activité « {activity.label} » ? Ses trajets à venir
+          disparaissent du calendrier et des cercles. Cette action est
           définitive.
+          {famillesConcernees !== null && famillesConcernees > 0 && (
+            <span className="mt-1 block font-semibold">
+              {famillesConcernees === 1
+                ? 'Un trajet à venir concerne une autre famille : il sera annulé et elle sera prévenue.'
+                : `${famillesConcernees} trajets à venir concernent d’autres familles : ils seront annulés et elles seront prévenues.`}
+            </span>
+          )}
         </p>
       )}
 
@@ -826,7 +855,21 @@ function ActivityForm({
     // /semaine reste un rattrapage.
     let generationWarning: string | null = null
     try {
-      await generateTripsForHousehold(householdId, DEFAULT_HORIZON_DAYS)
+      const bilan = await generateTripsForHousehold(
+        householdId,
+        DEFAULT_HORIZON_DAYS,
+      )
+      // Activité modifiée : ce qui n'a pas pu suivre en silence est dit.
+      const notes: Array<string> = []
+      if (bilan.propositions > 0)
+        notes.push(
+          `${bilan.propositions} famille${bilan.propositions > 1 ? 's' : ''} réservée${bilan.propositions > 1 ? 's' : ''} reçoi${bilan.propositions > 1 ? 'vent' : 't'} une proposition avec le nouvel horaire. L’ancien reste en vigueur tant qu’elle${bilan.propositions > 1 ? 's' : ''} ne l’${bilan.propositions > 1 ? 'ont' : 'a'} pas accepté.`,
+        )
+      if (bilan.aTraiter > 0)
+        notes.push(
+          `${bilan.aTraiter} trajet${bilan.aTraiter > 1 ? 's' : ''} à une date qui n’existe plus concerne${bilan.aTraiter > 1 ? 'nt' : ''} une autre famille : ouvrez-le${bilan.aTraiter > 1 ? 's' : ''} dans le calendrier pour l’annuler ou le garder.`,
+        )
+      if (notes.length > 0) generationWarning = notes.join(' ')
     } catch (generationError) {
       generationWarning = `L’activité est enregistrée, mais la création de ses trajets a échoué : ${
         generationError instanceof Error

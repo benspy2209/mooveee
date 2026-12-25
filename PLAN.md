@@ -133,10 +133,23 @@ invitation) ; suppression des anciens trajets de Stéphane (lot 1).
 **Fin de l'étape 1 :** les 6 critères du document, plus tout le chapitre 4
 repassé. Puis arrêt, en attendant que Stéphane valide.
 
-## 3. Décisions à obtenir avant de coder
+## 3. Décisions de Stéphane (24/12, plan validé)
 
-1. Vacances : calendrier FWB, Flandre, ou reporter à l'étape 2 ?
-2. Zone de départ : point de rendez-vous, sinon code postal du conducteur ?
-3. Seuil de déclaration anticipée : 15 min (proposé) ?
-4. Blocage dans les deux sens : oui ?
-5. Steftest : OK pour créer le compte et changer le secret en prod ?
+1. Vacances : reportées à l'étape 2 (familles des deux réseaux). Étape 1 :
+   une option « Suspendre mes trajets du … au … », réglée par le parent.
+2. Zone de départ : jamais le code postal. Point de rendez-vous
+   obligatoire pour publier un trajet ; à défaut, le nom de la commune,
+   seulement si le conducteur l'accepte.
+3. Déclarations : aucune avant le jour du trajet (boutons grisés) ;
+   confirmation au-delà de 15 min avant l'heure.
+4. Blocage : seul celui qui bloque débloque ; tant que c'est bloqué, aucune
+   des deux familles ne voit les trajets de l'autre ni ne lui fait de
+   demande. La famille bloquée n'est pas prévenue.
+5. Steftest : NE PAS toucher au secret `ACCESS_CODE_EMAILS`. Le compte
+   existe (swauquaire+test@gmail.com). Exception limitée à cette adresse :
+   code fixe valable pour elle seule, chaque connexion journalisée, retirée
+   avant le pilote. Si impossible sans le réglage commun : en reparler.
+6. « Trajets à venir » = le bandeau « Trajet(s) à venir prochainement ».
+   Échéance : 10:17 dans la liste « Demandes » du conducteur, 10:18 dans le
+   dossier de la demande.
+7. Le Solfège 08:35 réservé est un test : à supprimer avec les doublons.

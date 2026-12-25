@@ -2613,6 +2613,13 @@ export type Database = {
         Args: { p_token: string }
         Returns: undefined
       }
+      delete_activity: {
+        Args: { p_activity: string; p_dry_run?: boolean }
+        Returns: {
+          annules: number
+          retires: number
+        }[]
+      }
       detect_opportunities: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -2748,6 +2755,20 @@ export type Database = {
       purge_donnees_expirees: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      reconcile_activity_trips: {
+        Args: {
+          p_expected: Json
+          p_from: string
+          p_household: string
+          p_until: string
+        }
+        Returns: {
+          a_traiter: number
+          deplaces: number
+          propositions: number
+          retires: number
+        }[]
       }
       record_share_link_event: {
         Args: { p_kind: string; p_token: string }
