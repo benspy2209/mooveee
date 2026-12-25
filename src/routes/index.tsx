@@ -1,6 +1,7 @@
 import { Navigate, createFileRoute } from '@tanstack/react-router'
 import { useAuth } from '@/lib/auth'
 import { readInvitation } from '@/lib/invitation'
+import { readFoyerInvitation } from '@/lib/invitation-foyer'
 
 export const Route = createFileRoute('/')({ component: Home })
 
@@ -25,5 +26,15 @@ function Home() {
 
   // Une invitation à un hub en attente passe devant : la personne vient
   // de cliquer un lien partagé, elle attend l'écran des hubs, pas le sien.
-  return <Navigate to={readInvitation() ? '/hubs' : '/accueil'} />
+  return (
+    <Navigate
+      to={
+        readFoyerInvitation()
+          ? '/foyer'
+          : readInvitation()
+            ? '/hubs'
+            : '/accueil'
+      }
+    />
+  )
 }

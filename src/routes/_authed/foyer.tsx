@@ -200,12 +200,15 @@ function FoyerPage() {
   }
 
   return (
-    <HouseholdScreen
-      household={household}
-      currentUserId={userId}
-      onChanged={() => void load()}
-      onSignOut={() => void signOut()}
-    />
+    <>
+      <AcceptInvitationCard onAccepted={() => void load()} />
+      <HouseholdScreen
+        household={household}
+        currentUserId={userId}
+        onChanged={() => void load()}
+        onSignOut={() => void signOut()}
+      />
+    </>
   )
 }
 
@@ -510,6 +513,10 @@ function InviteForm({
         >
           Email de l’adulte à inviter
         </label>
+        <p className="mt-1 text-xs text-gray-600">
+          Mooveee n’envoie aucun e-mail : vous recevez un lien à lui partager,
+          par WhatsApp par exemple. Il se connecte avec cette adresse.
+        </p>
         <input
           id="invite-email"
           type="email"
@@ -564,7 +571,7 @@ function InviteForm({
           disabled={submitting || email.trim() === ''}
           className="w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
         >
-          {submitting ? 'Envoi…' : 'Inviter'}
+          {submitting ? 'Création du lien…' : 'Créer le lien d’invitation'}
         </button>
       </div>
     </form>
@@ -644,7 +651,8 @@ function PendingInvitationRow({
           {open && !expired ? (
             <div className="rounded-2xl border border-[var(--turquoise)] bg-[var(--menthe)] p-4 text-sm text-[var(--forest)]">
               <p>
-                Envoyez ce lien à {invitation.email}. Il est valable jusqu’au{' '}
+                Aucun e-mail n’est parti : partagez vous-même ce lien avec{' '}
+                {invitation.email}. Il est valable jusqu’au{' '}
                 {new Date(invitation.expires_at).toLocaleDateString('fr-BE', {
                   timeZone: 'Europe/Brussels',
                   day: 'numeric',
@@ -844,6 +852,7 @@ function AcceptInvitationCard({ onAccepted }: { onAccepted: () => void }) {
     household_name: string
     inviter_first_name: string | null
     expired: boolean
+    already_in_household: boolean
   } | null>(null)
   const [checked, setChecked] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -919,6 +928,31 @@ function AcceptInvitationCard({ onAccepted }: { onAccepted: () => void }) {
               className="btn-ghost px-4 py-2 text-sm"
             >
               Ignorer
+            </button>
+          </>
+        ) : preview.already_in_household ? (
+          <>
+            <TitreEcran
+              titre={`${preview.inviter_first_name ?? 'Un parent'} vous invite`}
+              sousTitre={`Rejoindre ${preview.household_name}`}
+            />
+            <LigneCarte
+              icone={Users}
+              teinte="peche"
+              statut="alerte"
+              libelleStatut="déjà dans un foyer"
+              titre="Vous faites déjà partie d’un foyer"
+              sousTitre="Un compte ne peut appartenir qu’à un seul foyer. Pour rejoindre celui-ci, quittez d’abord le vôtre depuis « Mon foyer », puis rouvrez le lien."
+            />
+            <button
+              type="button"
+              onClick={() => {
+                forgetFoyerInvitation()
+                setChecked(false)
+              }}
+              className="btn-ghost px-4 py-2 text-sm"
+            >
+              Ignorer l’invitation
             </button>
           </>
         ) : preview.expired ? (

@@ -3,6 +3,7 @@ import { Navigate, createFileRoute } from '@tanstack/react-router'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { readInvitation } from '@/lib/invitation'
+import { readFoyerInvitation } from '@/lib/invitation-foyer'
 import { BoutonBas, TitreEcran } from '@/components/ui-mooveee'
 import { KeyRound, Mail } from 'lucide-react'
 
@@ -28,7 +29,17 @@ function LoginPage() {
   // page de connexion n'a plus de raison d'être, direction le foyer.
   if (!loading && session) {
     // Même règle qu'à la racine : une invitation en attente mène aux hubs.
-    return <Navigate to={readInvitation() ? '/hubs' : '/accueil'} />
+    return (
+      <Navigate
+        to={
+          readFoyerInvitation()
+            ? '/foyer'
+            : readInvitation()
+              ? '/hubs'
+              : '/accueil'
+        }
+      />
+    )
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

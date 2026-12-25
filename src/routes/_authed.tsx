@@ -19,6 +19,7 @@ import { supabase } from '@/lib/supabase'
 import { fetchPendingDropoffReminders } from '@/lib/dropoff-reminders'
 import { fetchUpcomingTripReminders } from '@/lib/concierge'
 import { forgetInvitation, readInvitation } from '@/lib/invitation'
+import { readFoyerInvitation } from '@/lib/invitation-foyer'
 import {
   countUnseenNotifications,
   onNotificationsSeen,
@@ -70,11 +71,41 @@ function AuthedLayout() {
   return (
     <div className="with-tabbar">
       <AppHeader pathname={pathname} />
+      <FoyerInvitationBanner pathname={pathname} />
       <HubInvitationBanner pathname={pathname} />
       <DropoffReminderBanner userId={session.user.id} />
       <TripReminderBanner userId={session.user.id} />
       <Outlet />
       <AppTabBar pathname={pathname} />
+    </div>
+  )
+}
+
+// Invitation au foyer reçue par lien (WhatsApp), en attente : le
+// parcours de connexion et de profil peut passer par d'autres écrans,
+// la personne doit retrouver l'invitation (document unique, bug A3).
+function FoyerInvitationBanner({ pathname }: { pathname: string }) {
+  const [token, setToken] = useState(() => readFoyerInvitation())
+
+  useEffect(() => {
+    setToken(readFoyerInvitation())
+  }, [pathname])
+
+  if (!token || pathname === '/foyer' || pathname === '/bienvenue') return null
+
+  return (
+    <div className="border-b border-teal-200 bg-teal-50 px-4 py-3">
+      <div className="mx-auto flex w-full max-w-lg items-start justify-between gap-3">
+        <p className="text-sm font-medium text-teal-900">
+          Une invitation à rejoindre un foyer vous attend.
+        </p>
+        <Link
+          to="/foyer"
+          className="shrink-0 text-sm font-medium text-teal-800"
+        >
+          Voir l’invitation
+        </Link>
+      </div>
     </div>
   )
 }
