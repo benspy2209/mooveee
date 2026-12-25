@@ -29,6 +29,19 @@ const CORS_HEADERS = {
 
 const INVALID = { error: 'Code d’accès invalide.' }
 
+// Exception limitée au compte de test de Stéphane (décision du 24/12/2026,
+// document unique, PLAN.md section 3) : le secret commun
+// ACCESS_CODE_EMAILS n'est ni lu ni modifié pour ce compte. Le code fixe
+// est le mot de passe posé sur ce seul compte (`npm run set-dev-password`) ;
+// il n'ouvre aucun autre compte. Chaque tentative est notée dans les
+// journaux de la fonction. À RETIRER avant l'arrivée des familles du
+// pilote : passé la date ci-dessous, l'exception ne fonctionne plus.
+const EXCEPTION_TEST = {
+  prefixe: 'steftest',
+  email: 'swauquaire+test@gmail.com',
+  jusquAu: Date.parse('2027-01-31T23:59:59+01:00'),
+}
+
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -53,6 +66,10 @@ Deno.serve(async (req) => {
   }
   if (!code || code.length > 64) {
     return json(INVALID, 401)
+  }
+
+  if (code.split('-')[0] === EXCEPTION_TEST.prefixe) {
+    return connexionExceptionTest(code)
   }
 
   const raw = Deno.env.get('ACCESS_CODE_EMAILS')
@@ -103,3 +120,28 @@ Deno.serve(async (req) => {
     refresh_token: data.session.refresh_token,
   })
 })
+
+async function connexionExceptionTest(code: string): Promise<Response> {
+  const at = new Date().toISOString()
+  if (Date.now() > EXCEPTION_TEST.jusquAu) {
+    console.log(JSON.stringify({ evt: 'exception_test_expiree', at }))
+    return json(INVALID, 401)
+  }
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_ANON_KEY')!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  )
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: EXCEPTION_TEST.email,
+    password: code,
+  })
+  const ok = !error && Boolean(data.session)
+  // Journal : l'événement, l'heure et le résultat. Jamais le code.
+  console.log(JSON.stringify({ evt: 'connexion_exception_test', ok, at }))
+  if (!ok || !data.session) return json(INVALID, 401)
+  return json({
+    access_token: data.session.access_token,
+    refresh_token: data.session.refresh_token,
+  })
+}

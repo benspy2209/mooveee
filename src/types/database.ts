@@ -732,6 +732,8 @@ export type Database = {
           household_id: string
           hub_id: string
           id: string
+          invited_by: string | null
+          invited_via: string | null
           is_admin: boolean
           joined_at: string
           user_id: string
@@ -742,6 +744,8 @@ export type Database = {
           household_id: string
           hub_id: string
           id?: string
+          invited_by?: string | null
+          invited_via?: string | null
           is_admin?: boolean
           joined_at?: string
           user_id: string
@@ -751,6 +755,8 @@ export type Database = {
           household_id?: string
           hub_id?: string
           id?: string
+          invited_by?: string | null
+          invited_via?: string | null
           is_admin?: boolean
           joined_at?: string
           user_id?: string
