@@ -124,6 +124,7 @@ const TEINTES_ENFANT = [
 // accompagne toujours l'icône (LIBELLE_STATUT).
 const STATUT_ICONE: Record<StatutTrajet, Statut | null> = {
   annule: null,
+  passe: null,
   a_organiser: 'alerte',
   je_conduis: 'ok',
   aide_demandee: 'attente',
@@ -499,6 +500,7 @@ function SemainePage() {
 // 30/10, et accessibilité).
 const COULEUR_STATUT: Record<string, { fond: string; texte: string }> = {
   annule: { fond: 'rgba(107, 114, 128, 0.14)', texte: '#4b5563' },
+  passe: { fond: 'rgba(107, 114, 128, 0.14)', texte: '#4b5563' },
   a_organiser: { fond: 'rgba(201, 138, 46, 0.14)', texte: '#8a5a12' },
   je_conduis: { fond: 'rgba(47, 133, 128, 0.14)', texte: '#1f6b66' },
   aide_demandee: { fond: 'rgba(59, 130, 246, 0.14)', texte: '#1d4ed8' },
@@ -519,12 +521,15 @@ function StatutPastille({ statut }: { statut: StatutTrajet }) {
 }
 
 // Proposition de la visite de découverte, une seule fois par navigateur.
-// Lue après montage : localStorage n'existe pas au prérendu.
-function InvitationVisite() {
+// Lue après montage : localStorage n'existe pas au prérendu. Document
+// unique (D) : plus proposée à un foyer qui a déjà des trajets, ni après
+// avoir ouvert la visite.
+function InvitationVisite({ dejaActif }: { dejaActif: boolean }) {
   const [visible, setVisible] = useState(false)
   useEffect(() => {
-    setVisible(!visiteDejaVue())
-  }, [])
+    if (dejaActif) marquerVisiteVue()
+    setVisible(!dejaActif && !visiteDejaVue())
+  }, [dejaActif])
   if (!visible) return null
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">
@@ -542,6 +547,7 @@ function InvitationVisite() {
         </button>
         <Link
           to="/decouvrir"
+          onClick={() => marquerVisiteVue()}
           className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
         >
           Faire la visite
@@ -816,12 +822,13 @@ function WeekScreen({
       mesUserIds: members.map((m) => m.user_id),
       publieAuHub: trip.published_to_hub,
       demandesEnAttente: demandesParTrajet.get(trip.id) ?? 0,
+      scheduledAt: trip.scheduled_at,
     })
 
   return (
     <main className="min-h-screen px-4 py-6">
       <div className="mx-auto w-full max-w-5xl space-y-5">
-        <InvitationVisite />
+        <InvitationVisite dejaActif={trips.length > 0} />
         <Accompagnement
           etat={etatParcours}
           prenom={prenom}

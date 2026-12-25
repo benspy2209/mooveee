@@ -184,6 +184,7 @@ function AccueilPage() {
       mesUserIds: membres,
       publieAuHub: t.published_to_hub,
       demandesEnAttente: enAttente.get(t.id) ?? 0,
+      scheduledAt: t.scheduled_at,
     })
 
   return (
@@ -270,7 +271,7 @@ function AccueilPage() {
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         <Link
                           to="/hubs"
-                          aria-label={`Chercher une place pour l’${sens === 'aller' ? 'aller' : 'retour'}`}
+                          aria-label={`Chercher une place pour ${sens === 'aller' ? 'l’aller' : 'le retour'}`}
                           className="btn-lagoon px-3 py-2.5 text-center text-sm"
                         >
                           Chercher
@@ -281,7 +282,7 @@ function AccueilPage() {
                             trajet: t.id,
                             jour: jourISO(t.scheduled_at),
                           }}
-                          aria-label={`Proposer une place pour l’${sens === 'aller' ? 'aller' : 'retour'}`}
+                          aria-label={`Proposer une place pour ${sens === 'aller' ? 'l’aller' : 'le retour'}`}
                           className="btn-ghost px-3 py-2.5 text-center text-sm"
                         >
                           Proposer

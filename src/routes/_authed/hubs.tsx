@@ -427,14 +427,15 @@ function HubsPage() {
         {pending.length > 0 && (
           <section aria-labelledby="hubs-attente" className="space-y-3">
             <h2 id="hubs-attente" className="font-bold text-[var(--forest)]">
-              Demandes en attente
+              Mes demandes d’adhésion
             </h2>
             <ul className="space-y-3">
               {pending.map((m) => (
                 <li key={m.id}>
                   <LigneCarte
                     icone={Clock3}
-                    titre="Demande d’adhésion en attente de validation par un administrateur du cercle."
+                    titre={m.hubs?.name ?? 'Cercle demandé'}
+                    sousTitre="Un responsable du cercle doit valider votre demande."
                     statut="attente"
                   />
                 </li>
@@ -2189,6 +2190,14 @@ function JoinHubForm({
     )
   }, [runSearch])
 
+  // Document unique (D) : déjà membre (ou demande en attente), le bandeau
+  // « invitation » n'a plus de raison d'être.
+  useEffect(() => {
+    if (foundHub && alreadyMemberHubIds.includes(foundHub.id)) {
+      forgetInvitation()
+    }
+  }, [foundHub, alreadyMemberHubIds])
+
   async function join() {
     if (!foundHub) return
     setError(null)
@@ -2369,7 +2378,8 @@ function CreateHubForm({
 }) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
-  const [kind, setKind] = useState<HubKind>('ecole')
+  // Document unique (D) : aucun type présélectionné.
+  const [kind, setKind] = useState<HubKind | ''>('')
   const [placeLabel, setPlaceLabel] = useState('')
   const [municipality, setMunicipality] = useState('')
   const [pactAccepted, setPactAccepted] = useState(false)
@@ -2379,6 +2389,11 @@ function CreateHubForm({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
+    if (kind === '') {
+      setError('Choisissez le type du cercle.')
+      return
+    }
+    const hubKind: HubKind = kind
     setSubmitting(true)
 
     // Le code doit être unique : en cas de collision (contrainte unique
@@ -2389,7 +2404,7 @@ function CreateHubForm({
         .from('hubs')
         .insert({
           name: name.trim(),
-          kind,
+          kind: hubKind,
           place_label: placeLabel.trim(),
           municipality: municipality.trim(),
           owner_id: userId,
@@ -2492,8 +2507,12 @@ function CreateHubForm({
               id="hub-kind"
               value={kind}
               onChange={(e) => setKind(e.target.value as HubKind)}
+              required
               className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
             >
+              <option value="" disabled>
+                Choisissez un type
+              </option>
               {Object.entries(KIND_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}

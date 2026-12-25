@@ -47,7 +47,8 @@ begin
   create temp table if not exists _attendus (
     activity_id uuid, direction trip_direction, scheduled_at timestamptz
   ) on commit drop;
-  delete from _attendus;
+  -- « where true » : PostgREST (safeupdate) refuse un DELETE sans WHERE.
+  delete from _attendus where true;
   insert into _attendus
   select (e->>'activity_id')::uuid, (e->>'direction')::trip_direction,
          (e->>'scheduled_at')::timestamptz

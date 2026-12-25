@@ -104,7 +104,7 @@ export function Accompagnement({
             titre="Chercher une place"
           />
           <LigneLien
-            to="/activites"
+            to="/semaine"
             icone={HandHeart}
             teinte="soleil"
             titre="Proposer une place"

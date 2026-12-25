@@ -168,6 +168,7 @@ export function configurationIncomplete(etat: EtatParcours): boolean {
 
 export type StatutTrajet =
   | 'annule'
+  | 'passe'
   | 'a_organiser'
   | 'je_conduis'
   | 'aide_demandee'
@@ -183,6 +184,10 @@ export interface EtatTrajet {
   publieAuHub: boolean
   /** Demandes de place encore sans réponse sur ce trajet. */
   demandesEnAttente: number
+  /** Heure de départ, pour ne jamais dire « À organiser » d'un trajet
+   * déjà passé (document unique, D). */
+  scheduledAt?: string
+  maintenant?: Date
 }
 
 export function statutTrajet(etat: EtatTrajet): StatutTrajet {
@@ -192,6 +197,15 @@ export function statutTrajet(etat: EtatTrajet): StatutTrajet {
     return etat.mesUserIds.includes(etat.conducteurId)
       ? 'je_conduis'
       : 'confirme'
+  }
+
+  // Passé sans conducteur : il n'y a plus rien à organiser.
+  if (
+    etat.scheduledAt &&
+    new Date(etat.scheduledAt).getTime() <=
+      (etat.maintenant ?? new Date()).getTime()
+  ) {
+    return 'passe'
   }
 
   // Sans conducteur : ce que le parent a déjà entrepris prime sur
@@ -204,6 +218,7 @@ export function statutTrajet(etat: EtatTrajet): StatutTrajet {
 
 export const LIBELLE_STATUT: Record<StatutTrajet, string> = {
   annule: 'Annulé',
+  passe: 'Passé',
   a_organiser: 'À organiser',
   je_conduis: 'Je conduis',
   aide_demandee: 'Aide demandée',

@@ -133,6 +133,9 @@ function DemandesPage() {
   // dépôt de MES enfants, clé `${trip_id}|${child_id}`. La RLS ne
   // renvoie que les enfants du foyer.
   const [dropoffs, setDropoffs] = useState<Map<string, string>>(new Map())
+  // Document unique (D) : une proposition attend l'accord de mon foyer →
+  // « À vous de répondre » plutôt que « En discussion ».
+  const [aRepondre, setARepondre] = useState<Set<string>>(new Set())
 
   const load = useCallback(async () => {
     if (!userId) return
@@ -275,7 +278,40 @@ function DemandesPage() {
       })
     }
 
+    const enDiscussion = [...sentResult.data, ...receivedResult.data]
+      .filter((r) => r.status === 'en_discussion')
+      .map((r) => r.id)
+    const attente = new Set<string>()
+    if (enDiscussion.length > 0) {
+      const { data: props } = await supabase
+        .from('trip_request_proposals')
+        .select('id, request_id, version, rejected_at')
+        .in('request_id', enDiscussion)
+      const derniere = new Map<string, { id: string; version: number }>()
+      for (const p of props ?? []) {
+        if (p.rejected_at) continue
+        const d = derniere.get(p.request_id)
+        if (!d || p.version > d.version) derniere.set(p.request_id, p)
+      }
+      const ids = [...derniere.values()].map((p) => p.id)
+      if (ids.length > 0) {
+        const { data: accords } = await supabase
+          .from('trip_request_approvals')
+          .select('proposal_id, household_id')
+          .in('proposal_id', ids)
+        const approuveesParMoi = new Set(
+          (accords ?? [])
+            .filter((a) => a.household_id === membership.household_id)
+            .map((a) => a.proposal_id),
+        )
+        derniere.forEach((p, requestId) => {
+          if (!approuveesParMoi.has(p.id)) attente.add(requestId)
+        })
+      }
+    }
+
     setHouseholdId(membership.household_id)
+    setARepondre(attente)
     setSent(sentResult.data)
     setSentTrips(tripInfos)
     setReceived(receivedResult.data)
@@ -364,6 +400,7 @@ function DemandesPage() {
                   'Un parent du cercle'
                 }
                 firstContact={firstContactIds.has(request.id)}
+                aRepondre={aRepondre.has(request.id)}
                 onChanged={() => void load()}
               />
             ))}
@@ -438,6 +475,7 @@ function DemandesPage() {
                           dropoffAt={dropoffs.get(
                             `${request.trip_id}|${request.child_id}`,
                           )}
+                          aRepondre={aRepondre.has(request.id)}
                         />
                       ))}
                     </div>
@@ -453,6 +491,7 @@ function DemandesPage() {
                     dropoffAt={dropoffs.get(
                       `${request.trip_id}|${request.child_id}`,
                     )}
+                    aRepondre={aRepondre.has(request.id)}
                   />
                 </li>
               )
@@ -468,10 +507,12 @@ function SentRequestBody({
   request,
   trip,
   dropoffAt,
+  aRepondre,
 }: {
   request: SentRequest
   trip: SentTripInfo | undefined
   dropoffAt: string | undefined
+  aRepondre: boolean
 }) {
   return (
     <div className="flex items-start justify-between gap-3">
@@ -491,6 +532,12 @@ function SentRequestBody({
         )}
         <p className="text-sm text-gray-500">
           Pour {request.children?.first_name ?? 'un enfant'}
+          {trip &&
+            ` · ${
+              (trip.direction === 'aller'
+                ? trip.destination_label
+                : trip.origin_label) ?? ''
+            }`}
         </p>
         {(request.status === 'en_attente' ||
           request.status === 'en_discussion') &&
@@ -532,10 +579,12 @@ function SentRequestBody({
           ))}
       </div>
       <Etiquette
-        teinte={REQUEST_STATUS_TEINTES[request.status]}
+        teinte={aRepondre ? 'peche' : REQUEST_STATUS_TEINTES[request.status]}
         className="shrink-0"
       >
-        {REQUEST_STATUS_LABELS[request.status]}
+        {aRepondre
+          ? 'À vous de répondre'
+          : REQUEST_STATUS_LABELS[request.status]}
       </Etiquette>
     </div>
   )
@@ -545,11 +594,13 @@ function ReceivedRequestRow({
   request,
   requesterName,
   firstContact,
+  aRepondre,
   onChanged,
 }: {
   request: ReceivedRequest
   requesterName: string
   firstContact: boolean
+  aRepondre: boolean
   onChanged: () => void
 }) {
   const [submitting, setSubmitting] = useState(false)
@@ -634,10 +685,14 @@ function ReceivedRequestRow({
         </div>
         {request.status !== 'en_attente' && (
           <Etiquette
-            teinte={REQUEST_STATUS_TEINTES[request.status]}
+            teinte={
+              aRepondre ? 'peche' : REQUEST_STATUS_TEINTES[request.status]
+            }
             className="shrink-0"
           >
-            {REQUEST_STATUS_LABELS[request.status]}
+            {aRepondre
+              ? 'À vous de répondre'
+              : REQUEST_STATUS_LABELS[request.status]}
           </Etiquette>
         )}
       </div>

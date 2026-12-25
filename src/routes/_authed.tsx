@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Link,
-  Navigate,
   Outlet,
   createFileRoute,
   useLocation,
+  useNavigate,
 } from '@tanstack/react-router'
 import {
   Bell,
@@ -45,6 +45,21 @@ const TAB_ITEMS = [
   { to: '/foyer', label: 'Foyer', icon: House },
 ] as const
 
+// <Navigate> relance la navigation à chaque rendu (ses props changent à
+// chaque fois) : à la déconnexion, le garde se rendait en boucle pendant
+// le chargement de /login et figeait l'application (document unique, D,
+// « plantage à la déconnexion »). Ici, une seule navigation.
+function RedirigerUneFois({ to }: { to: '/login' | '/bienvenue' }) {
+  const navigate = useNavigate()
+  const fait = useRef(false)
+  useEffect(() => {
+    if (fait.current) return
+    fait.current = true
+    void navigate({ to, replace: true })
+  }, [navigate, to])
+  return null
+}
+
 function AuthedLayout() {
   const { session, loading, profile, profileLoading } = useAuth()
   const { pathname } = useLocation()
@@ -63,11 +78,11 @@ function AuthedLayout() {
   }
 
   if (!session) {
-    return <Navigate to="/login" />
+    return <RedirigerUneFois to="/login" />
   }
 
   if (!profile && pathname !== '/bienvenue') {
-    return <Navigate to="/bienvenue" />
+    return <RedirigerUneFois to="/bienvenue" />
   }
 
   return (
