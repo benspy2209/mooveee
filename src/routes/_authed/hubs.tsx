@@ -69,15 +69,15 @@ const PACT_VERSION = '1.0'
 // suivants sont identiques, la version du pacte aussi.
 const PACT_PREMIERE_LIGNE = {
   rejoindre:
-    'Je rejoins ce hub pour organiser des trajets d’enfants dans un esprit d’entraide entre familles, sans contrepartie financière.',
+    'Je rejoins ce cercle pour organiser des trajets d’enfants dans un esprit d’entraide entre familles, sans contrepartie financière.',
   creer:
-    'Je crée ce hub pour organiser des trajets d’enfants dans un esprit d’entraide entre familles, sans contrepartie financière. J’en deviens responsable : j’accepte ou je refuse les familles qui demandent à entrer, et je veille au respect de ce pacte.',
+    'Je crée ce cercle pour organiser des trajets d’enfants dans un esprit d’entraide entre familles, sans contrepartie financière. J’en deviens responsable : j’accepte ou je refuse les familles qui demandent à entrer, et je veille au respect de ce pacte.',
 }
 const PACT_TEXT = [
   'Je m’engage à respecter les horaires convenus, à prévenir au plus tôt en cas d’imprévu, et à ne confier un enfant qu’aux adultes convenus.',
   'Je respecte les règles de sécurité en voiture : sièges et rehausseurs adaptés, ceinture pour chacun.',
-  'Ce que j’apprends des familles du hub reste dans le hub : je ne partage ni coordonnées, ni informations sur les enfants à l’extérieur.',
-  'Je préviens un administrateur du hub en cas de difficulté ou de situation anormale impliquant un enfant.',
+  'Ce que j’apprends des familles du cercle reste dans le cercle : je ne partage ni coordonnées, ni informations sur les enfants à l’extérieur.',
+  'Je préviens un administrateur du cercle en cas de difficulté ou de situation anormale impliquant un enfant.',
 ]
 
 interface Membership {
@@ -384,10 +384,12 @@ function HubsPage() {
     return (
       <main className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-sm island-shell rounded-3xl p-8">
-          <h1 className="display-title text-2xl font-semibold">Les hubs</h1>
+          <h1 className="display-title text-2xl font-semibold">
+            Mes cercles de confiance
+          </h1>
           <p className="mt-2 text-sm text-gray-600">
             Vous devez d’abord créer ou rejoindre un foyer avant de participer à
-            un hub.
+            un cercle.
           </p>
           <Link
             to="/foyer"
@@ -412,14 +414,14 @@ function HubsPage() {
     <main className="min-h-screen px-4 py-8">
       <div className="mx-auto w-full max-w-lg space-y-5">
         <TitreEcran
-          titre="Les hubs"
-          sousTitre="Un hub relie plusieurs familles autour d’une école, d’un club ou d’un quartier pour organiser les trajets ensemble."
+          titre="Mes cercles de confiance"
+          sousTitre="Un cercle de confiance relie plusieurs familles autour d’une école, d’un club ou d’un quartier pour organiser les trajets ensemble."
         />
 
         {validated.length > 0 && (
           <section aria-labelledby="mes-hubs" className="space-y-3">
             <h2 id="mes-hubs" className="font-bold text-[var(--forest)]">
-              Mes hubs
+              Mes cercles
             </h2>
             <ul className="space-y-3">
               {validated.map((m) => (
@@ -457,7 +459,7 @@ function HubsPage() {
                 <li key={m.id}>
                   <LigneCarte
                     icone={Clock3}
-                    titre="Demande d’adhésion en attente de validation par un administrateur du hub."
+                    titre="Demande d’adhésion en attente de validation par un administrateur du cercle."
                     statut="attente"
                   />
                 </li>
@@ -479,7 +481,7 @@ function HubsPage() {
             <PactGate
               hubId={selectedMembership.hub_id}
               userId={userId}
-              hubName={selectedMembership.hubs?.name ?? 'ce hub'}
+              hubName={selectedMembership.hubs?.name ?? 'ce cercle'}
               onAccepted={() => void load()}
             />
           ))}
@@ -512,7 +514,7 @@ function PactText({ geste = 'rejoindre' }: { geste?: 'rejoindre' | 'creer' }) {
         <li key={i}>• {line}</li>
       ))}
       <li className="text-xs text-gray-500">
-        Pacte de Hub, version {PACT_VERSION}
+        Pacte du cercle, version {PACT_VERSION}
       </li>
     </ul>
   )
@@ -553,9 +555,9 @@ function PactGate({
 
   return (
     <section className="island-shell rounded-3xl p-5">
-      <h2 className="display-title text-xl">Le Pacte de Hub — {hubName}</h2>
+      <h2 className="display-title text-xl">Le Pacte du cercle — {hubName}</h2>
       <p className="mt-2 text-sm text-gray-600">
-        Pour accéder à ce hub, vous devez d’abord accepter son pacte.
+        Pour accéder à ce cercle, vous devez d’abord accepter son pacte.
       </p>
       <PactText />
       <label className="mt-4 flex items-start gap-2 text-sm text-gray-700">
@@ -565,7 +567,7 @@ function PactGate({
           onChange={(e) => setAccepted(e.target.checked)}
           className="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
         />
-        J’ai lu le Pacte de Hub et je m’engage à le respecter.
+        J’ai lu le Pacte du cercle et je m’engage à le respecter.
       </label>
       {error && (
         <p className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">
@@ -599,7 +601,6 @@ function HubDetail({
   const [error, setError] = useState<string | null>(null)
   const [hub, setHub] = useState<HubDetailData | null>(null)
   const [members, setMembers] = useState<Array<HubMemberProfile>>([])
-  const [threshold, setThreshold] = useState<number | null>(null)
   const [openTrips, setOpenTrips] = useState<Array<HubTripRow>>([])
   const [myNeeds, setMyNeeds] = useState<Array<MyNeed>>([])
   const [myUserIds, setMyUserIds] = useState<Array<string>>([])
@@ -612,8 +613,6 @@ function HubDetail({
     {},
   )
   const [lastPublishedAt, setLastPublishedAt] = useState<string | null>(null)
-  const [activationBanner, setActivationBanner] = useState(false)
-  const previousStatus = useRef<HubStatus | null>(null)
 
   const load = useCallback(async () => {
     setError(null)
@@ -621,7 +620,6 @@ function HubDetail({
     const [
       hubResult,
       membersResult,
-      thresholdResult,
       openTripsResult,
       myNeedsResult,
       myMembersResult,
@@ -636,11 +634,6 @@ function HubDetail({
         .eq('id', hubId)
         .single(),
       supabase.rpc('hub_member_profiles', { p_hub: hubId }),
-      supabase
-        .from('app_settings')
-        .select('value')
-        .eq('key', 'hub_activation_member_count')
-        .single(),
       // Interdit n°9 : côté hub, les trajets se lisent EXCLUSIVEMENT via
       // hub_trips_view. Jamais de select direct sur trips ici.
       supabase
@@ -690,7 +683,6 @@ function HubDetail({
     const firstError =
       hubResult.error ??
       membersResult.error ??
-      thresholdResult.error ??
       openTripsResult.error ??
       myNeedsResult.error ??
       myMembersResult.error ??
@@ -710,16 +702,6 @@ function HubDetail({
       setLoading(false)
       return
     }
-
-    // La bascule solo -> active est automatique en base (trigger) : elle
-    // doit produire un message VISIBLE, pas un changement silencieux.
-    if (
-      previousStatus.current === 'solo' &&
-      hubResult.data.status === 'active'
-    ) {
-      setActivationBanner(true)
-    }
-    previousStatus.current = hubResult.data.status
 
     // URLs signées de courte durée pour les photos des points de
     // rendez-vous (bucket privé, pas de donnée enfant).
@@ -745,9 +727,6 @@ function HubDetail({
     setConciergeSettings(settingsResult)
     setLastPublishedAt(lastPublishedResult.data?.scheduled_at ?? null)
     setMembers(membersResult.data)
-    setThreshold(
-      thresholdResult.data ? Number(thresholdResult.data.value) : null,
-    )
     setOpenTrips(openTripsResult.data)
     setMyNeeds(myNeedsResult.data)
     setMyUserIds(myMembersResult.data.map((m) => m.user_id))
@@ -762,7 +741,7 @@ function HubDetail({
   if (loading) {
     return (
       <div className="rounded-3xl p-5">
-        <p className="text-sm text-gray-500">Chargement du hub…</p>
+        <p className="text-sm text-gray-500">Chargement du cercle…</p>
       </div>
     )
   }
@@ -771,7 +750,7 @@ function HubDetail({
     return (
       <div className="rounded-3xl p-5">
         <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-          {error ?? 'hub introuvable'}
+          {error ?? 'Cercle introuvable'}
         </p>
       </div>
     )
@@ -779,8 +758,6 @@ function HubDetail({
 
   const validatedMembers = members.filter((m) => m.validated_at)
   const pendingMembers = members.filter((m) => !m.validated_at)
-  const missing =
-    threshold !== null ? Math.max(0, threshold - validatedMembers.length) : null
 
   // Concierge (étape 9) : détections en lecture, suggestions aux
   // admins. Rien d'automatique au-delà de l'affichage — le Concierge
@@ -861,12 +838,6 @@ function HubDetail({
         </div>
       </CarteVedette>
 
-      {activationBanner && (
-        <p className="rounded-2xl bg-green-50 p-3 text-sm font-medium text-green-800">
-          🎉 Le seuil est atteint : le hub est maintenant actif !
-        </p>
-      )}
-
       <LigneCarte
         actif
         icone={Users}
@@ -874,13 +845,6 @@ function HubDetail({
         titre={`${validatedMembers.length} membre${
           validatedMembers.length > 1 ? 's' : ''
         } validé${validatedMembers.length > 1 ? 's' : ''}`}
-        sousTitre={
-          hub.status === 'solo' && missing !== null
-            ? missing > 0
-              ? `Encore ${missing} pour activer le hub.`
-              : 'Le seuil d’activation est atteint.'
-            : undefined
-        }
         statut="info"
         libelleStatut="information"
       />
@@ -907,7 +871,8 @@ function HubDetail({
       {soloStagnant && (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <p className="font-medium">
-            Votre hub est en démarrage depuis un moment sans nouvelle famille.
+            Votre cercle est en démarrage depuis un moment sans nouvelle
+            famille.
           </p>
           <p className="mt-1">
             Quelques invitations suffisent souvent à le faire décoller :
@@ -923,12 +888,13 @@ function HubDetail({
       {hubInactive && (
         <div className="rounded-2xl border border-[var(--turquoise)] bg-[var(--menthe)] p-4 text-sm text-[var(--forest)]">
           <p className="font-medium">
-            Aucun trajet n’a été proposé dans ce hub depuis plusieurs semaines.
+            Aucun trajet n’a été proposé dans ce cercle depuis plusieurs
+            semaines.
           </p>
           <p className="mt-1">
             Proposer des places sur un prochain trajet relance la dynamique :
-            les autres familles voient que le hub vit et osent proposer à leur
-            tour.
+            les autres familles voient que le cercle vit et osent proposer à
+            leur tour.
           </p>
         </div>
       )}
@@ -1027,8 +993,8 @@ function HubDetail({
           <p className="text-sm text-gray-600">
             Pistes : publiez vous-même votre trajet en indiquant que vous
             cherchez de l’aide, ajustez l’horaire de votre activité, ou
-            parlez-en au responsable du hub. La destination n’est jamais changée
-            à votre place.
+            parlez-en au responsable du cercle. La destination n’est jamais
+            changée à votre place.
           </p>
           <Link
             to="/semaine"
@@ -1834,8 +1800,8 @@ function PartagerDemande({
         actif
         icone={Bell}
         teinte="blanc"
-        titre="Personne n’est disponible dans ce hub pour l’instant."
-        sousTitre="Partager la demande dans un groupe (équipe, classe…) ? Les parents qui font ce trajet pourront rejoindre le hub, après validation par un responsable."
+        titre="Personne n’est disponible dans ce cercle pour l’instant."
+        sousTitre="Partager la demande dans un groupe (équipe, classe…) ? Les parents qui font ce trajet pourront rejoindre le cercle, après validation par un responsable."
         statut="info"
         libelleStatut="information"
       />
@@ -2035,8 +2001,8 @@ function ValidatedMemberRow({
       </div>
       {confirming && !error && (
         <p className="mt-2 text-sm text-gray-500">
-          Cette famille n'aura plus accès aux trajets ni aux membres de ce hub.
-          Elle pourra redemander à rejoindre avec le code.
+          Cette famille n'aura plus accès aux trajets ni aux membres de ce
+          cercle. Elle pourra redemander à rejoindre avec le code.
         </p>
       )}
       {error && (
@@ -2276,7 +2242,7 @@ function JoinHubForm({
     forgetInvitation()
 
     setMessage(
-      `Demande envoyée pour « ${foundHub.name} ». Un administrateur du hub doit maintenant la valider.`,
+      `Demande envoyée pour « ${foundHub.name} ». Un administrateur du cercle doit maintenant la valider.`,
     )
     setFoundHub(null)
     setCode('')
@@ -2289,7 +2255,7 @@ function JoinHubForm({
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-bold text-[var(--forest)]">
-        Rejoindre un hub
+        Rejoindre un cercle
       </h2>
 
       {message && (
@@ -2332,7 +2298,7 @@ function JoinHubForm({
 
           {notFound && (
             <p className="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-800">
-              Aucun hub ne correspond à ce code. Vérifiez-le avec la personne
+              Aucun cercle ne correspond à ce code. Vérifiez-le avec la personne
               qui vous l’a transmis.
             </p>
           )}
@@ -2361,7 +2327,7 @@ function JoinHubForm({
                       onChange={(e) => setPactAccepted(e.target.checked)}
                       className="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                     />
-                    J’ai lu le Pacte de Hub et je m’engage à le respecter.
+                    J’ai lu le Pacte du cercle et je m’engage à le respecter.
                   </label>
 
                   <button
@@ -2372,7 +2338,7 @@ function JoinHubForm({
                   >
                     {submitting
                       ? 'Envoi de la demande…'
-                      : 'Demander à rejoindre ce hub'}
+                      : 'Demander à rejoindre ce cercle'}
                   </button>
                 </>
               )}
@@ -2482,11 +2448,13 @@ function CreateHubForm({
 
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-bold text-[var(--forest)]">Créer un hub</h2>
+      <h2 className="text-lg font-bold text-[var(--forest)]">
+        Créer un cercle
+      </h2>
 
       {!open ? (
         <BoutonBas icone={Plus} onClick={() => setOpen(true)}>
-          Créer un nouveau hub
+          Créer un nouveau cercle
         </BoutonBas>
       ) : (
         <form
@@ -2498,7 +2466,7 @@ function CreateHubForm({
               htmlFor="hub-name"
               className="block text-sm font-medium text-gray-700"
             >
-              Nom du hub
+              Nom du cercle
             </label>
             <input
               id="hub-name"
@@ -2576,7 +2544,7 @@ function CreateHubForm({
               onChange={(e) => setPactAccepted(e.target.checked)}
               className="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
-            J’ai lu le Pacte de Hub et je m’engage à le respecter.
+            J’ai lu le Pacte du cercle et je m’engage à le respecter.
           </label>
 
           {error && (
@@ -2601,7 +2569,7 @@ function CreateHubForm({
               disabled={submitting || !pactAccepted || name.trim() === ''}
               className="w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
             >
-              {submitting ? 'Création…' : 'Créer le hub'}
+              {submitting ? 'Création…' : 'Créer le cercle'}
             </button>
           </div>
         </form>

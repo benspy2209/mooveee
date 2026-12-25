@@ -27,11 +27,11 @@ const LIGNES: Array<{ quoi: string; qui: string; quand: string }> = [
     quoi: 'Votre calendrier et vos activités',
     qui: 'Les adultes de votre foyer.',
     quand:
-      'Jamais publié en entier. Seuls les trajets que vous publiez vous-même dans un hub sont visibles de ce hub.',
+      'Jamais publié en entier. Seuls les trajets que vous publiez vous-même dans un cercle sont visibles de ce cercle.',
   },
   {
-    quoi: 'Un trajet publié dans un hub',
-    qui: 'Les familles validées de ce hub.',
+    quoi: 'Un trajet publié dans un cercle',
+    qui: 'Les familles validées de ce cercle.',
     quand:
       'Elles voient le jour, l’heure, le départ et l’arrivée en libellés, les places, votre prénom et le nombre d’enfants. Jamais votre adresse, les prénoms des enfants ni vos notes.',
   },
@@ -44,7 +44,7 @@ const LIGNES: Array<{ quoi: string; qui: string; quand: string }> = [
   {
     quoi: 'La discussion et la proposition d’un trajet',
     qui: 'Les deux familles concernées, et elles seules.',
-    quand: 'Elles restent attachées à la demande. Le hub ne les voit pas.',
+    quand: 'Elles restent attachées à la demande. Le cercle ne les voit pas.',
   },
   {
     quoi: 'Le jour du trajet (prise en charge, remise, retard)',
@@ -59,7 +59,7 @@ const LIGNES: Array<{ quoi: string; qui: string; quand: string }> = [
   },
   {
     quoi: 'Un blocage ou une suspension',
-    qui: 'Le foyer qui bloque ; les responsables du hub pour une suspension.',
+    qui: 'Le foyer qui bloque ; les responsables du cercle pour une suspension.',
     quand: 'La personne concernée n’en est pas informée par l’application.',
   },
   {
@@ -236,7 +236,7 @@ function QuiVoitQuoi() {
           <Link to="/enfants" className="underline">
             Les enfants
           </Link>
-          , révoquer un adulte autorisé, quitter un hub ou demander la
+          , révoquer un adulte autorisé, quitter un cercle ou demander la
           suppression de votre compte depuis{' '}
           <Link
             to="/signaler"

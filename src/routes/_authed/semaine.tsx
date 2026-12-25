@@ -1109,7 +1109,7 @@ function WeekScreen({
                                 <StatutPastille statut={statut} />
                                 {trip.published_to_hub && !cancelled && (
                                   <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
-                                    Publié au hub
+                                    Publié au cercle
                                   </span>
                                 )}
                               </div>
@@ -1259,8 +1259,8 @@ function PassageModal({
           Je passe par là
         </h2>
         <p className="mt-1 text-sm text-gray-600">
-          Vous passez devant un lieu du hub ? Proposez des places : des enfants
-          d'autres familles peuvent en profiter.
+          Vous passez devant un lieu du cercle ? Proposez des places : des
+          enfants d'autres familles peuvent en profiter.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
@@ -1269,7 +1269,7 @@ function PassageModal({
               htmlFor="passage-hub"
               className="block text-sm font-medium text-gray-700"
             >
-              Hub
+              Cercle
             </label>
             <select
               id="passage-hub"
@@ -1394,7 +1394,7 @@ function PassageModal({
               disabled={submitting}
               className="flex-1 btn-lagoon px-4 py-3 text-sm font-semibold"
             >
-              {submitting ? 'Publication…' : 'Publier au hub'}
+              {submitting ? 'Publication…' : 'Publier au cercle'}
             </button>
           </div>
         </form>
@@ -1864,7 +1864,7 @@ function PublishSection({
     setError(null)
     const seatCount = Number(seats)
     if (!hubId || !Number.isInteger(seatCount) || seatCount < 1) {
-      setError('Choisissez un hub et un nombre de places valide.')
+      setError('Choisissez un cercle et un nombre de places valide.')
       return
     }
     setSubmitting(true)
@@ -1935,7 +1935,9 @@ function PublishSection({
 
   return (
     <div className="mt-5">
-      <h3 className="text-sm font-bold text-[var(--forest)]">Partage au hub</h3>
+      <h3 className="text-sm font-bold text-[var(--forest)]">
+        Partage au cercle
+      </h3>
 
       {trip.published_to_hub ? (
         <div className="mt-2 space-y-2">
@@ -1943,7 +1945,7 @@ function PublishSection({
             actif
             icone={Users}
             teinte="blanc"
-            titre={`Publié vers « ${publishedHub?.name ?? 'un hub'} »`}
+            titre={`Publié vers « ${publishedHub?.name ?? 'un cercle'} »`}
             sousTitre={`${trip.seats_available ?? 0} place${
               (trip.seats_available ?? 0) > 1 ? 's' : ''
             } restante${(trip.seats_available ?? 0) > 1 ? 's' : ''} sur les ${
@@ -1956,12 +1958,12 @@ function PublishSection({
             <p className="px-1 text-sm text-gray-600">
               📍 Rendez-vous :{' '}
               {meetingPoints.find((mp) => mp.id === trip.meeting_point_id)
-                ?.label ?? 'point de rendez-vous du hub'}
+                ?.label ?? 'point de rendez-vous du cercle'}
             </p>
           )}
           {needsCount !== null && needsCount > 0 && (
             <p className="px-1 text-sm text-[var(--turquoise-deep)]">
-              {needsCount} famille{needsCount > 1 ? 's' : ''} du hub{' '}
+              {needsCount} famille{needsCount > 1 ? 's' : ''} du cercle{' '}
               {needsCount > 1 ? 'ont' : 'a'} un besoin proche de ce trajet (même
               jour, horaire et lieu similaires). Elles ne sont pas nommées :
               chacune décide d’envoyer une demande.
@@ -1973,13 +1975,13 @@ function PublishSection({
             disabled={submitting}
             className="btn-ghost px-3.5 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {submitting ? 'Dépublication…' : 'Dépublier du hub'}
+            {submitting ? 'Dépublication…' : 'Dépublier du cercle'}
           </button>
         </div>
       ) : !trip.driver_id ? (
         <p className="mt-2 text-sm text-gray-600">
           Désignez d’abord un conducteur pour pouvoir proposer des places au
-          hub.
+          cercle.
         </p>
       ) : (
         <div className="mt-2 space-y-3">
@@ -1989,7 +1991,7 @@ function PublishSection({
                 htmlFor={`publish-hub-${trip.id}`}
                 className="block text-sm font-medium text-gray-700"
               >
-                Hub
+                Cercle
               </label>
               <select
                 id={`publish-hub-${trip.id}`}
@@ -2056,7 +2058,7 @@ function PublishSection({
               id={`apercu-${trip.id}`}
               className="text-sm font-bold text-[var(--forest)]"
             >
-              Ce que verront les familles du hub
+              Ce que verront les familles du cercle
             </h4>
             <LigneCarte
               initiale={(profile?.first_name ?? 'V').charAt(0).toUpperCase()}

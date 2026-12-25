@@ -46,16 +46,16 @@ const ETAPES = [
     illu: 'hub',
     titre: 'Votre groupe de familles',
     texte: [
-      'Le club ou l’école forme un « hub ». Vous y entrez avec un code ou un lien, vous acceptez le pacte, et un responsable valide votre arrivée.',
+      'Le club ou l’école forme un « cercle de confiance ». Vous y entrez avec un code ou un lien, vous acceptez le pacte, et un responsable valide votre arrivée.',
       'Tant que ce n’est pas fait, vous ne voyez aucun trajet des autres familles. C’est voulu.',
     ],
-    lien: { to: '/hubs', label: 'Voir mes hubs' },
+    lien: { to: '/hubs', label: 'Voir mes cercles' },
   },
   {
     illu: 'calendrier',
     titre: 'Le calendrier',
     texte: [
-      'Vos trajets au jour, à la semaine ou au mois. Touchez un trajet pour dire qui conduit, offrir des places à d’autres familles ou le publier dans votre hub.',
+      'Vos trajets au jour, à la semaine ou au mois. Touchez un trajet pour dire qui conduit, offrir des places à d’autres familles ou le publier dans votre cercle.',
       'Vos lieux privés ne sont jamais montrés : pour les autres familles, votre domicile reste « Domicile ».',
     ],
     lien: { to: '/semaine', label: 'Ouvrir le calendrier' },
@@ -64,7 +64,7 @@ const ETAPES = [
     illu: 'demander',
     titre: 'Demander et accorder une place',
     texte: [
-      'Dans votre hub, demandez une place sur un trajet publié. Une demande envoyée n’est pas une place obtenue : attendez l’accord du conducteur.',
+      'Dans votre cercle, demandez une place sur un trajet publié. Une demande envoyée n’est pas une place obtenue : attendez l’accord du conducteur.',
       'Si vous demandez l’aller et le retour, ce sont deux demandes : le besoin n’est assuré que quand les deux sont acceptées.',
     ],
     lien: { to: '/demandes', label: 'Voir mes demandes' },

@@ -167,7 +167,7 @@ function EquilibrePage() {
       <div className="mx-auto w-full max-w-lg space-y-4">
         <TitreEcran
           titre="Mon équilibre d’entraide"
-          sousTitre="Ces informations sont strictement privées. Personne d’autre ne les voit : ni les familles du hub, ni à côté d’un trajet, ni sur un profil."
+          sousTitre="Ces informations sont strictement privées. Personne d’autre ne les voit : ni les familles du cercle, ni à côté d’un trajet, ni sur un profil."
         />
 
         <div className="grid grid-cols-2 gap-3">
@@ -233,7 +233,7 @@ function EquilibrePage() {
           <>
             <p className="text-sm text-gray-500">
               Aucun mouvement pour le moment. Conduisez ou demandez une place
-              via votre hub : chaque trajet accepté apparaîtra ici.
+              via votre cercle : chaque trajet accepté apparaîtra ici.
             </p>
             <Illustration icone={HandHeart} teinte="peche" />
           </>

@@ -360,7 +360,8 @@ function DemandesPage() {
                 key={request.id}
                 request={request}
                 requesterName={
-                  requesterNames.get(request.requester_id) ?? 'Un parent du hub'
+                  requesterNames.get(request.requester_id) ??
+                  'Un parent du cercle'
                 }
                 firstContact={firstContactIds.has(request.id)}
                 onChanged={() => void load()}
@@ -376,14 +377,14 @@ function DemandesPage() {
           <div className="space-y-4">
             <p className="text-sm text-gray-500">
               Aucune demande envoyée. Les trajets où une famille offre des
-              places sont dans vos hubs.
+              places sont dans vos cercles.
             </p>
             <Illustration icone={Car} teinte="menthe" />
             {/* La phrase seule obligeait à deviner le chemin : le bouton
                 mène là où se trouvent les places (retour du porteur,
                 20/10/2026). */}
             <BoutonBasLien to="/hubs" icone={Inbox}>
-              Voir les trajets de mes hubs
+              Voir les trajets de mes cercles
             </BoutonBasLien>
           </div>
         ) : (
@@ -479,7 +480,7 @@ function SentRequestBody({
           <CalendarDays aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
           {trip?.scheduled_at
             ? `${formatTripDate(trip.scheduled_at)} · ${trip.direction === 'aller' ? 'aller' : 'retour'}`
-            : 'Trajet plus disponible dans le hub'}
+            : 'Trajet plus disponible dans le cercle'}
         </p>
         {trip && (
           <p className="text-sm text-gray-600">

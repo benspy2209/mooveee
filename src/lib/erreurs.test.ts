@@ -42,3 +42,9 @@ test('phrase française sans code gardée', () => {
     'Réponse inattendue du serveur',
   )
 })
+test('ancien mot « hub » remplacé', () => {
+  assert.equal(
+    messageErreur({ code: 'P0001', message: 'Réservé aux admins du hub.' }),
+    'Réservé aux admins du cercle.',
+  )
+})

@@ -49,7 +49,7 @@ function Destination({ n }: { n: Notification }) {
   if (n.kind.startsWith('adhesion_hub')) {
     return (
       <Link to="/hubs" className={classe}>
-        Voir le hub
+        Voir le cercle
       </Link>
     )
   }

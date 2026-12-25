@@ -806,7 +806,7 @@ function QuitterFoyer({
         <div className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4 text-left text-sm">
           <p>
             Vous ne verrez plus les enfants, les activités ni les trajets de ce
-            foyer, et vous quitterez les hubs où vous le représentiez. Rien
+            foyer, et vous quitterez les cercles où vous le représentiez. Rien
             n’est effacé pour les autres membres.
           </p>
           <div className="mt-3 flex gap-2">

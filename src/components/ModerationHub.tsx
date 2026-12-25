@@ -130,7 +130,7 @@ export function ModerationHub({
           ))}
       </ul>
       {erreur && <p className="mt-2 text-xs text-red-700">{erreur}</p>}
-      <p className="mt-4 font-bold text-[var(--forest)]">Journal du hub</p>
+      <p className="mt-4 font-bold text-[var(--forest)]">Journal du cercle</p>
       {journal.length === 0 ? (
         <p className="mt-1 text-xs text-gray-500">Rien d’enregistré.</p>
       ) : (

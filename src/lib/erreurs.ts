@@ -24,6 +24,17 @@ function estFrancais(message: string): boolean {
   )
 }
 
+// « Cercle de confiance » remplace « hub » à l'écran (document unique) :
+// certains refus de la base emploient encore l'ancien mot.
+function texteCercle(message: string): string {
+  return message
+    .replace(/Pacte de Hub/g, 'Pacte du cercle')
+    .replace(/\bHubs\b/g, 'Cercles')
+    .replace(/\bHub\b/g, 'Cercle')
+    .replace(/\bhubs\b/g, 'cercles')
+    .replace(/\bhub\b/g, 'cercle')
+}
+
 export function messageErreur(
   erreur: ErreurBrute | string | null | undefined,
 ): string {
@@ -33,7 +44,7 @@ export function messageErreur(
   const code = brut.code ?? ''
   const m = message.toLowerCase()
 
-  if (code === 'P0001' && message !== '') return message
+  if (code === 'P0001' && message !== '') return texteCercle(message)
   if (code === '23505' || m.includes('duplicate key'))
     return 'C’est déjà enregistré : rien de plus à faire.'
   if (
@@ -61,6 +72,6 @@ export function messageErreur(
     return 'Pas de connexion au serveur. Vérifiez votre réseau et réessayez.'
   if (m.includes('payload too large') || m.includes('exceeded the maximum'))
     return 'Ce fichier est trop lourd.'
-  if (message !== '' && estFrancais(message)) return message
+  if (message !== '' && estFrancais(message)) return texteCercle(message)
   return GENERAL
 }

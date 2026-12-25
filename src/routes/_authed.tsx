@@ -38,7 +38,7 @@ export const Route = createFileRoute('/_authed')({
 const TAB_ITEMS = [
   { to: '/semaine', label: 'Calendrier', icon: CalendarDays },
   { to: '/demandes', label: 'Demandes', icon: Inbox },
-  { to: '/hubs', label: 'Hubs', icon: UsersRound },
+  { to: '/hubs', label: 'Mes cercles', icon: UsersRound },
   { to: '/equilibre', label: 'Équilibre', icon: HeartHandshake },
   { to: '/foyer', label: 'Foyer', icon: House },
 ] as const
@@ -130,9 +130,9 @@ function HubInvitationBanner({ pathname }: { pathname: string }) {
     <div className="border-b border-teal-200 bg-teal-50 px-4 py-3">
       <div className="mx-auto flex w-full max-w-lg items-start justify-between gap-3">
         <div className="text-sm text-teal-900">
-          <p className="font-medium">Invitation à rejoindre un hub.</p>
+          <p className="font-medium">Invitation à rejoindre un cercle.</p>
           <p className="mt-0.5">
-            Le code {invitation.code} vous attend dans l'écran Hubs.
+            Le code {invitation.code} vous attend dans l’écran Mes cercles.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
