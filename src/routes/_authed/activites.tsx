@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { CalendarDays, CalendarPlus, PauseCircle } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
+import { SuspensionTrajets } from '@/components/SuspensionTrajets'
 import { supabase } from '@/lib/supabase'
 import {
   DEFAULT_HORIZON_DAYS,
@@ -438,6 +439,8 @@ function ActivitiesScreen({
             {notice.text}
           </p>
         )}
+
+        <SuspensionTrajets householdId={householdId} onChanged={onChanged} />
 
         {activities.length === 0 && !adding && (
           <>

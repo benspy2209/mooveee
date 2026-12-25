@@ -48,6 +48,7 @@ import type { PlaceValue } from '@/components/PlaceField'
 import type { WallClock } from '@/lib/trips'
 import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
+import { pointParDefaut } from '@/lib/rendezvous'
 
 type TripStatus = Database['public']['Enums']['trip_status']
 type TripDirection = Database['public']['Enums']['trip_direction']
@@ -76,6 +77,7 @@ interface Trip {
   seats_total: number | null
   seats_available: number | null
   meeting_point_id: string | null
+  departure_zone: string | null
   linked_trip_id: string | null
   has_children: boolean
   activities: { label: string } | null
@@ -85,6 +87,7 @@ interface Trip {
 interface HubOption {
   id: string
   name: string
+  place_label: string | null
 }
 
 // ---------------------------------------------------------------------
@@ -251,13 +254,13 @@ function SemainePage() {
         .order('joined_at'),
       supabase
         .from('hub_members')
-        .select('hub_id, hubs(id, name)')
+        .select('hub_id, hubs(id, name, place_label)')
         .eq('user_id', userId)
         .not('validated_at', 'is', null),
       supabase
         .from('trips')
         .select(
-          'id, activity_id, direction, status, driver_id, scheduled_at, origin_label, destination_label, hub_id, published_to_hub, seats_total, seats_available, meeting_point_id, linked_trip_id, has_children, activities(label), trip_children(child_id)',
+          'id, activity_id, direction, status, driver_id, scheduled_at, origin_label, destination_label, hub_id, published_to_hub, seats_total, seats_available, meeting_point_id, departure_zone, linked_trip_id, has_children, activities(label), trip_children(child_id)',
         )
         .eq('household_id', membership.household_id)
         .gte('scheduled_at', from)
@@ -1176,6 +1179,57 @@ function WeekScreen({
 // un lieu du hub, sans enfant à bord (has_children = false). Le trajet
 // est publié couvert_ouvert : les autres familles peuvent demander une
 // place pour leurs enfants. Vocabulaire UI centré sur les enfants.
+// Document unique (C) et décision de Stéphane du 24/12 : « Domicile »
+// ne dit pas d'où part le trajet. Le cercle voit le point de rendez-vous
+// ou, seulement si le conducteur l'accepte, le nom de sa commune. Jamais
+// le code postal ni l'adresse (0046 le vérifie aussi en base).
+function ZoneDepart({
+  id,
+  zone,
+  onChange,
+}: {
+  id: string
+  zone: string | null
+  onChange: (zone: string | null) => void
+}) {
+  return (
+    <div>
+      <label className="flex items-start gap-2 text-sm text-gray-700">
+        <input
+          type="checkbox"
+          checked={zone !== null}
+          onChange={(e) => onChange(e.target.checked ? '' : null)}
+          className="mt-0.5"
+        />
+        <span>Afficher le nom de ma commune à la place de « Domicile »</span>
+      </label>
+      {zone !== null && (
+        <input
+          id={id}
+          type="text"
+          value={zone}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="Ex. Rhode-Saint-Genèse"
+          aria-label="Nom de la commune"
+          maxLength={60}
+          className="mt-2 w-full field-lagoon px-3 py-2 text-sm"
+        />
+      )}
+      <p className="mt-1 text-xs text-gray-500">
+        Le nom de la commune seulement : jamais l’adresse ni le code postal.
+      </p>
+    </div>
+  )
+}
+
+function zoneInvalide(zone: string | null): string | null {
+  if (zone === null) return null
+  const z = zone.trim()
+  if (z.length < 2) return 'Indiquez le nom de votre commune.'
+  if (/\d/.test(z)) return 'Indiquez le nom de la commune, sans code postal.'
+  return null
+}
+
 function PassageModal({
   userId,
   householdId,
@@ -1195,6 +1249,7 @@ function PassageModal({
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
   const [seats, setSeats] = useState(1)
+  const [zone, setZone] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -1212,6 +1267,18 @@ function PassageModal({
     const scheduledAt = fromBrusselsWallClock({ y, m, d, hh, mm })
     if (scheduledAt.getTime() <= Date.now()) {
       setError('Choisissez un moment à venir.')
+      return
+    }
+
+    if (zone === null) {
+      setError(
+        'Acceptez d’afficher le nom de votre commune : sans point de rendez-vous, c’est la seule indication de départ que voit le cercle.',
+      )
+      return
+    }
+    const zoneErreur = zoneInvalide(zone)
+    if (zoneErreur) {
+      setError(zoneErreur)
       return
     }
 
@@ -1233,6 +1300,7 @@ function PassageModal({
       published_to_hub: true,
       seats_total: seats,
       seats_available: seats,
+      departure_zone: zone.trim(),
     })
     setSubmitting(false)
 
@@ -1284,6 +1352,8 @@ function PassageModal({
               ))}
             </select>
           </div>
+
+          <ZoneDepart id="passage-zone" zone={zone} onChange={setZone} />
 
           <div>
             <label
@@ -1812,6 +1882,7 @@ function PublishSection({
     Array<{ id: string; label: string; is_default: boolean }>
   >([])
   const [meetingPointId, setMeetingPointId] = useState('')
+  const [zone, setZone] = useState<string | null>(trip.departure_zone)
 
   const publishedHub = myHubs.find((h) => h.id === trip.hub_id)
 
@@ -1833,13 +1904,27 @@ function PublishSection({
         if (cancelled || !data) return
         setMeetingPoints(data)
         setMeetingPointId(
-          trip.meeting_point_id ?? data.find((mp) => mp.is_default)?.id ?? '',
+          trip.meeting_point_id ??
+            pointParDefaut(
+              trip.direction === 'aller'
+                ? trip.destination_label
+                : trip.origin_label,
+              myHubs.find((h) => h.id === targetHubId)?.place_label ?? null,
+              data,
+            ),
         )
       })
     return () => {
       cancelled = true
     }
-  }, [targetHubId, trip.meeting_point_id])
+  }, [
+    targetHubId,
+    trip.meeting_point_id,
+    trip.direction,
+    trip.destination_label,
+    trip.origin_label,
+    myHubs,
+  ])
 
   // Combien de familles du hub ont un besoin correspondant ? Un COMPTE,
   // jamais une liste ni un nom (fonction 0012). Purement informatif :
@@ -1867,11 +1952,25 @@ function PublishSection({
       setError('Choisissez un cercle et un nombre de places valide.')
       return
     }
+    const viaDomicile =
+      trip.origin_label === HOME_LABEL || trip.destination_label === HOME_LABEL
+    if (viaDomicile && meetingPointId === '' && zone === null) {
+      setError(
+        'Choisissez un point de rendez-vous, ou acceptez d’afficher le nom de votre commune, avant de publier.',
+      )
+      return
+    }
+    const zoneErreur = zoneInvalide(zone)
+    if (zoneErreur) {
+      setError(zoneErreur)
+      return
+    }
     setSubmitting(true)
 
     const patch = {
       hub_id: hubId,
       published_to_hub: true,
+      departure_zone: zone === null ? null : zone.trim(),
       seats_total: seatCount,
       seats_available: seatCount,
       meeting_point_id: meetingPointId === '' ? null : meetingPointId,
@@ -1922,6 +2021,16 @@ function PublishSection({
   }
 
   if (myHubs.length === 0) return null
+
+  // Même règle que hub_trips_view (0046) : « Domicile » n'est jamais
+  // montré au cercle.
+  function vuDuCercle(label: string | null, defaut: string): string {
+    if (label !== HOME_LABEL) return label ?? defaut
+    const mp = meetingPoints.find((p) => p.id === meetingPointId)
+    if (mp) return mp.label
+    if (zone !== null && zone.trim() !== '') return zone.trim()
+    return `${defaut} à préciser`
+  }
 
   const nbPlaces = Number(seats)
   const horaire = new Date(trip.scheduled_at).toLocaleString('fr-BE', {
@@ -2030,6 +2139,13 @@ function PublishSection({
                 </select>
               </div>
             )}
+            {meetingPointId === '' && (
+              <ZoneDepart
+                id={`publish-zone-${trip.id}`}
+                zone={zone}
+                onChange={setZone}
+              />
+            )}
             <div>
               <label
                 htmlFor={`publish-seats-${trip.id}`}
@@ -2072,9 +2188,10 @@ function PublishSection({
               icone={Globe2}
               teinte="creme"
               titre={`${trip.direction === 'aller' ? 'Aller' : 'Retour'} · ${horaire}`}
-              sousTitre={`${trip.origin_label ?? 'Départ'} → ${
-                trip.destination_label ?? 'Arrivée'
-              }`}
+              sousTitre={`${vuDuCercle(trip.origin_label, 'Départ')} → ${vuDuCercle(
+                trip.destination_label,
+                'Arrivée',
+              )}`}
               statut="ok"
               libelleStatut="Visible"
             />

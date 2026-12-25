@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import {
   apresFinDeSerie,
   cleOccurrence,
+  dansUnePause,
   decaler,
   grilleMois,
   plageVue,
@@ -74,5 +75,25 @@ test('clé d’occurrence : identique pour un trajet déplacé et son créneau d
   assert.equal(
     cleOccurrence('a', 'aller', iso),
     cleOccurrence('a', 'aller', new Date(iso).toISOString()),
+  )
+})
+
+test('pause du parent : bornes incluses', () => {
+  const pauses = [{ starts_on: '2026-12-24', ends_on: '2027-01-03' }]
+  assert.equal(
+    dansUnePause({ y: 2026, m: 12, d: 23, hh: 0, mm: 0 }, pauses),
+    false,
+  )
+  assert.equal(
+    dansUnePause({ y: 2026, m: 12, d: 24, hh: 0, mm: 0 }, pauses),
+    true,
+  )
+  assert.equal(
+    dansUnePause({ y: 2027, m: 1, d: 3, hh: 0, mm: 0 }, pauses),
+    true,
+  )
+  assert.equal(
+    dansUnePause({ y: 2027, m: 1, d: 4, hh: 0, mm: 0 }, pauses),
+    false,
   )
 })

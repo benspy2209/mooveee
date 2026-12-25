@@ -137,6 +137,27 @@ function FicheTrajetPage() {
     void charger()
   }, [charger])
 
+  // Document unique (C), décision de Stéphane du 24/12 : rien ne se
+  // déclare avant le jour du trajet (boutons grisés, la base refuse aussi,
+  // 0046), et une arrivée ou une prise en charge plus de 15 min avant
+  // l'heure demande une confirmation.
+  const [aConfirmer, setAConfirmer] = useState<{
+    kind: string
+    childId: string | null
+  } | null>(null)
+
+  function demander(kind: string, childId: string | null) {
+    if (
+      fiche &&
+      (kind === 'arrive_rdv' || kind === 'prise_en_charge') &&
+      Date.now() < new Date(fiche.scheduled_at).getTime() - 15 * 60_000
+    ) {
+      setAConfirmer({ kind, childId })
+      return
+    }
+    void declarer(kind, childId)
+  }
+
   async function declarer(
     kind: string,
     childId: string | null,
@@ -184,6 +205,11 @@ function FicheTrajetPage() {
   }
 
   const actif = !horsLigne && fiche.status !== 'annule'
+  const jourBxl = (d: Date) =>
+    d.toLocaleDateString('en-CA', { timeZone: 'Europe/Brussels' })
+  const avantLeJour =
+    jourBxl(new Date()) < jourBxl(new Date(fiche.scheduled_at))
+  const bloque = envoi || avantLeJour
   const enfantsAffiches = fiche.children.filter(
     (c) => c.mine || fiche.driver_household,
   )
@@ -327,6 +353,49 @@ function FicheTrajetPage() {
           </section>
         )}
 
+        {actif && avantLeJour && (
+          <p className="rounded-2xl bg-[var(--carte)] p-4 text-sm text-gray-700">
+            Ce trajet a lieu le {dateLongue(fiche.scheduled_at)}. L’arrivée au
+            rendez-vous, la prise en charge et la remise se déclarent le jour
+            même.
+          </p>
+        )}
+
+        {aConfirmer && (
+          <div
+            role="alertdialog"
+            aria-label="Confirmer la déclaration"
+            className="space-y-3 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900"
+          >
+            <p>
+              Le trajet est prévu à {heure(fiche.scheduled_at)}, il est{' '}
+              {heure(new Date().toISOString())}. Vous déclarez plus de 15
+              minutes avant l’heure : est-ce bien le cas ?
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={envoi}
+                onClick={() => {
+                  const a = aConfirmer
+                  setAConfirmer(null)
+                  void declarer(a.kind, a.childId)
+                }}
+                className={classeAction}
+              >
+                Oui, confirmer
+              </button>
+              <button
+                type="button"
+                onClick={() => setAConfirmer(null)}
+                className="btn-ghost px-4 py-2 text-sm"
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        )}
+
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-[var(--forest)]">
             Enfants à bord
@@ -361,10 +430,8 @@ function FicheTrajetPage() {
                     (fiche.i_am_driver || c.mine) && (
                       <button
                         type="button"
-                        disabled={envoi}
-                        onClick={() =>
-                          void declarer('prise_en_charge', c.child_id)
-                        }
+                        disabled={bloque}
+                        onClick={() => demander('prise_en_charge', c.child_id)}
                         className={classeAction}
                       >
                         {fiche.i_am_driver
@@ -375,10 +442,8 @@ function FicheTrajetPage() {
                   {c.custody === 'conducteur' && fiche.i_am_driver && (
                     <button
                       type="button"
-                      disabled={envoi}
-                      onClick={() =>
-                        void declarer('remise_declaree', c.child_id)
-                      }
+                      disabled={bloque}
+                      onClick={() => demander('remise_declaree', c.child_id)}
                       className={classeAction}
                     >
                       J’ai remis l’enfant
@@ -389,10 +454,8 @@ function FicheTrajetPage() {
                     !fiche.driver_household && (
                       <button
                         type="button"
-                        disabled={envoi}
-                        onClick={() =>
-                          void declarer('remise_confirmee', c.child_id)
-                        }
+                        disabled={bloque}
+                        onClick={() => demander('remise_confirmee', c.child_id)}
                         className={classeAction}
                       >
                         J’ai bien reçu l’enfant
@@ -402,10 +465,8 @@ function FicheTrajetPage() {
                     (c.mine || fiche.driver_household) && (
                       <button
                         type="button"
-                        disabled={envoi}
-                        onClick={() =>
-                          void declarer('arrivee_finale', c.child_id)
-                        }
+                        disabled={bloque}
+                        onClick={() => demander('arrivee_finale', c.child_id)}
                         className="btn-ghost px-4 py-2 text-sm"
                       >
                         Arrivé à destination
@@ -433,8 +494,8 @@ function FicheTrajetPage() {
               icone={MapPin}
               teinte="menthe"
               titre="Je suis au rendez-vous"
-              disabled={envoi}
-              onClick={() => void declarer('arrive_rdv', null)}
+              disabled={bloque}
+              onClick={() => demander('arrive_rdv', null)}
             />
             {fiche.driver_household && (
               <LigneBouton

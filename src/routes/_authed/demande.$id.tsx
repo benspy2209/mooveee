@@ -137,6 +137,10 @@ function DemandePage() {
   const [noms, setNoms] = useState<Map<string, string>>(new Map())
   const [action, setAction] = useState(false)
   const [erreurAction, setErreurAction] = useState<string | null>(null)
+  // Document unique (C) : le conducteur voit si l'enfant a besoin d'un
+  // rehausseur (0046, sans lire la fiche de l'enfant).
+  const [rehausseur, setRehausseur] = useState<boolean | null>(null)
+  const [confirmerRefus, setConfirmerRefus] = useState(false)
 
   const charger = useCallback(async () => {
     if (!userId) return
@@ -159,6 +163,10 @@ function DemandePage() {
       return
     }
     const demandeur = r.requester_household_id === membre?.household_id
+    const { data: besoin } = await supabase.rpc('trip_request_child_booster', {
+      p_request: r.id,
+    })
+    setRehausseur(typeof besoin === 'boolean' ? besoin : null)
 
     // Demandeur : vue filtrée du hub. Conducteur : son propre trajet.
     let info: TrajetInfo | null = null
@@ -381,6 +389,16 @@ function DemandePage() {
           demandeur={demandeur}
         />
 
+        {rehausseur !== null && (
+          <p className="rounded-2xl bg-[var(--carte)] p-3 text-sm text-gray-700">
+            {rehausseur ? (
+              <strong>L’enfant a besoin d’un rehausseur.</strong>
+            ) : (
+              'L’enfant n’a pas besoin de rehausseur.'
+            )}
+          </p>
+        )}
+
         {req.message && (
           <p className="rounded-2xl bg-[var(--peche-douce)] p-3 text-sm text-gray-700">
             Message de la demande : « {req.message} »
@@ -397,15 +415,43 @@ function DemandePage() {
               Ouvrir la discussion
             </BoutonBas>
           )}
-          {!demandeur && ouverte && (
+          {!demandeur && ouverte && !confirmerRefus && (
             <button
               type="button"
               disabled={action}
-              onClick={() => void appeler('refuse_trip_request')}
+              onClick={() => setConfirmerRefus(true)}
               className={BOUTON_REFUS}
             >
               Refuser
             </button>
+          )}
+          {!demandeur && ouverte && confirmerRefus && (
+            <div className="space-y-2 rounded-2xl bg-[var(--peche-douce)] p-3 text-sm text-gray-700">
+              <p>
+                Refuser cette demande ? La famille sera prévenue que la place
+                n’est pas disponible.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={action}
+                  onClick={() => {
+                    setConfirmerRefus(false)
+                    void appeler('refuse_trip_request')
+                  }}
+                  className={BOUTON_REFUS}
+                >
+                  Oui, refuser
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmerRefus(false)}
+                  className="btn-ghost px-4 py-2 text-sm"
+                >
+                  Annuler
+                </button>
+              </div>
+            </div>
           )}
           {demandeur && ouverte && (
             <button
@@ -777,7 +823,7 @@ function RelationFamille({ requestId }: { requestId: string }) {
       setFait(
         fn === 'propose_family_link'
           ? 'Lien proposé. L’autre famille peut l’accepter, le refuser ou laisser pour plus tard.'
-          : 'Famille bloquée : elle ne pourra plus vous demander de place. Les trajets déjà réservés restent affichés.',
+          : 'Famille bloquée. Aucune de vos deux familles ne voit plus les trajets de l’autre ni ne peut lui demander de place. Elle n’est pas prévenue. Pour débloquer : Mon foyer, rubrique « Familles liées et bloquées ».',
       )
   }
 
@@ -802,13 +848,30 @@ function RelationFamille({ requestId }: { requestId: string }) {
               Garder un lien avec cette famille
             </button>
             {confirmerBlocage ? (
-              <button
-                type="button"
-                onClick={() => void appeler('block_household_from_request')}
-                className="rounded-2xl bg-[#d9573a] px-3.5 py-2 text-sm font-semibold text-white"
-              >
-                Confirmer le blocage
-              </button>
+              <div className="w-full space-y-2 rounded-2xl bg-[var(--peche-douce)] p-3">
+                <p className="text-gray-700">
+                  Bloquer cette famille ? Tant que le blocage dure, aucune de
+                  vos deux familles ne voit les trajets de l’autre ni ne peut
+                  lui demander de place. Elle n’est pas prévenue. Seul votre
+                  foyer peut débloquer, depuis Mon foyer.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void appeler('block_household_from_request')}
+                    className="rounded-2xl bg-[#d9573a] px-3.5 py-2 text-sm font-semibold text-white"
+                  >
+                    Oui, bloquer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmerBlocage(false)}
+                    className="btn-ghost px-3.5 py-2 text-sm"
+                  >
+                    Annuler
+                  </button>
+                </div>
+              </div>
             ) : (
               <button
                 type="button"
@@ -895,6 +958,18 @@ function FormulaireProposition({
       .is('revoked_at', null)
       .then(({ data }) => setAutorises((data ?? []).map((a) => a.name)))
   }, [childId, demandeur])
+  const [besoinRehausseur, setBesoinRehausseur] = useState(false)
+  useEffect(() => {
+    void supabase
+      .rpc('trip_request_child_booster', { p_request: requestId })
+      .then(({ data }) => {
+        if (data !== true) return
+        setBesoinRehausseur(true)
+        // Prérempli seulement pour une première version : jamais
+        // d'écrasement de ce qu'une famille a déjà proposé.
+        if (!base) setSiege('fourni_par_famille')
+      })
+  }, [requestId, base])
   const [envoi, setEnvoi] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
 
@@ -970,11 +1045,17 @@ function FormulaireProposition({
         <input
           required
           minLength={2}
-          list="adultes-autorises"
+          list={autorises.length > 0 ? 'adultes-autorises' : undefined}
+          placeholder="Écrivez son prénom et son nom"
           value={receveur}
           onChange={(e) => setReceveur(e.target.value)}
           className={champ}
         />
+        <span className="mt-1 block text-xs font-normal text-gray-500">
+          {autorises.length > 0
+            ? 'Écrivez librement, ou choisissez un adulte que vous avez autorisé.'
+            : 'Écrivez librement le nom de l’adulte.'}
+        </span>
         <datalist id="adultes-autorises">
           {autorises.map((n) => (
             <option key={n} value={n} />
@@ -1020,7 +1101,8 @@ function FormulaireProposition({
             <input
               required
               minLength={2}
-              list="adultes-autorises"
+              list={autorises.length > 0 ? 'adultes-autorises' : undefined}
+              placeholder="Écrivez son prénom et son nom"
               value={relaisAdulte}
               onChange={(e) => setRelaisAdulte(e.target.value)}
               className={champ}
@@ -1030,6 +1112,11 @@ function FormulaireProposition({
       )}
       <label className="block text-sm font-medium text-gray-700">
         Siège
+        {besoinRehausseur && (
+          <span className="block text-xs font-semibold text-[var(--forest)]">
+            L’enfant a besoin d’un rehausseur.
+          </span>
+        )}
         <select
           value={siege}
           onChange={(e) => setSiege(e.target.value)}

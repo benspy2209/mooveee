@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase'
-import { apresFinDeSerie, cleOccurrence } from '@/lib/calendrier'
+import { apresFinDeSerie, cleOccurrence, dansUnePause } from '@/lib/calendrier'
 
 import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
@@ -235,7 +235,7 @@ export async function generateTripsForHousehold(
     addDays({ ...todayBxl, hh: 0, mm: 0 }, horizonDays),
   )
 
-  const [activitiesResult, existingResult] = await Promise.all([
+  const [activitiesResult, existingResult, pausesResult] = await Promise.all([
     supabase
       .from('activities')
       .select(
@@ -250,13 +250,26 @@ export async function generateTripsForHousehold(
       .or(
         `and(scheduled_at.gte.${now.toISOString()},scheduled_at.lt.${horizon.toISOString()}),moved_from.not.is.null`,
       ),
+    // « Suspendre mes trajets du … au … » (0046) : aucune occurrence ces
+    // jours-là ; la réconciliation retire celles qui existent déjà.
+    supabase
+      .from('household_trip_pauses')
+      .select('starts_on, ends_on')
+      .eq('household_id', householdId),
   ])
 
-  const loadError = activitiesResult.error ?? existingResult.error
-  if (loadError || !activitiesResult.data || !existingResult.data) {
+  const loadError =
+    activitiesResult.error ?? existingResult.error ?? pausesResult.error
+  if (
+    loadError ||
+    !activitiesResult.data ||
+    !existingResult.data ||
+    !pausesResult.data
+  ) {
     throw new Error(messageErreur(loadError))
   }
   const activities: Array<ActivityForGeneration> = activitiesResult.data
+  const pauses = pausesResult.data
 
   // Un trajet déplacé (0036) occupe aussi son créneau d'origine : la
   // génération ne doit pas le recréer.
@@ -347,7 +360,11 @@ export async function generateTripsForHousehold(
 
     if (!activity.rrule) {
       const startsAt = new Date(activity.starts_at)
-      if (startsAt > now && startsAt < horizon) {
+      if (
+        startsAt > now &&
+        startsAt < horizon &&
+        !dansUnePause(toBrusselsWallClock(startsAt), pauses)
+      ) {
         pushOccurrence(activity, startsAt, new Date(endIso))
       }
       continue
@@ -365,6 +382,7 @@ export async function generateTripsForHousehold(
       const day = addDays({ ...todayBxl, hh: 0, mm: 0 }, i)
       if (!days.includes(weekdayOf(day))) continue
       if (apresFinDeSerie(day, activity.series_ends_on)) continue
+      if (dansUnePause(day, pauses)) continue
       const startsAt = fromBrusselsWallClock({
         ...day,
         hh: startWall.hh,

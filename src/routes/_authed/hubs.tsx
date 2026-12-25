@@ -38,6 +38,8 @@ import type { ConciergeSettings } from '@/lib/concierge'
 import type { FormEvent } from 'react'
 import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
+import { labelMatch } from '@/lib/rendezvous'
+import { lireApercuInvitation } from '@/lib/apercuInvitation'
 
 type HubKind = Database['public']['Enums']['hub_kind']
 type HubStatus = Database['public']['Enums']['hub_status']
@@ -161,33 +163,6 @@ function formatTripDate(iso: string): string {
 // Fenêtre alignée sur hub_trip_matching_needs_count (0012).
 // ---------------------------------------------------------------------
 const MATCH_WINDOW_MINUTES = 90
-
-function normalizeLabel(value: string | null): string {
-  return (value ?? '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
-function labelMatch(
-  a: string | null,
-  b: string | null,
-): 'identique' | 'similaire' | null {
-  const na = normalizeLabel(a)
-  const nb = normalizeLabel(b)
-  if (!na || !nb) return null
-  if (na === nb) return 'identique'
-  if (na.includes(nb) || nb.includes(na)) return 'similaire'
-  const ta = new Set(na.split(' ').filter((w) => w.length > 2))
-  const tb = new Set(nb.split(' ').filter((w) => w.length > 2))
-  const overlap = [...ta].filter((w) => tb.has(w)).length
-  if (overlap > 0 && overlap >= Math.min(ta.size, tb.size) / 2) {
-    return 'similaire'
-  }
-  return null
-}
 
 function brusselsDay(iso: string): string {
   return new Date(iso).toLocaleDateString('en-CA', {
@@ -969,7 +944,10 @@ function HubDetail({
         </>
       )}
 
-      {suggestions.length === 0 && myNeeds[0] && (
+      {/* Document unique (C) : « Personne n'est disponible » seulement
+          quand aucun trajet n'est ouvert dans le cercle, jamais au-dessus
+          d'un trajet ouvert ou attribué. */}
+      {suggestions.length === 0 && otherTrips.length === 0 && myNeeds[0] && (
         <PartagerDemande
           key={myNeeds[0].id}
           hubId={hub.id}
@@ -2046,7 +2024,11 @@ function PendingMemberRow({
     onChanged()
   }
 
+  // Document unique (C) : refuser une famille demande confirmation.
+  const [confirmerRefus, setConfirmerRefus] = useState(false)
+
   async function refuse() {
+    setConfirmerRefus(false)
     setError(null)
     setSubmitting(true)
 
@@ -2085,12 +2067,23 @@ function PendingMemberRow({
         <div className="flex gap-2">
           <button
             type="button"
-            onClick={() => void refuse()}
+            onClick={() =>
+              confirmerRefus ? void refuse() : setConfirmerRefus(true)
+            }
             disabled={submitting}
             className="rounded-full border border-red-200 bg-white px-3 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Refuser
+            {confirmerRefus ? 'Oui, refuser' : 'Refuser'}
           </button>
+          {confirmerRefus && (
+            <button
+              type="button"
+              onClick={() => setConfirmerRefus(false)}
+              className="btn-ghost px-3 py-1.5 text-sm"
+            >
+              Annuler
+            </button>
+          )}
           <button
             type="button"
             onClick={() => void validate()}
@@ -2170,6 +2163,7 @@ function JoinHubForm({
   // Pacte et demander à rejoindre — le lien ne saute aucune étape.
   const invitationHandled = useRef(false)
   const [lienPartage, setLienPartage] = useState<string | null>(null)
+  const [trajetDemande, setTrajetDemande] = useState<string | null>(null)
   useEffect(() => {
     if (invitationHandled.current) return
     const invitation = readInvitation()
@@ -2190,6 +2184,9 @@ function JoinHubForm({
         .then(() => undefined)
     }
     void runSearch(invitation.code)
+    void lireApercuInvitation(invitation.code, invitation.lien).then((a) =>
+      setTrajetDemande(a.trajet),
+    )
   }, [runSearch])
 
   async function join() {
@@ -2318,6 +2315,11 @@ function JoinHubForm({
                   <p className="text-sm text-gray-600">
                     {KIND_LABELS[foundHub.kind]} · {foundHub.municipality}
                   </p>
+                  {trajetDemande && (
+                    <p className="mt-2 rounded-xl bg-[var(--menthe)] p-2 text-sm text-[var(--forest)]">
+                      Trajet demandé : {trajetDemande}
+                    </p>
+                  )}
 
                   <PactText />
                   <label className="mt-3 flex items-start gap-2 text-sm text-gray-700">

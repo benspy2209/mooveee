@@ -106,6 +106,16 @@ export function apresFinDeSerie(
   return Date.UTC(jour.y, jour.m - 1, jour.d) > Date.UTC(y, m - 1, d)
 }
 
+// Trajets suspendus par le parent du … au … (0046), dates incluses au
+// format AAAA-MM-JJ du calendrier bruxellois.
+export function dansUnePause(
+  jour: Jour,
+  pauses: ReadonlyArray<{ starts_on: string; ends_on: string }>,
+): boolean {
+  const cle = `${jour.y}-${String(jour.m).padStart(2, '0')}-${String(jour.d).padStart(2, '0')}`
+  return pauses.some((p) => cle >= p.starts_on && cle <= p.ends_on)
+}
+
 // Clé d'un créneau généré : activité, sens, heure UTC. Un trajet déplacé
 // garde la clé de son créneau d'origine (moved_from, 0036), pour que la
 // génération ne le recrée pas.

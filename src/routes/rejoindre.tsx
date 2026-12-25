@@ -88,8 +88,12 @@ function RejoindrePage() {
       <CarteVedette etiquette="Cercle">
         <div className="flex items-center gap-4">
           <Pastille icone={QrCode} teinte="peche" taille="lg" />
-          <p className="border-l-2 border-[var(--forest)]/40 pl-4 font-mono text-2xl font-bold tracking-[0.2em] text-[var(--forest)]">
-            {valid}
+          <p className="border-l-2 border-[var(--forest)]/40 pl-4 text-sm text-[var(--forest)]">
+            Le nom du cercle et le trajet demandé s’affichent dès que vous êtes
+            connecté : ils ne sont jamais montrés à un visiteur anonyme.
+            <span className="mt-1 block text-xs text-gray-500">
+              Code d’invitation : {valid}
+            </span>
           </p>
         </div>
       </CarteVedette>

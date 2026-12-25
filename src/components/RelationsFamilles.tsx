@@ -63,7 +63,7 @@ export function RelationsFamilles() {
         id="familles-liees"
         className="text-lg font-bold text-[var(--forest)]"
       >
-        Familles liées
+        Familles liées et bloquées
       </h2>
       <ul className="space-y-3">
         {relations.map((r) => {
@@ -95,9 +95,13 @@ export function RelationsFamilles() {
                 <button
                   type="button"
                   onClick={() => void retirer(r)}
-                  className="text-gray-600 underline"
+                  className={
+                    r.kind === 'blocage'
+                      ? 'btn-ghost px-3.5 py-1.5 text-sm font-semibold'
+                      : 'text-gray-600 underline'
+                  }
                 >
-                  {r.kind === 'blocage' ? 'Débloquer' : 'Retirer'}
+                  {r.kind === 'blocage' ? 'Débloquer cette famille' : 'Retirer'}
                 </button>
               </div>
             </li>

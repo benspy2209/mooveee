@@ -581,7 +581,11 @@ function ReceivedRequestRow({
     onChanged()
   }
 
+  // Document unique (C) : refuser une famille demande confirmation.
+  const [confirmerRefus, setConfirmerRefus] = useState(false)
+
   async function refuse() {
+    setConfirmerRefus(false)
     setError(null)
     setSubmitting(true)
 
@@ -681,14 +685,40 @@ function ReceivedRequestRow({
           >
             {submitting ? 'Un instant…' : 'Ouvrir la discussion'}
           </BoutonBas>
-          <button
-            type="button"
-            onClick={() => void refuse()}
-            disabled={submitting}
-            className="w-full rounded-2xl border-[1.5px] border-[var(--peche)] px-4 py-2.5 text-sm font-semibold text-[#b4452b] hover:bg-[var(--peche-douce)] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            Refuser
-          </button>
+          {confirmerRefus ? (
+            <div className="space-y-2 rounded-2xl bg-[var(--peche-douce)] p-3 text-sm text-gray-700">
+              <p>
+                Refuser la demande de {requesterName} ? La famille sera prévenue
+                que la place n’est pas disponible.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void refuse()}
+                  disabled={submitting}
+                  className="rounded-2xl border-[1.5px] border-[var(--peche)] bg-white px-4 py-2 text-sm font-semibold text-[#b4452b] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Oui, refuser
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmerRefus(false)}
+                  className="btn-ghost px-4 py-2 text-sm"
+                >
+                  Annuler
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmerRefus(true)}
+              disabled={submitting}
+              className="w-full rounded-2xl border-[1.5px] border-[var(--peche)] px-4 py-2.5 text-sm font-semibold text-[#b4452b] hover:bg-[var(--peche-douce)] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              Refuser
+            </button>
+          )}
         </div>
       )}
 

@@ -28,6 +28,8 @@ import {
 import type { DropoffReminder } from '@/lib/dropoff-reminders'
 import type { TripReminder } from '@/lib/concierge'
 import { appliquerReglages, lireReglages } from '@/lib/affichage'
+import { lireApercuInvitation } from '@/lib/apercuInvitation'
+import type { ApercuInvitation } from '@/lib/apercuInvitation'
 
 export const Route = createFileRoute('/_authed')({
   component: AuthedLayout,
@@ -119,10 +121,22 @@ function FoyerInvitationBanner({ pathname }: { pathname: string }) {
 // d'elle-même sur l'écran Hubs, où le code est déjà pré-rempli.
 function HubInvitationBanner({ pathname }: { pathname: string }) {
   const [invitation, setInvitation] = useState(() => readInvitation())
+  const [apercu, setApercu] = useState<ApercuInvitation | null>(null)
 
   useEffect(() => {
     setInvitation(readInvitation())
   }, [pathname])
+
+  useEffect(() => {
+    if (!invitation) return
+    let annule = false
+    void lireApercuInvitation(invitation.code, invitation.lien).then((a) => {
+      if (!annule) setApercu(a)
+    })
+    return () => {
+      annule = true
+    }
+  }, [invitation])
 
   if (!invitation || pathname === '/hubs') return null
 
@@ -130,9 +144,16 @@ function HubInvitationBanner({ pathname }: { pathname: string }) {
     <div className="border-b border-teal-200 bg-teal-50 px-4 py-3">
       <div className="mx-auto flex w-full max-w-lg items-start justify-between gap-3">
         <div className="text-sm text-teal-900">
-          <p className="font-medium">Invitation à rejoindre un cercle.</p>
+          <p className="font-medium">
+            {apercu?.cercle
+              ? `Invitation à rejoindre « ${apercu.cercle} ».`
+              : 'Invitation à rejoindre un cercle.'}
+          </p>
+          {apercu?.trajet && (
+            <p className="mt-0.5">Trajet demandé : {apercu.trajet}.</p>
+          )}
           <p className="mt-0.5">
-            Le code {invitation.code} vous attend dans l’écran Mes cercles.
+            Elle vous attend dans l’écran Mes cercles (code {invitation.code}).
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-3">
