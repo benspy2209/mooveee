@@ -153,3 +153,34 @@ repassé. Puis arrêt, en attendant que Stéphane valide.
    Échéance : 10:17 dans la liste « Demandes » du conducteur, 10:18 dans le
    dossier de la demande.
 7. Le Solfège 08:35 réservé est un test : à supprimer avec les doublons.
+
+## 4. État au 25/12 : étape 1 codée, testée en local, pas en prod
+
+Lots 0 à 9 commités (42fc1f2 → 759a516). Rien n'est poussé, aucune
+migration n'est en prod.
+
+**Vérifié** : tests SQL 0042 à 0048 verts en local ; 50 tests unitaires ;
+dans le navigateur (build local contre la base locale) : changement
+d'heure d'une activité → 13 allers et 13 retours, un par jour (critère 1) ;
+suspension du … au … (4 trajets → 0 → 4) ; déconnexion sans plantage ;
+écrans accueil, cercles, demandes, activités sans erreur ; fonction
+access-code-login servie localement (bon code, mauvais code, journal).
+
+**Trouvé en route** : `reconcile_activity_trips` faisait un DELETE sans
+WHERE, refusé par l'API Supabase (passait en psql) — corrigé dans 0042 ;
+`<Navigate>` dans le garde `_authed` bouclait à la déconnexion — remplacé.
+
+**Pour la mise en prod (Ben)** :
+1. Appliquer 0042 à 0048 dans l'ordre, puis régénérer les types prod.
+2. Lancer `supabase/ops/2026-12-25_doublons_stephane.sql` (contrôle : 51).
+3. Déployer `access-code-login` ; poser le code du compte Steftest avec
+   `npm run set-dev-password` ; transmettre le code à Stéphane.
+4. Pousser main (déploiement Vercel).
+
+**Reste à vérifier après la mise en prod** : critères 3 et 4 (second
+adulte sur téléphone par WhatsApp, même heure sur deux téléphones et un
+ordinateur) et le chapitre 4 complet, sur www.mooveee.app.
+
+**Ouvert** : date du pilote pour l'expiration de l'exception Steftest
+(posée au 31/01/2027) ; la règle « remise confirmée par la famille » reste
+affichée, le document semble la supprimer — à confirmer avec Stéphane.
