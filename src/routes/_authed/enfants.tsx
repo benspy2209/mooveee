@@ -13,6 +13,7 @@ import {
 } from '@/components/ui-mooveee'
 
 import type { FormEvent } from 'react'
+import { messageErreur } from '@/lib/erreurs'
 
 interface Child {
   id: string
@@ -66,7 +67,7 @@ function EnfantsPage() {
       .maybeSingle()
 
     if (membershipError) {
-      setLoadError(membershipError.message)
+      setLoadError(messageErreur(membershipError))
       setLoading(false)
       return
     }
@@ -86,7 +87,7 @@ function EnfantsPage() {
       .order('created_at')
 
     if (childrenError) {
-      setLoadError(childrenError.message)
+      setLoadError(messageErreur(childrenError))
       setLoading(false)
       return
     }
@@ -133,7 +134,7 @@ function EnfantsPage() {
       <main className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-sm island-shell rounded-3xl p-8">
           <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-            Une erreur est survenue : {loadError}
+            {loadError}
           </p>
           <button
             type="button"
@@ -291,7 +292,7 @@ function ChildRow({
         .remove([child.photo_url])
 
       if (storageError) {
-        setError(storageError.message)
+        setError(messageErreur(storageError))
         setDeleting(false)
         return
       }
@@ -303,7 +304,7 @@ function ChildRow({
       .eq('id', child.id)
 
     if (deleteError) {
-      setError(deleteError.message)
+      setError(messageErreur(deleteError))
       setDeleting(false)
       return
     }
@@ -397,9 +398,7 @@ function ChildRow({
       )}
 
       {error && (
-        <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {error}
-        </p>
+        <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>
       )}
       <AdultesAutorises childId={child.id} prenom={child.first_name} />
     </li>
@@ -474,7 +473,7 @@ function ChildForm({
         .single()
 
       if (insertError) {
-        setError(insertError.message)
+        setError(messageErreur(insertError))
         setSubmitting(false)
         return
       }
@@ -487,7 +486,7 @@ function ChildForm({
         .eq('id', child.id)
 
       if (updateError) {
-        setError(updateError.message)
+        setError(messageErreur(updateError))
         setSubmitting(false)
         return
       }
@@ -506,7 +505,7 @@ function ChildForm({
         .remove([oldPath])
 
       if (removeError) {
-        setError(removeError.message)
+        setError(messageErreur(removeError))
         setSubmitting(false)
         return
       }
@@ -524,7 +523,7 @@ function ChildForm({
 
       if (uploadError) {
         setError(
-          `La photo n’a pas pu être enregistrée : ${uploadError.message}. ` +
+          `La photo n’a pas pu être enregistrée : ${messageErreur(uploadError)}. ` +
             'Les autres informations ont bien été sauvegardées, vous pouvez ' +
             'réessayer.',
         )
@@ -547,7 +546,7 @@ function ChildForm({
         .eq('id', childId)
 
       if (pathError) {
-        setError(pathError.message)
+        setError(messageErreur(pathError))
         setSubmitting(false)
         return
       }
@@ -647,9 +646,7 @@ function ChildForm({
       </label>
 
       {error && (
-        <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {error}
-        </p>
+        <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>
       )}
 
       <div className="flex gap-3">

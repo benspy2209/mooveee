@@ -37,6 +37,7 @@ import {
 import type { ConciergeSettings } from '@/lib/concierge'
 import type { FormEvent } from 'react'
 import type { Database } from '@/types/database'
+import { messageErreur } from '@/lib/erreurs'
 
 type HubKind = Database['public']['Enums']['hub_kind']
 type HubStatus = Database['public']['Enums']['hub_status']
@@ -307,7 +308,7 @@ function HubsPage() {
       .maybeSingle()
 
     if (membershipError) {
-      setLoadError(membershipError.message)
+      setLoadError(messageErreur(membershipError))
       setLoading(false)
       return
     }
@@ -334,7 +335,7 @@ function HubsPage() {
 
     const firstError = membershipsResult.error ?? acceptancesResult.error
     if (firstError || !membershipsResult.data || !acceptancesResult.data) {
-      setLoadError(firstError?.message ?? 'Réponse inattendue du serveur')
+      setLoadError(messageErreur(firstError))
       setLoading(false)
       return
     }
@@ -362,7 +363,7 @@ function HubsPage() {
       <main className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-sm island-shell rounded-3xl p-8">
           <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-            Une erreur est survenue : {loadError}
+            {loadError}
           </p>
           <button
             type="button"
@@ -542,7 +543,7 @@ function PactGate({
       .insert({ hub_id: hubId, user_id: userId, pact_version: PACT_VERSION })
 
     if (insertError) {
-      setError(insertError.message)
+      setError(messageErreur(insertError))
       setSubmitting(false)
       return
     }
@@ -568,7 +569,7 @@ function PactGate({
       </label>
       {error && (
         <p className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {error}
+          {error}
         </p>
       )}
       <button
@@ -705,7 +706,7 @@ function HubDetail({
       !myChildrenResult.data ||
       !meetingPointsResult.data
     ) {
-      setError(firstError?.message ?? 'Réponse inattendue du serveur')
+      setError(messageErreur(firstError))
       setLoading(false)
       return
     }
@@ -770,7 +771,7 @@ function HubDetail({
     return (
       <div className="rounded-3xl p-5">
         <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {error ?? 'hub introuvable'}
+          {error ?? 'hub introuvable'}
         </p>
       </div>
     )
@@ -1120,7 +1121,7 @@ function HubTripCard({
       setError(
         insertError.code === '23505'
           ? 'Une demande est déjà en attente pour cet enfant sur ce trajet.'
-          : insertError.message,
+          : messageErreur(insertError),
       )
       setSubmitting(false)
       return
@@ -1301,7 +1302,7 @@ function HubTripCard({
 
       {error && (
         <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {error}
+          {error}
         </p>
       )}
     </li>
@@ -1358,7 +1359,7 @@ function MeetingPointsSection({
       .single()
 
     if (insertError) {
-      setError(insertError.message)
+      setError(messageErreur(insertError))
       setSubmitting(false)
       return
     }
@@ -1372,7 +1373,7 @@ function MeetingPointsSection({
 
       if (uploadError) {
         setError(
-          `Le point est créé mais la photo n’a pas pu être enregistrée : ${uploadError.message}`,
+          `Le point est créé mais la photo n’a pas pu être enregistrée : ${messageErreur(uploadError)}`,
         )
       } else {
         const { error: updateError } = await supabase
@@ -1381,7 +1382,7 @@ function MeetingPointsSection({
           .eq('id', created.id)
         if (updateError) {
           setError(
-            `Le point est créé mais la photo n’a pas pu être liée : ${updateError.message}`,
+            `Le point est créé mais la photo n’a pas pu être liée : ${messageErreur(updateError)}`,
           )
         }
       }
@@ -1404,7 +1405,7 @@ function MeetingPointsSection({
       },
     )
     if (rpcError) {
-      setError(rpcError.message)
+      setError(messageErreur(rpcError))
       return
     }
     onChanged()
@@ -1420,7 +1421,9 @@ function MeetingPointsSection({
         .from(MP_PHOTO_BUCKET)
         .remove([mp.photo_url])
       if (removeError) {
-        setError(`La photo n’a pas pu être supprimée : ${removeError.message}`)
+        setError(
+          `La photo n’a pas pu être supprimée : ${messageErreur(removeError)}`,
+        )
         return
       }
     }
@@ -1429,7 +1432,7 @@ function MeetingPointsSection({
       .delete()
       .eq('id', mp.id)
     if (deleteError) {
-      setError(deleteError.message)
+      setError(messageErreur(deleteError))
       return
     }
     setConfirmDeleteId(null)
@@ -1606,7 +1609,7 @@ function MeetingPointsSection({
 
       {error && (
         <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {error}
+          {error}
         </p>
       )}
     </>
@@ -1792,7 +1795,7 @@ function PartagerDemande({
       })
       if (error || typeof data !== 'string') {
         setEnvoi(false)
-        setErreur(error?.message ?? 'Lien indisponible.')
+        setErreur(messageErreur(error))
         return
       }
       t = data
@@ -1947,7 +1950,7 @@ function ValidatedMemberRow({
       .eq('user_id', member.user_id)
 
     if (updateError) {
-      setError(updateError.message)
+      setError(messageErreur(updateError))
       setSubmitting(false)
       return
     }
@@ -1966,7 +1969,7 @@ function ValidatedMemberRow({
       .eq('user_id', member.user_id)
 
     if (deleteError) {
-      setError(deleteError.message)
+      setError(messageErreur(deleteError))
       setSubmitting(false)
       setConfirming(false)
       return
@@ -2038,7 +2041,7 @@ function ValidatedMemberRow({
       )}
       {error && (
         <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {error}
+          {error}
         </p>
       )}
     </li>
@@ -2069,7 +2072,7 @@ function PendingMemberRow({
       .eq('user_id', member.user_id)
 
     if (updateError) {
-      setError(updateError.message)
+      setError(messageErreur(updateError))
       setSubmitting(false)
       return
     }
@@ -2088,7 +2091,7 @@ function PendingMemberRow({
       .eq('user_id', member.user_id)
 
     if (deleteError) {
-      setError(deleteError.message)
+      setError(messageErreur(deleteError))
       setSubmitting(false)
       return
     }
@@ -2134,7 +2137,7 @@ function PendingMemberRow({
       </div>
       {error && (
         <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {error}
+          {error}
         </p>
       )}
     </li>
@@ -2179,7 +2182,7 @@ function JoinHubForm({
 
     setSearching(false)
     if (rpcError) {
-      setError(rpcError.message)
+      setError(messageErreur(rpcError))
       return
     }
 
@@ -2239,7 +2242,7 @@ function JoinHubForm({
     // n'est pas un échec pour le parent : on poursuit comme si elle
     // venait de partir (retour de Stéphane, 22/12).
     if (memberError && memberError.code !== '23505') {
-      setError(memberError.message)
+      setError(messageErreur(memberError))
       setSubmitting(false)
       return
     }
@@ -2253,7 +2256,7 @@ function JoinHubForm({
       })
 
     if (pactError && pactError.code !== '23505') {
-      setError(pactError.message)
+      setError(messageErreur(pactError))
       setSubmitting(false)
       return
     }
@@ -2378,7 +2381,7 @@ function JoinHubForm({
 
           {error && (
             <p className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">
-              Une erreur est survenue : {error}
+              {error}
             </p>
           )}
         </div>
@@ -2429,7 +2432,7 @@ function CreateHubForm({
 
       if (hubError) {
         if (hubError.code === '23505' && attempt < 4) continue
-        setError(hubError.message)
+        setError(messageErreur(hubError))
         setSubmitting(false)
         return
       }
@@ -2453,7 +2456,7 @@ function CreateHubForm({
     })
 
     if (memberError) {
-      setError(memberError.message)
+      setError(messageErreur(memberError))
       setSubmitting(false)
       return
     }
@@ -2463,7 +2466,7 @@ function CreateHubForm({
       .insert({ hub_id: hubId, user_id: userId, pact_version: PACT_VERSION })
 
     if (pactError) {
-      setError(pactError.message)
+      setError(messageErreur(pactError))
       setSubmitting(false)
       return
     }
@@ -2578,7 +2581,7 @@ function CreateHubForm({
 
           {error && (
             <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-              Une erreur est survenue : {error}
+              {error}
             </p>
           )}
 

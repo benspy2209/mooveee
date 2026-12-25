@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase'
 import { apresFinDeSerie, cleOccurrence } from '@/lib/calendrier'
 
 import type { Database } from '@/types/database'
+import { messageErreur } from '@/lib/erreurs'
 
 type TripDirection = Database['public']['Enums']['trip_direction']
 type DistanceBand = Database['public']['Enums']['distance_band']
@@ -221,7 +222,7 @@ export async function generateTripsForHousehold(
     .limit(1)
     .maybeSingle()
   if (lastError) {
-    throw new Error(lastError.message)
+    throw new Error(messageErreur(lastError))
   }
   const requested = fromBrusselsWallClock(
     addDays({ ...todayBxl, hh: 0, mm: 0 }, horizonDays),
@@ -253,7 +254,7 @@ export async function generateTripsForHousehold(
 
   const loadError = activitiesResult.error ?? existingResult.error
   if (loadError || !activitiesResult.data || !existingResult.data) {
-    throw new Error(loadError?.message ?? 'Réponse inattendue du serveur')
+    throw new Error(messageErreur(loadError))
   }
   const activities: Array<ActivityForGeneration> = activitiesResult.data
 
@@ -396,7 +397,7 @@ export async function generateTripsForHousehold(
         .select('id')
 
       if (insertError || !batchInserted) {
-        throw new Error(insertError?.message ?? 'Réponse inattendue du serveur')
+        throw new Error(messageErreur(insertError))
       }
 
       insertedCount += batchInserted.length
@@ -420,7 +421,7 @@ export async function generateTripsForHousehold(
     },
   )
   if (reconcileError) {
-    throw new Error(reconcileError.message)
+    throw new Error(messageErreur(reconcileError))
   }
   const bilan = reconcile.at(0) ?? {
     retires: 0,
@@ -446,7 +447,7 @@ export async function generateTripsForHousehold(
       .range(from, from + PAGE_SIZE - 1)
 
     if (pageError || !page) {
-      throw new Error(pageError?.message ?? 'Réponse inattendue du serveur')
+      throw new Error(messageErreur(pageError))
     }
     for (const t of page) {
       const childId = t.activity_id
@@ -466,7 +467,7 @@ export async function generateTripsForHousehold(
       })
 
     if (linkError) {
-      throw new Error(linkError.message)
+      throw new Error(messageErreur(linkError))
     }
   }
 
@@ -488,7 +489,7 @@ export async function generateTripsForHousehold(
       .in('activity_id', activityIds)
 
     if (bandError) {
-      throw new Error(bandError.message)
+      throw new Error(messageErreur(bandError))
     }
   }
 
@@ -513,7 +514,7 @@ export async function generateTripsForHousehold(
     ])
     const placeError = allerResult.error ?? retourResult.error
     if (placeError) {
-      throw new Error(placeError.message)
+      throw new Error(messageErreur(placeError))
     }
   }
 
@@ -529,7 +530,7 @@ export async function generateTripsForHousehold(
     .is('linked_trip_id', null)
 
   if (unlinkedError) {
-    throw new Error(unlinkedError.message)
+    throw new Error(messageErreur(unlinkedError))
   }
 
   const byOccurrence = new Map<string, { aller?: string; retour?: string }>()
@@ -560,7 +561,7 @@ export async function generateTripsForHousehold(
     )
     const linkError = results.find((r) => r.error)?.error
     if (linkError) {
-      throw new Error(linkError.message)
+      throw new Error(messageErreur(linkError))
     }
   }
 

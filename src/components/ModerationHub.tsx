@@ -3,6 +3,7 @@ import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { Pastille } from '@/components/ui-mooveee'
 import { ShieldCheck } from 'lucide-react'
+import { messageErreur } from '@/lib/erreurs'
 
 // Planches 06 et 69, réservé aux responsables du hub (0036).
 // Suspendre empêche les NOUVELLES demandes d'un membre ; ses trajets
@@ -82,7 +83,7 @@ export function ModerationHub({
           user_id: userId,
           suspended_by: user.id,
         })
-    if (error) setErreur(error.message)
+    if (error) setErreur(messageErreur(error))
     void charger()
   }
 

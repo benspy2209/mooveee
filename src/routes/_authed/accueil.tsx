@@ -14,6 +14,7 @@ import { useAuth } from '@/lib/auth'
 import { prochaineActivite } from '@/lib/accueil'
 import { LIBELLE_STATUT, statutTrajet } from '@/lib/parcours'
 import type { StatutTrajet } from '@/lib/parcours'
+import { messageErreur } from '@/lib/erreurs'
 
 // Accueil « piste C » (brief de Stéphane, 14/12/2026). L'écran part de
 // la prochaine activité connue ; l'aller et le retour restent deux
@@ -87,7 +88,7 @@ function AccueilPage() {
       .limit(1)
       .maybeSingle()
     if (foyerError || !foyer) {
-      setErreur(foyerError?.message ?? null)
+      setErreur(foyerError ? messageErreur(foyerError) : null)
       setChargement(false)
       return
     }
@@ -132,7 +133,7 @@ function AccueilPage() {
       membresRes.error ??
       activitesRes.error
     if (premiereErreur) {
-      setErreur(premiereErreur.message)
+      setErreur(messageErreur(premiereErreur))
       setChargement(false)
       return
     }
@@ -199,7 +200,7 @@ function AccueilPage() {
 
         {erreur && (
           <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-            Une erreur est survenue : {erreur}
+            {erreur}
           </p>
         )}
 

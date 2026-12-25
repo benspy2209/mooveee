@@ -24,6 +24,7 @@ import {
   Send,
   UserCheck,
 } from 'lucide-react'
+import { messageErreur } from '@/lib/erreurs'
 
 // Carte posée sur le fond crème (planches 37 à 46).
 const CARTE =
@@ -153,7 +154,7 @@ function DemandePage() {
       .eq('id', id)
       .maybeSingle()
     if (e || !r) {
-      setErreur(e?.message ?? 'Demande introuvable.')
+      setErreur(e ? messageErreur(e) : 'Demande introuvable.')
       setLoading(false)
       return
     }
@@ -249,7 +250,7 @@ function DemandePage() {
     setAction(true)
     const { error } = await supabase.rpc(fn, { p_request: id })
     setAction(false)
-    if (error) setErreurAction(error.message)
+    if (error) setErreurAction(messageErreur(error))
     // Toujours relire l'état réel : jamais d'état optimiste après un échec.
     void charger()
   }
@@ -604,7 +605,7 @@ function PanneauProposition({
     // Seule l'approbation renvoie un état ('reserve', 'modification_acceptee').
     const data = brut as unknown as string | null
     setAction(false)
-    if (error) setErreur(error.message)
+    if (error) setErreur(messageErreur(error))
     else if (data === 'reserve') setMessage('Réservé : la place est retenue.')
     else if (data === 'modification_acceptee')
       setMessage('Modification acceptée : c’est maintenant le plan en vigueur.')
@@ -771,7 +772,7 @@ function RelationFamille({ requestId }: { requestId: string }) {
   ) {
     setErreur(null)
     const { error } = await supabase.rpc(fn, { p_request: requestId })
-    if (error) setErreur(error.message)
+    if (error) setErreur(messageErreur(error))
     else
       setFait(
         fn === 'propose_family_link'
@@ -917,7 +918,7 @@ function FormulaireProposition({
     })
     setEnvoi(false)
     if (error) {
-      setErreur(error.message)
+      setErreur(messageErreur(error))
       return
     }
     onFait()
@@ -1123,7 +1124,7 @@ function Discussion({
     })
     setEnvoi(false)
     if (error) {
-      setErreur(error.message)
+      setErreur(messageErreur(error))
       return
     }
     setTexte('')

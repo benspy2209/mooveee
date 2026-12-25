@@ -44,6 +44,7 @@ import {
   lireReglages,
 } from '@/lib/affichage'
 import type { ReglagesAffichage } from '@/lib/affichage'
+import { messageErreur } from '@/lib/erreurs'
 
 type HouseholdRole = Database['public']['Enums']['household_role']
 
@@ -101,7 +102,7 @@ function FoyerPage() {
       .maybeSingle()
 
     if (membershipError) {
-      setLoadError(membershipError.message)
+      setLoadError(messageErreur(membershipError))
       setLoading(false)
       return
     }
@@ -142,7 +143,7 @@ function FoyerPage() {
       !membersResult.data ||
       !invitationsResult.data
     ) {
-      setLoadError(firstError?.message ?? 'Réponse inattendue du serveur')
+      setLoadError(messageErreur(firstError))
       setLoading(false)
       return
     }
@@ -173,7 +174,7 @@ function FoyerPage() {
       <main className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-sm island-shell rounded-3xl p-8">
           <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-            Une erreur est survenue : {loadError}
+            {loadError}
           </p>
           <button
             type="button"
@@ -231,7 +232,7 @@ function CreateHouseholdScreen({ onCreated }: { onCreated: () => void }) {
       .single()
 
     if (householdError) {
-      setError(householdError.message)
+      setError(messageErreur(householdError))
       setSubmitting(false)
       return
     }
@@ -246,7 +247,7 @@ function CreateHouseholdScreen({ onCreated }: { onCreated: () => void }) {
       })
 
     if (memberError) {
-      setError(memberError.message)
+      setError(messageErreur(memberError))
       setSubmitting(false)
       return
     }
@@ -284,7 +285,7 @@ function CreateHouseholdScreen({ onCreated }: { onCreated: () => void }) {
 
         {error && (
           <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-            Une erreur est survenue : {error}
+            {error}
           </p>
         )}
 
@@ -485,7 +486,7 @@ function InviteForm({
       })
 
     if (insertError) {
-      setError(insertError.message)
+      setError(messageErreur(insertError))
       setSubmitting(false)
       return
     }
@@ -550,9 +551,7 @@ function InviteForm({
       </div>
 
       {error && (
-        <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {error}
-        </p>
+        <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>
       )}
 
       <div className="flex gap-3">
@@ -628,7 +627,7 @@ function PendingInvitationRow({
       .eq('id', invitation.id)
     setRemoving(false)
     if (deleteError) {
-      setError(deleteError.message)
+      setError(messageErreur(deleteError))
       return
     }
     onChanged()
@@ -705,11 +704,7 @@ function PendingInvitationRow({
           >
             {expired ? 'Retirer et réinviter' : 'Retirer l’invitation'}
           </button>
-          {error && (
-            <p className="mt-1 text-xs text-red-700">
-              Une erreur est survenue : {error}
-            </p>
-          )}
+          {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
         </div>
       )}
     </li>
@@ -790,7 +785,7 @@ function QuitterFoyer({
     })
     setEnvoi(false)
     if (error) {
-      setErreur(error.message)
+      setErreur(messageErreur(error))
       setConfirmer(false)
       return
     }
@@ -882,7 +877,7 @@ function AcceptInvitationCard({ onAccepted }: { onAccepted: () => void }) {
     )
     setSubmitting(false)
     if (rpcError) {
-      setError(rpcError.message)
+      setError(messageErreur(rpcError))
       return
     }
     forgetFoyerInvitation()
@@ -899,7 +894,7 @@ function AcceptInvitationCard({ onAccepted }: { onAccepted: () => void }) {
     )
     setSubmitting(false)
     if (rpcError) {
-      setError(rpcError.message)
+      setError(messageErreur(rpcError))
       return
     }
     forgetFoyerInvitation()

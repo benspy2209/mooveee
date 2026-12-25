@@ -10,6 +10,7 @@ import {
   LigneCarte,
   TitreEcran,
 } from '@/components/ui-mooveee'
+import { messageErreur } from '@/lib/erreurs'
 
 // Boîte de notifications (moteur : migration 0031). Planche 74 : on
 // distingue « nouvelle » et « vue » ; une notification vue ne vaut
@@ -85,7 +86,7 @@ function NotificationsPage() {
       .order('created_at', { ascending: false })
       .limit(50)
     if (loadError) {
-      setError(loadError.message)
+      setError(messageErreur(loadError))
       setLoading(false)
       return
     }
@@ -121,7 +122,7 @@ function NotificationsPage() {
           <p className="text-sm text-gray-500">Chargement…</p>
         ) : error ? (
           <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">
-            Une erreur est survenue : {error}
+            {error}
           </p>
         ) : items.length === 0 ? (
           <>

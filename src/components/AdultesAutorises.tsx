@@ -5,6 +5,7 @@ import { LigneCarte } from '@/components/ui-mooveee'
 import { supabase } from '@/lib/supabase'
 
 import type { FormEvent } from 'react'
+import { messageErreur } from '@/lib/erreurs'
 
 // Planche 05 : pour chaque enfant, qui peut demander un trajet, conduire
 // ou recevoir l'enfant. Visible seulement par sa famille (0036).
@@ -68,7 +69,7 @@ export function AdultesAutorises({
       created_by: user.id,
     })
     if (error) {
-      setErreur(error.message)
+      setErreur(messageErreur(error))
       return
     }
     setNom('')
@@ -83,7 +84,7 @@ export function AdultesAutorises({
       .from('child_authorized_adults')
       .update({ revoked_at: new Date().toISOString() })
       .eq('id', id)
-    if (error) setErreur(error.message)
+    if (error) setErreur(messageErreur(error))
     void charger()
   }
 

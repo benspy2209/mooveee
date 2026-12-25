@@ -47,6 +47,7 @@ import type { FormEvent } from 'react'
 import type { PlaceValue } from '@/components/PlaceField'
 import type { WallClock } from '@/lib/trips'
 import type { Database } from '@/types/database'
+import { messageErreur } from '@/lib/erreurs'
 
 type TripStatus = Database['public']['Enums']['trip_status']
 type TripDirection = Database['public']['Enums']['trip_direction']
@@ -211,7 +212,7 @@ function SemainePage() {
       .maybeSingle()
 
     if (membershipError) {
-      setLoadError(membershipError.message)
+      setLoadError(messageErreur(membershipError))
       setLoading(false)
       return
     }
@@ -329,7 +330,7 @@ function SemainePage() {
       !hubsResult.data ||
       !tripsResult.data
     ) {
-      setLoadError(firstError?.message ?? 'Réponse inattendue du serveur')
+      setLoadError(messageErreur(firstError))
       setLoading(false)
       return
     }
@@ -381,7 +382,7 @@ function SemainePage() {
       <main className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-sm island-shell rounded-3xl p-8">
           <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-            Une erreur est survenue : {loadError}
+            {loadError}
           </p>
           <button
             type="button"
@@ -789,7 +790,7 @@ function WeekScreen({
     } catch (error) {
       setGenerationError(
         error instanceof Error
-          ? error.message
+          ? messageErreur(error)
           : 'Réponse inattendue du serveur',
       )
     } finally {
@@ -935,7 +936,7 @@ function WeekScreen({
           )}
           {generationError && (
             <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">
-              Une erreur est survenue : {generationError}
+              {generationError}
             </p>
           )}
 
@@ -1236,7 +1237,7 @@ function PassageModal({
     setSubmitting(false)
 
     if (insertError) {
-      setError(insertError.message)
+      setError(messageErreur(insertError))
       return
     }
     onCreated()
@@ -1376,7 +1377,7 @@ function PassageModal({
 
           {error && (
             <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-              Une erreur est survenue : {error}
+              {error}
             </p>
           )}
 
@@ -1459,7 +1460,7 @@ function TripDetail({
       .eq('id', trip.id)
 
     if (updateError) {
-      setError(updateError.message)
+      setError(messageErreur(updateError))
       setSaving(false)
       return
     }
@@ -1486,7 +1487,7 @@ function TripDetail({
       .eq('id', trip.id)
 
     if (updateError) {
-      setError(updateError.message)
+      setError(messageErreur(updateError))
       setSaving(false)
       return
     }
@@ -1668,7 +1669,7 @@ function TripDetail({
 
         {error && (
           <p className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">
-            Une erreur est survenue : {error}
+            {error}
           </p>
         )}
 
@@ -1729,7 +1730,7 @@ function DeplacerDate({
       p_new_at: fromBrusselsWallClock({ y, m, d, hh, mm }).toISOString(),
     })
     if (error) {
-      setErreur(error.message)
+      setErreur(messageErreur(error))
       return
     }
     setOuvert(false)
@@ -1882,7 +1883,7 @@ function PublishSection({
       .eq('id', trip.id)
 
     if (updateError) {
-      setError(updateError.message)
+      setError(messageErreur(updateError))
       setSubmitting(false)
       return
     }
@@ -1910,7 +1911,7 @@ function PublishSection({
       .eq('id', trip.id)
 
     if (updateError) {
-      setError(updateError.message)
+      setError(messageErreur(updateError))
       setSubmitting(false)
       return
     }
@@ -2103,7 +2104,7 @@ function PublishSection({
 
       {error && (
         <p className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {error}
+          {error}
         </p>
       )}
     </div>
@@ -2153,7 +2154,7 @@ function DropoffSection({ trip }: { trip: Trip }) {
 
     const firstError = aboardResult.error ?? confirmationsResult.error
     if (firstError || !aboardResult.data || !confirmationsResult.data) {
-      setError(firstError?.message ?? 'Réponse inattendue du serveur')
+      setError(messageErreur(firstError))
       setLoading(false)
       return
     }
@@ -2188,7 +2189,7 @@ function DropoffSection({ trip }: { trip: Trip }) {
 
     setBusyChildId(null)
     if (insertError && insertError.code !== '23505') {
-      setError(insertError.message)
+      setError(messageErreur(insertError))
       return
     }
     // 23505 : déjà confirmé (double clic) — l'état réel est rechargé.
@@ -2207,7 +2208,7 @@ function DropoffSection({ trip }: { trip: Trip }) {
 
     setBusyChildId(null)
     if (deleteError) {
-      setError(deleteError.message)
+      setError(messageErreur(deleteError))
       return
     }
     void load()
@@ -2306,7 +2307,7 @@ function DropoffSection({ trip }: { trip: Trip }) {
 
       {error && (
         <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {error}
+          {error}
         </p>
       )}
     </div>

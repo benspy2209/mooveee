@@ -32,6 +32,7 @@ import {
   Pastille,
   TitreEcran,
 } from '@/components/ui-mooveee'
+import { messageErreur } from '@/lib/erreurs'
 
 // Fiche du jour (planches 38 à 52). Chaque bouton DÉCLARE un fait au nom
 // de la personne connectée : l'application ne voit pas l'enfant. Les
@@ -105,7 +106,7 @@ function FicheTrajetPage() {
         setFiche(locale.fiche)
         setHorsLigne(locale.savedAt)
       } else {
-        setErreur(error?.message ?? 'Fiche introuvable.')
+        setErreur(messageErreur(error))
       }
       return
     }
@@ -127,7 +128,7 @@ function FicheTrajetPage() {
       p_result: resultat,
     })
     setEnvoi(false)
-    if (error) setErreurAction(error.message)
+    if (error) setErreurAction(messageErreur(error))
     else setAppelOuvert(false)
     void charger()
   }
@@ -152,7 +153,7 @@ function FicheTrajetPage() {
       p_corrects: options.corrects ?? undefined,
     })
     setEnvoi(false)
-    if (error) setErreurAction(error.message)
+    if (error) setErreurAction(messageErreur(error))
     else {
       setSaisie(null)
       setTexte('')

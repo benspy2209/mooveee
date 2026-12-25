@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Ban, HeartHandshake } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { LigneCarte } from '@/components/ui-mooveee'
+import { messageErreur } from '@/lib/erreurs'
 
 // Planches 59 à 61, dans « Mon foyer » : liens facultatifs avec d'autres
 // familles, et blocages. Un lien ne réserve rien et n'ouvre aucun
@@ -31,7 +32,7 @@ export function RelationsFamilles() {
   async function accepter(id: string) {
     setErreur(null)
     const { error } = await supabase.rpc('accept_family_link', { p_link: id })
-    if (error) setErreur(error.message)
+    if (error) setErreur(messageErreur(error))
     void charger()
   }
 
@@ -41,7 +42,7 @@ export function RelationsFamilles() {
       .from(r.kind === 'lien' ? 'family_links' : 'family_blocks')
       .delete()
       .eq('id', r.id)
-    if (error) setErreur(error.message)
+    if (error) setErreur(messageErreur(error))
     void charger()
   }
 

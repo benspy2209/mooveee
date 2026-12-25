@@ -8,6 +8,7 @@ import { Illustration, LigneCarte, TitreEcran } from '@/components/ui-mooveee'
 import type { LucideIcon } from 'lucide-react'
 
 import type { Database } from '@/types/database'
+import { messageErreur } from '@/lib/erreurs'
 
 type Movement = Database['public']['Enums']['moove_movement']
 
@@ -93,7 +94,7 @@ function EquilibrePage() {
     const firstError =
       balanceResult.error ?? ledgerResult.error ?? imbalanceResult.error
     if (firstError || !ledgerResult.data) {
-      setLoadError(firstError?.message ?? 'Réponse inattendue du serveur')
+      setLoadError(messageErreur(firstError))
       setLoading(false)
       return
     }
@@ -124,7 +125,7 @@ function EquilibrePage() {
       <main className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-sm island-shell rounded-3xl p-8">
           <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-            Une erreur est survenue : {loadError}
+            {loadError}
           </p>
           <button
             type="button"

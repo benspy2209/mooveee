@@ -22,6 +22,7 @@ import type { LucideIcon } from 'lucide-react'
 
 import type { FormEvent } from 'react'
 import type { Database } from '@/types/database'
+import { messageErreur } from '@/lib/erreurs'
 
 // Signalement (planche 54, Doc1 §10). Règles du projet :
 // - tout signalement impliquant un mineur passe par un humain, jamais par
@@ -138,7 +139,7 @@ function SignalerPage() {
     })
     setEnvoi(false)
     if (error) {
-      setErreur(error.message)
+      setErreur(messageErreur(error))
       return
     }
     setEnvoye(true)
@@ -273,7 +274,7 @@ function SignalerPage() {
 
             {erreur && (
               <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">
-                Une erreur est survenue : {erreur}
+                {erreur}
               </p>
             )}
 

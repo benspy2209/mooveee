@@ -4,6 +4,7 @@ import { Download, Eye, Trash2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { Illustration, Pastille, TitreEcran } from '@/components/ui-mooveee'
 import { useAuth } from '@/lib/auth'
+import { messageErreur } from '@/lib/erreurs'
 
 // Planche 08 : expliquer, sans jargon, qui voit chaque donnée et quand le
 // partage s'arrête. Ce texte décrit ce que la base applique réellement
@@ -80,7 +81,7 @@ function ExportDonnees() {
     const { data, error } = await supabase.rpc('export_mes_donnees')
     setEnvoi(false)
     if (error) {
-      setErreur(error.message)
+      setErreur(messageErreur(error))
       return
     }
     const blob = new Blob([JSON.stringify(data, null, 2)], {
@@ -112,7 +113,7 @@ function ExportDonnees() {
         </button>
         {erreur && (
           <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
-            Une erreur est survenue : {erreur}
+            {erreur}
           </p>
         )}
       </div>
@@ -141,7 +142,7 @@ function SuppressionCompte() {
       involves_minor: false,
     })
     setEnvoi(false)
-    if (error) setErreur(error.message)
+    if (error) setErreur(messageErreur(error))
     else setFait(true)
   }
 
@@ -194,7 +195,7 @@ function SuppressionCompte() {
         )}
         {erreur && (
           <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
-            Une erreur est survenue : {erreur}
+            {erreur}
           </p>
         )}
       </div>

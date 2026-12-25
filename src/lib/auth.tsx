@@ -7,6 +7,7 @@ import {
 } from 'react'
 import { supabase } from '@/lib/supabase'
 import { traduireErreurAuth } from '@/lib/erreurs-auth'
+import { messageErreur } from '@/lib/erreurs'
 
 import type { ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
@@ -127,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .select()
         .single()
       if (error) {
-        return { error: error.message }
+        return { error: messageErreur(error) }
       }
       setProfile(data)
       return { error: null }

@@ -26,6 +26,7 @@ import type { Teinte } from '@/components/ui-mooveee'
 
 import type { FormEvent } from 'react'
 import type { Database } from '@/types/database'
+import { messageErreur } from '@/lib/erreurs'
 
 interface ChildOption {
   id: string
@@ -253,7 +254,7 @@ function ActivitesPage() {
       .maybeSingle()
 
     if (membershipError) {
-      setLoadError(membershipError.message)
+      setLoadError(messageErreur(membershipError))
       setLoading(false)
       return
     }
@@ -281,7 +282,7 @@ function ActivitesPage() {
 
     const firstError = childrenResult.error ?? activitiesResult.error
     if (firstError || !childrenResult.data || !activitiesResult.data) {
-      setLoadError(firstError?.message ?? 'Réponse inattendue du serveur')
+      setLoadError(messageErreur(firstError))
       setLoading(false)
       return
     }
@@ -309,7 +310,7 @@ function ActivitesPage() {
       <main className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-sm island-shell rounded-3xl p-8">
           <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-            Une erreur est survenue : {loadError}
+            {loadError}
           </p>
           <button
             type="button"
@@ -553,7 +554,7 @@ function ActivityRow({
       p_dry_run: true,
     })
     if (countError) {
-      setError(countError.message)
+      setError(messageErreur(countError))
       return
     }
     setFamillesConcernees(data.at(0)?.annules ?? 0)
@@ -570,7 +571,7 @@ function ActivityRow({
     })
 
     if (deleteError) {
-      setError(deleteError.message)
+      setError(messageErreur(deleteError))
       setDeleting(false)
       return
     }
@@ -652,7 +653,7 @@ function ActivityRow({
 
       {error && (
         <p className="mt-2 rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {error}
+          {error}
         </p>
       )}
     </li>
@@ -675,7 +676,7 @@ function ArreterSerie({ activityId }: { activityId: string }) {
       p_from: depuis,
     })
     if (error) {
-      setErreur(error.message)
+      setErreur(messageErreur(error))
       return
     }
     const r = data[0]
@@ -842,7 +843,7 @@ function ActivityForm({
           .insert({ ...values, household_id: householdId })
 
     if (submitError) {
-      setError(submitError.message)
+      setError(messageErreur(submitError))
       setSubmitting(false)
       return
     }
@@ -873,7 +874,7 @@ function ActivityForm({
     } catch (generationError) {
       generationWarning = `L’activité est enregistrée, mais la création de ses trajets a échoué : ${
         generationError instanceof Error
-          ? generationError.message
+          ? messageErreur(generationError)
           : 'réponse inattendue du serveur'
       }. Relancez « Générer les trajets » depuis le calendrier.`
     }
@@ -1157,9 +1158,7 @@ function ActivityForm({
       </div>
 
       {error && (
-        <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {error}
-        </p>
+        <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>
       )}
 
       <div className="flex gap-3">

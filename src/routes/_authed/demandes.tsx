@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 
 import type { Database } from '@/types/database'
+import { messageErreur } from '@/lib/erreurs'
 
 type RequestStatus = Database['public']['Enums']['trip_request_status']
 type TripDirection = Database['public']['Enums']['trip_direction']
@@ -145,7 +146,7 @@ function DemandesPage() {
       .maybeSingle()
 
     if (membershipError) {
-      setLoadError(membershipError.message)
+      setLoadError(messageErreur(membershipError))
       setLoading(false)
       return
     }
@@ -175,7 +176,7 @@ function DemandesPage() {
 
     const firstError = sentResult.error ?? receivedResult.error
     if (firstError || !sentResult.data || !receivedResult.data) {
-      setLoadError(firstError?.message ?? 'Réponse inattendue du serveur')
+      setLoadError(messageErreur(firstError))
       setLoading(false)
       return
     }
@@ -301,7 +302,7 @@ function DemandesPage() {
       <main className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-sm island-shell rounded-3xl p-8">
           <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-            Une erreur est survenue : {loadError}
+            {loadError}
           </p>
           <button
             type="button"
@@ -567,7 +568,7 @@ function ReceivedRequestRow({
     )
 
     if (rpcError) {
-      setError(rpcError.message)
+      setError(messageErreur(rpcError))
       setSubmitting(false)
       // La transaction a été annulée côté base : on recharge pour
       // afficher l'état réel, jamais un état optimiste.
@@ -588,7 +589,7 @@ function ReceivedRequestRow({
     })
 
     if (refuseError) {
-      setError(refuseError.message)
+      setError(messageErreur(refuseError))
       setSubmitting(false)
       onChanged()
       return
@@ -692,7 +693,7 @@ function ReceivedRequestRow({
 
       {error && (
         <p className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">
-          Une erreur est survenue : {error}
+          {error}
         </p>
       )}
     </li>

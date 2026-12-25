@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { readInvitation } from '@/lib/invitation'
 import { readFoyerInvitation } from '@/lib/invitation-foyer'
+import { traduireErreurAuth } from '@/lib/erreurs-auth'
 import { BoutonBas, TitreEcran } from '@/components/ui-mooveee'
 import { KeyRound, Mail } from 'lucide-react'
 
@@ -302,7 +303,7 @@ function AccessCodeLogin() {
     })
     setSubmitting(false)
     if (sessionError) {
-      setError(sessionError.message)
+      setError(traduireErreurAuth(sessionError.message))
     }
     // Succès : onAuthStateChange pose la session, <Navigate to="/foyer" />
     // prend le relais.

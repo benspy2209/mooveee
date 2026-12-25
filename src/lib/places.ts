@@ -5,6 +5,7 @@
 // salles). Jamais un domicile — le domicile reste le label « Domicile »
 // et la zone floue users.postal_code.
 import { supabase } from '@/lib/supabase'
+import { messageErreur } from '@/lib/erreurs'
 
 export interface PlaceSuggestion {
   externalId: string
@@ -87,7 +88,7 @@ export async function ensurePlace(
     .select('id')
     .eq('external_place_id', suggestion.externalId)
     .maybeSingle()
-  if (existing.error) throw new Error(existing.error.message)
+  if (existing.error) throw new Error(messageErreur(existing.error))
   if (existing.data) return existing.data.id
 
   const { data: auth } = await supabase.auth.getUser()
@@ -114,7 +115,7 @@ export async function ensurePlace(
     .eq('external_place_id', suggestion.externalId)
     .maybeSingle()
   if (retry.data) return retry.data.id
-  throw new Error(inserted.error.message)
+  throw new Error(messageErreur(inserted.error))
 }
 
 export async function fetchFavoritePlaces(
@@ -125,7 +126,7 @@ export async function fetchFavoritePlaces(
     .select('place_id, custom_label, places (label, municipality)')
     .eq('household_id', householdId)
     .order('created_at', { ascending: true })
-  if (error) throw new Error(error.message)
+  if (error) throw new Error(messageErreur(error))
   return (data ?? []).map((row) => ({
     placeId: row.place_id,
     label: row.custom_label ?? row.places?.label ?? 'Lieu',
@@ -143,7 +144,7 @@ export async function addFavoritePlace(
       { household_id: householdId, place_id: placeId },
       { onConflict: 'household_id,place_id', ignoreDuplicates: true },
     )
-  if (error) throw new Error(error.message)
+  if (error) throw new Error(messageErreur(error))
 }
 
 export async function removeFavoritePlace(
@@ -155,5 +156,5 @@ export async function removeFavoritePlace(
     .delete()
     .eq('household_id', householdId)
     .eq('place_id', placeId)
-  if (error) throw new Error(error.message)
+  if (error) throw new Error(messageErreur(error))
 }
