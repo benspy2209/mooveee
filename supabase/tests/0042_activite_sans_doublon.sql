@@ -9,6 +9,8 @@ select u.id as u2, m.household_id as h2 from auth.users u
  where u.email = 'demo02@mooveee.test' \gset
 select id as a from activities where household_id = :'h1' limit 1 \gset
 select id as enfant2 from children where household_id = :'h2' limit 1 \gset
+-- Point de départ connu : aucun autre trajet futur de cette activité.
+delete from trips where activity_id = :'a' and scheduled_at > now();
 
 -- Quatre jours à venir, ancienne heure 10:00, nouvelle 11:00 (Bruxelles).
 select (date_trunc('day', now() at time zone 'Europe/Brussels') + interval '3 days 10 hours') at time zone 'Europe/Brussels' as d1,
@@ -16,13 +18,13 @@ select (date_trunc('day', now() at time zone 'Europe/Brussels') + interval '3 da
        (date_trunc('day', now() at time zone 'Europe/Brussels') + interval '5 days 10 hours') at time zone 'Europe/Brussels' as d3,
        (date_trunc('day', now() at time zone 'Europe/Brussels') + interval '6 days 10 hours') at time zone 'Europe/Brussels' as d4 \gset
 
-insert into trips (id, household_id, activity_id, direction, scheduled_at, status, driver_id, published_to_hub, seats_available)
-values ('00000000-0000-0000-0000-000000000a01', :'h1', :'a', 'aller', :'d1', 'couvert', :'u1', true, 2),
-       ('00000000-0000-0000-0000-000000000a11', :'h1', :'a', 'aller', (:'d1'::timestamptz + interval '1 hour'), 'non_couvert', null, false, null),
-       ('00000000-0000-0000-0000-000000000a02', :'h1', :'a', 'aller', :'d2', 'couvert_ouvert', :'u1', true, 1),
-       ('00000000-0000-0000-0000-000000000a12', :'h1', :'a', 'aller', (:'d2'::timestamptz + interval '1 hour'), 'non_couvert', null, false, null),
-       ('00000000-0000-0000-0000-000000000a03', :'h1', :'a', 'aller', :'d3', 'non_couvert', null, false, null),
-       ('00000000-0000-0000-0000-000000000a04', :'h1', :'a', 'aller', :'d4', 'couvert_ouvert', :'u1', true, 1);
+insert into trips (id, household_id, activity_id, direction, scheduled_at, status, driver_id, published_to_hub, seats_available, departure_zone)
+values ('00000000-0000-0000-0000-000000000a01', :'h1', :'a', 'aller', :'d1', 'couvert', :'u1', true, 2, 'Uccle'),
+       ('00000000-0000-0000-0000-000000000a11', :'h1', :'a', 'aller', (:'d1'::timestamptz + interval '1 hour'), 'non_couvert', null, false, null, 'Uccle'),
+       ('00000000-0000-0000-0000-000000000a02', :'h1', :'a', 'aller', :'d2', 'couvert_ouvert', :'u1', true, 1, 'Uccle'),
+       ('00000000-0000-0000-0000-000000000a12', :'h1', :'a', 'aller', (:'d2'::timestamptz + interval '1 hour'), 'non_couvert', null, false, null, 'Uccle'),
+       ('00000000-0000-0000-0000-000000000a03', :'h1', :'a', 'aller', :'d3', 'non_couvert', null, false, null, 'Uccle'),
+       ('00000000-0000-0000-0000-000000000a04', :'h1', :'a', 'aller', :'d4', 'couvert_ouvert', :'u1', true, 1, 'Uccle');
 
 -- Une réservation sur d2 (version 1 approuvée par les deux familles),
 -- une demande en attente sur d4.

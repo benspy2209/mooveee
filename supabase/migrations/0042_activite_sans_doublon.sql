@@ -93,6 +93,9 @@ begin
       if c.id is not null and t.published_to_hub and not c.published_to_hub then
         update trips set published_to_hub = true, seats_available = t.seats_available,
                seats_total = t.seats_total, meeting_point_id = t.meeting_point_id,
+               -- departure_zone : colonne créée par 0046 (plpgsql la résout
+               -- à l'exécution ; 0042 à 0048 s'appliquent ensemble).
+               departure_zone = t.departure_zone,
                hub_id = t.hub_id, updated_at = now()
          where id = c.id;
       end if;
