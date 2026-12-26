@@ -308,31 +308,31 @@ function DropoffReminderBanner({ userId }: { userId: string }) {
     <div className="border-b border-amber-200 bg-amber-50 px-4 py-3">
       <div className="mx-auto flex w-full max-w-lg items-start justify-between gap-3">
         <div className="text-sm text-amber-900">
-          <p className="font-medium">
-            Des dépôts d’enfants attendent votre confirmation.
-          </p>
+          <p className="font-medium">Une remise d’enfant reste à déclarer.</p>
           <ul className="mt-1 space-y-0.5">
             {reminders.map((r) => (
               <li key={r.tripId}>
-                Trajet de{' '}
-                {new Date(r.scheduledAt).toLocaleString('fr-BE', {
-                  timeZone: 'Europe/Brussels',
-                  weekday: 'long',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}{' '}
-                ({r.originLabel} → {r.destinationLabel}) : {r.unconfirmedCount}{' '}
-                dépôt
-                {r.unconfirmedCount > 1 ? 's' : ''} à confirmer.
+                <Link
+                  to="/trajet/$id"
+                  params={{ id: r.tripId }}
+                  className="underline hover:text-amber-700"
+                >
+                  Trajet de{' '}
+                  {new Date(r.scheduledAt).toLocaleString('fr-BE', {
+                    timeZone: 'Europe/Brussels',
+                    weekday: 'long',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                  {r.originLabel && r.destinationLabel
+                    ? ` (${r.originLabel} → ${r.destinationLabel})`
+                    : ''}
+                </Link>{' '}
+                : {r.unconfirmedCount} remise
+                {r.unconfirmedCount > 1 ? 's' : ''} à déclarer.
               </li>
             ))}
           </ul>
-          <Link
-            to="/semaine"
-            className="mt-1 inline-block font-medium underline hover:text-amber-700"
-          >
-            Ouvrir la semaine pour confirmer
-          </Link>
         </div>
         <button
           type="button"

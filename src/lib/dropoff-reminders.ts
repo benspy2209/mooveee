@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { lieuSansDomicile } from '@/lib/rendezvous'
 
 // ---------------------------------------------------------------------
 // Relance du bulletin de trajet (Doc1 §12.2) : un trajet dont le
@@ -47,7 +48,9 @@ export async function fetchPendingDropoffReminders(
 
   const { data: trips } = await supabase
     .from('trips')
-    .select('id, scheduled_at, origin_label, destination_label')
+    .select(
+      'id, scheduled_at, origin_label, destination_label, departure_zone, meeting_points(label)',
+    )
     .eq('driver_id', userId)
     .neq('status', 'annule')
     .gte('scheduled_at', from)
@@ -57,43 +60,52 @@ export async function fetchPendingDropoffReminders(
 
   const tripIds = trips.map((t) => t.id)
 
-  // Les deux lectures passent par la RLS : les trajets appartiennent au
-  // foyer du conducteur, trip_children et les confirmations de ses
-  // trajets lui sont donc visibles. Aucun prénom ici : des comptes.
-  const [aboardResult, confirmedResult] = await Promise.all([
+  // Tests du 26/12 : la remise se déclare dans le journal du jour J
+  // (trip_events, 0035), plus dans l'ancienne table de confirmations.
+  // Un enfant compte comme déposé dès qu'une remise ou l'arrivée finale
+  // est déclarée ; une arrivée finale couvre tout le trajet. Les deux
+  // lectures passent par la RLS du foyer conducteur. Aucun prénom ici.
+  const [aboardResult, eventsResult] = await Promise.all([
     supabase
       .from('trip_children')
       .select('trip_id, child_id')
       .in('trip_id', tripIds),
     supabase
-      .from('trip_dropoff_confirmations')
-      .select('trip_id, child_id')
-      .in('trip_id', tripIds),
+      .from('trip_events')
+      .select('trip_id, child_id, kind')
+      .in('trip_id', tripIds)
+      .in('kind', ['remise_declaree', 'remise_confirmee', 'arrivee_finale']),
   ])
 
-  const aboardByTrip = new Map<string, number>()
-  aboardResult.data?.forEach((row) => {
-    aboardByTrip.set(row.trip_id, (aboardByTrip.get(row.trip_id) ?? 0) + 1)
-  })
-  const confirmedByTrip = new Map<string, number>()
-  confirmedResult.data?.forEach((row) => {
-    confirmedByTrip.set(
-      row.trip_id,
-      (confirmedByTrip.get(row.trip_id) ?? 0) + 1,
-    )
-  })
+  const events = eventsResult.data ?? []
+  const termines = new Set(
+    events.filter((e) => e.kind === 'arrivee_finale').map((e) => e.trip_id),
+  )
+  const deposes = new Set(events.map((e) => `${e.trip_id}|${e.child_id}`))
 
   return trips.flatMap((trip) => {
-    const unconfirmed =
-      (aboardByTrip.get(trip.id) ?? 0) - (confirmedByTrip.get(trip.id) ?? 0)
-    if (unconfirmed <= 0) return []
+    if (termines.has(trip.id)) return []
+    const restants = (aboardResult.data ?? []).filter(
+      (c) =>
+        c.trip_id === trip.id && !deposes.has(`${c.trip_id}|${c.child_id}`),
+    ).length
+    if (restants <= 0) return []
+    const point = trip.meeting_points?.label ?? null
     return [
       {
         tripId: trip.id,
         scheduledAt: trip.scheduled_at,
-        originLabel: trip.origin_label,
-        destinationLabel: trip.destination_label,
-        unconfirmedCount: unconfirmed,
+        originLabel: lieuSansDomicile(
+          trip.origin_label,
+          point,
+          trip.departure_zone,
+        ),
+        destinationLabel: lieuSansDomicile(
+          trip.destination_label,
+          point,
+          trip.departure_zone,
+        ),
+        unconfirmedCount: restants,
       },
     ]
   })

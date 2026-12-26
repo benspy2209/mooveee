@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { lieuSansDomicile } from '@/lib/rendezvous'
 
 // ---------------------------------------------------------------------
 // Mode Concierge (étape 9) — détections AUTOMATISABLES uniquement :
@@ -80,7 +81,9 @@ export async function fetchUpcomingTripReminders(
   const [drivingResult, acceptedResult] = await Promise.all([
     supabase
       .from('trips')
-      .select('id, scheduled_at, origin_label, destination_label')
+      .select(
+        'id, scheduled_at, origin_label, destination_label, departure_zone, meeting_points(label)',
+      )
       .eq('driver_id', userId)
       .neq('status', 'annule')
       .gte('scheduled_at', now.toISOString())
@@ -101,8 +104,17 @@ export async function fetchUpcomingTripReminders(
     reminders.push({
       tripId: trip.id,
       scheduledAt: trip.scheduled_at,
-      originLabel: trip.origin_label,
-      destinationLabel: trip.destination_label,
+      // Tests du 26/12 : jamais « Domicile » à l'écran (anciens trajets).
+      originLabel: lieuSansDomicile(
+        trip.origin_label,
+        trip.meeting_points?.label ?? null,
+        trip.departure_zone,
+      ),
+      destinationLabel: lieuSansDomicile(
+        trip.destination_label,
+        trip.meeting_points?.label ?? null,
+        trip.departure_zone,
+      ),
       role: 'conducteur',
       childFirstName: null,
     })
@@ -118,7 +130,9 @@ export async function fetchUpcomingTripReminders(
   if (acceptedTripIds.length > 0) {
     const { data: viewRows } = await supabase
       .from('hub_trips_view')
-      .select('id, scheduled_at, origin_label, destination_label')
+      .select(
+        'id, scheduled_at, origin_label, destination_label, departure_zone',
+      )
       .in('id', acceptedTripIds)
       .gte('scheduled_at', now.toISOString())
       .lte('scheduled_at', until.toISOString())
@@ -134,8 +148,16 @@ export async function fetchUpcomingTripReminders(
       reminders.push({
         tripId: row.id,
         scheduledAt: row.scheduled_at,
-        originLabel: row.origin_label,
-        destinationLabel: row.destination_label,
+        originLabel: lieuSansDomicile(
+          row.origin_label,
+          null,
+          row.departure_zone,
+        ),
+        destinationLabel: lieuSansDomicile(
+          row.destination_label,
+          null,
+          row.departure_zone,
+        ),
         role: 'enfant_a_bord',
         childFirstName: childByTrip.get(row.id) ?? null,
       })
