@@ -2906,6 +2906,10 @@ export type Database = {
         Args: { p_proposal: string }
         Returns: undefined
       }
+      request_counterpart_blocked_by_me: {
+        Args: { p_request: string }
+        Returns: boolean
+      }
       request_counterpart_household: {
         Args: { p_request: string }
         Returns: string

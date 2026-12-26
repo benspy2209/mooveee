@@ -44,3 +44,19 @@ export function pointParDefaut(
   }
   return ''
 }
+
+// Tests du 25/12 : « Domicile » n'est jamais montré ni envoyé à une autre
+// famille. Même règle que hub_trips_view (0046) : le point de rendez-vous,
+// sinon la commune acceptée, sinon rien (le parent complète).
+export function lieuSansDomicile(
+  libelle: string | null,
+  pointRendezVous: string | null,
+  commune: string | null,
+): string {
+  if (libelle && libelle.trim().toLowerCase() !== 'domicile') return libelle
+  return pointRendezVous?.trim() || commune?.trim() || ''
+}
+
+export function estDomicile(libelle: string | null): boolean {
+  return (libelle ?? '').trim().toLowerCase() === 'domicile'
+}

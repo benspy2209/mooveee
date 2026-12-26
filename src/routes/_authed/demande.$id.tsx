@@ -6,7 +6,8 @@ import { fromBrusselsWallClock, toBrusselsWallClock } from '@/lib/trips'
 
 import type { FormEvent } from 'react'
 import type { Database } from '@/types/database'
-import { changementsProposition } from '@/lib/proposition'
+import { detailChangements } from '@/lib/proposition'
+import { estDomicile, lieuSansDomicile } from '@/lib/rendezvous'
 import {
   BoutonBas,
   Etiquette,
@@ -183,11 +184,30 @@ function DemandePage() {
       const { data } = await supabase
         .from('trips')
         .select(
-          'direction, scheduled_at, origin_label, destination_label, hub_id',
+          'direction, scheduled_at, origin_label, destination_label, hub_id, departure_zone, meeting_points(label)',
         )
         .eq('id', r.trip_id)
         .maybeSingle()
-      info = data
+      // Ce que l'autre famille voit (hub_trips_view, 0046) : jamais
+      // « Domicile », le point de rendez-vous ou la commune acceptée.
+      if (data) {
+        const point = data.meeting_points?.label ?? null
+        info = {
+          direction: data.direction,
+          scheduled_at: data.scheduled_at,
+          hub_id: data.hub_id,
+          origin_label: lieuSansDomicile(
+            data.origin_label,
+            point,
+            data.departure_zone,
+          ),
+          destination_label: lieuSansDomicile(
+            data.destination_label,
+            point,
+            data.departure_zone,
+          ),
+        }
+      }
     }
     // Heure à retenir : celle convenue avec l'autre famille (0044).
     if (info) {
@@ -387,6 +407,9 @@ function DemandePage() {
           statut={req.status}
           echeance={req.expires_at}
           demandeur={demandeur}
+          aApprouver={Boolean(enAttente) && !jaiApprouve}
+          attenteAutre={Boolean(enAttente) && jaiApprouve && !autreApprouve}
+          modification={req.status === 'accepte'}
         />
 
         {rehausseur !== null && (
@@ -518,10 +541,16 @@ function EtatDemande({
   statut,
   echeance,
   demandeur,
+  aApprouver,
+  attenteAutre,
+  modification,
 }: {
   statut: RequestStatus
   echeance: string | null
   demandeur: boolean
+  aApprouver: boolean
+  attenteAutre: boolean
+  modification: boolean
 }) {
   const texte: Record<RequestStatus, string> = {
     en_attente: demandeur
@@ -537,14 +566,39 @@ function EtatDemande({
     expire:
       'Demande expirée sans réservation. Aucune place n’est bloquée ; le besoin peut être relancé.',
   }
+  // Tests du 25/12 : à l'étape Proposition, le bandeau dit ce qu'il faut
+  // faire, pas « Discussion ouverte ».
+  const principal = aApprouver
+    ? modification
+      ? 'Un changement vous attend : dites si ça vous va.'
+      : 'Une proposition vous attend : approuvez-la pour réserver.'
+    : attenteAutre
+      ? 'Votre accord est donné. En attente de l’autre famille.'
+      : texte[statut]
   return (
     <div className={`${CARTE} flex items-center gap-3`}>
       <Pastille
-        icone={statut === 'accepte' ? CircleCheck : Clock3}
-        teinte={statut === 'accepte' ? 'menthe' : 'soleil'}
+        icone={
+          statut === 'accepte' && !aApprouver && !attenteAutre
+            ? CircleCheck
+            : Clock3
+        }
+        teinte={
+          statut === 'accepte' && !aApprouver && !attenteAutre
+            ? 'menthe'
+            : 'soleil'
+        }
       />
       <div className="min-w-0 flex-1 text-sm text-[var(--forest)]">
-        <p className="font-semibold">{texte[statut]}</p>
+        <p className="font-semibold">{principal}</p>
+        {aApprouver && (
+          <a
+            href="#proposition"
+            className="mt-2 inline-block rounded-xl bg-[var(--forest)] px-3 py-1.5 text-sm font-semibold text-white"
+          >
+            {modification ? 'Voir le changement' : 'Voir et approuver'}
+          </a>
+        )}
         {(statut === 'en_attente' || statut === 'en_discussion') &&
           echeance && (
             <p className="mt-1 text-gray-600">
@@ -554,7 +608,7 @@ function EtatDemande({
       </div>
       <IconeStatut
         statut={
-          statut === 'accepte'
+          statut === 'accepte' && !aApprouver && !attenteAutre
             ? 'ok'
             : statut === 'en_attente' || statut === 'en_discussion'
               ? 'attente'
@@ -594,13 +648,22 @@ function Changements({
   avant: Proposition
   apres: Proposition
 }) {
-  const liste = changementsProposition(avant, apres)
+  const liste = detailChangements(avant, apres)
   return (
-    <p className="mt-3 rounded-xl bg-[#fbe3a0] p-3 text-sm font-semibold text-[var(--forest)]">
-      {liste.length === 0
-        ? 'Aucune différence avec le plan en vigueur.'
-        : `Ce qui change : ${liste.join(', ')}.`}
-    </p>
+    <div className="mt-3 rounded-xl bg-[#fbe3a0] p-3 text-sm font-semibold text-[var(--forest)]">
+      {liste.length === 0 ? (
+        <p>Aucune différence avec le plan actuel.</p>
+      ) : (
+        <>
+          <p>Ce qui change :</p>
+          <ul className="mt-1 space-y-0.5">
+            {liste.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
   )
 }
 
@@ -664,21 +727,24 @@ function PanneauProposition({
         <section className={CARTE}>
           <h2 className="display-title text-xl">Plan en vigueur</h2>
           <p className="mt-1 text-xs text-gray-500">
-            Version {enVigueur.version}, approuvée par les deux familles.
+            Approuvé par les deux familles.
           </p>
           <RecapProposition p={enVigueur} />
         </section>
       )}
 
       {enAttente ? (
-        <section className={CARTE}>
+        <section id="proposition" className={CARTE}>
           <h2 className="display-title text-xl">
-            {reserve ? 'Modification en attente' : 'Trajet à valider'}
+            {reserve ? 'Changement à confirmer' : 'Trajet à valider'}
           </h2>
-          <p className="mt-1 text-xs text-gray-500">
-            Version {enAttente.version} · {dateLongue(enAttente.created_at)}
+          <p className="mt-1 text-lg font-bold text-[var(--forest)]">
+            {dateLongue(enAttente.pickup_at)}
+          </p>
+          <p className="mt-0.5 text-xs text-gray-500">
+            Proposée le {dateLongue(enAttente.created_at)}
             {reserve &&
-              ' · tant qu’elle n’est pas approuvée par les deux, le plan en vigueur reste celui ci-dessus.'}
+              ' · tant que les deux familles ne l’ont pas approuvé, le plan actuel reste valable.'}
           </p>
           {enVigueur && <Changements avant={enVigueur} apres={enAttente} />}
           <RecapProposition p={enAttente} />
@@ -709,7 +775,7 @@ function PanneauProposition({
                   icone={CircleCheck}
                 >
                   {reserve
-                    ? 'Approuver la modification'
+                    ? 'Ça me va'
                     : autreApprouve
                       ? 'Approuver et réserver'
                       : 'Approuver cette version'}
@@ -731,7 +797,7 @@ function PanneauProposition({
                   onClick={() => void appeler('reject_trip_request_proposal')}
                   className={BOUTON_REFUS}
                 >
-                  {reserve ? 'Refuser la modification' : 'Ne pas retenir'}
+                  {reserve ? 'Ça ne me va pas' : 'Ne pas retenir'}
                 </button>
               )}
             </div>
@@ -789,7 +855,7 @@ function PanneauProposition({
 
       {historique.length > 0 && (
         <details className={`${CARTE} text-sm text-gray-600`}>
-          <summary>Versions précédentes ({historique.length})</summary>
+          <summary>Historique ({historique.length})</summary>
           <ul className="mt-2 space-y-1">
             {historique.map((x) => (
               <li key={x.id}>
@@ -812,6 +878,13 @@ function RelationFamille({ requestId }: { requestId: string }) {
   const [fait, setFait] = useState<string | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
   const [confirmerBlocage, setConfirmerBlocage] = useState(false)
+  // Tests du 25/12 : après rechargement, la page se souvient du blocage.
+  const [dejaBloquee, setDejaBloquee] = useState(false)
+  useEffect(() => {
+    void supabase
+      .rpc('request_counterpart_blocked_by_me', { p_request: requestId })
+      .then(({ data }) => setDejaBloquee(data === true))
+  }, [requestId])
 
   async function appeler(
     fn: 'propose_family_link' | 'block_household_from_request',
@@ -830,7 +903,12 @@ function RelationFamille({ requestId }: { requestId: string }) {
   return (
     <div className={`${CARTE} text-sm`}>
       <h2 className="display-title text-xl">Et après ce trajet ?</h2>
-      {fait ? (
+      {dejaBloquee && !fait ? (
+        <p className="mt-2 text-gray-700">
+          Famille bloquée · pour débloquer : Mon foyer, rubrique « Familles
+          liées et bloquées ».
+        </p>
+      ) : fait ? (
         <p className="mt-2 text-gray-700">{fait}</p>
       ) : (
         <>
@@ -853,7 +931,8 @@ function RelationFamille({ requestId }: { requestId: string }) {
                   Bloquer cette famille ? Tant que le blocage dure, aucune de
                   vos deux familles ne voit les trajets de l’autre ni ne peut
                   lui demander de place. Elle n’est pas prévenue. Seul votre
-                  foyer peut débloquer, depuis Mon foyer.
+                  foyer peut débloquer, depuis Mon foyer. Ce trajet déjà réservé
+                  reste prévu.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -922,7 +1001,9 @@ function FormulaireProposition({
   onAnnuler: () => void
 }) {
   const [pickupLabel, setPickupLabel] = useState(
-    base?.pickup_label ?? trajet?.origin_label ?? '',
+    base && !estDomicile(base.pickup_label)
+      ? base.pickup_label
+      : lieuSansDomicile(trajet?.origin_label ?? null, null, null),
   )
   const [pickupAt, setPickupAt] = useState(
     base
@@ -932,7 +1013,9 @@ function FormulaireProposition({
         : '',
   )
   const [dropoff, setDropoff] = useState(
-    base?.dropoff_label ?? trajet?.destination_label ?? '',
+    base && !estDomicile(base.dropoff_label)
+      ? base.dropoff_label
+      : lieuSansDomicile(trajet?.destination_label ?? null, null, null),
   )
   const [receveur, setReceveur] = useState(base?.receiver_name ?? '')
   const [siege, setSiege] = useState(base?.booster ?? 'non_requis')
@@ -976,6 +1059,14 @@ function FormulaireProposition({
   async function envoyer(e: FormEvent) {
     e.preventDefault()
     setErreur(null)
+    if (
+      [pickupLabel, dropoff, avecRelais ? relaisLieu : ''].some(estDomicile)
+    ) {
+      setErreur(
+        'Indiquez un point de rendez-vous précis : « Domicile » n’est jamais montré à l’autre famille.',
+      )
+      return
+    }
     setEnvoi(true)
     const { error } = await supabase.rpc('propose_trip_request_terms', {
       p_request: requestId,

@@ -21,3 +21,11 @@ test('rendez-vous : rien pour aller au solfège', () => {
     '',
   )
 })
+
+test('jamais « Domicile » : point de rendez-vous, puis commune, puis vide', async () => {
+  const { lieuSansDomicile } = await import('./rendezvous.ts')
+  assert.equal(lieuSansDomicile('Domicile', 'Parking du club', 'Uccle'), 'Parking du club')
+  assert.equal(lieuSansDomicile('Domicile', null, 'Uccle'), 'Uccle')
+  assert.equal(lieuSansDomicile(' domicile ', null, null), '')
+  assert.equal(lieuSansDomicile('Hall omnisports', 'Parking', null), 'Hall omnisports')
+})

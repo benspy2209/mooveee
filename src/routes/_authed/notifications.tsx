@@ -5,7 +5,6 @@ import { supabase } from '@/lib/supabase'
 import { emitNotificationsSeen } from '@/lib/notifications'
 import { Bell, CarFront, Inbox } from 'lucide-react'
 import {
-  Etiquette,
   Illustration,
   LigneCarte,
   TitreEcran,
@@ -115,7 +114,7 @@ function NotificationsPage() {
       <div className="mx-auto w-full max-w-lg space-y-4">
         <TitreEcran
           titre="Notifications"
-          sousTitre="Ce qui s’est passé sur vos trajets et vos demandes. Une notification informe : elle ne réserve ni ne confirme rien."
+          sousTitre="Ce qui s’est passé sur vos trajets et vos demandes."
         />
 
         {loading ? (
@@ -141,7 +140,18 @@ function NotificationsPage() {
                   icone={n.trip_id ? CarFront : n.request_id ? Inbox : Bell}
                   teinte={n.seen_at ? 'creme' : 'menthe'}
                   actif={!n.seen_at}
-                  titre={n.title}
+                  titre={
+                    <>
+                      {/* Tests du 25/12 : l'étiquette au-dessus du titre,
+                          pour que le texte garde toute la largeur. */}
+                      {!n.seen_at && (
+                        <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--menthe-forte)]">
+                          Nouveau
+                        </span>
+                      )}
+                      {n.title}
+                    </>
+                  }
                   sousTitre={
                     <>
                       {n.body}
@@ -159,9 +169,6 @@ function NotificationsPage() {
                         <Destination n={n} />
                       </span>
                     </>
-                  }
-                  droite={
-                    !n.seen_at ? <Etiquette>Nouveau</Etiquette> : undefined
                   }
                 />
               </li>

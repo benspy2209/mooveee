@@ -52,3 +52,17 @@ test('la même heure écrite autrement ne compte pas', () => {
     [],
   )
 })
+
+test('détail : « Départ : 11h35 → 12h05 » et lieu avant → après', async () => {
+  const { detailChangements } = await import('./proposition.ts')
+  const avant = { ...base, pickup_at: '2026-12-28T10:35:00Z' }
+  const apres = {
+    ...base,
+    pickup_at: '2026-12-28T11:05:00Z',
+    pickup_label: 'Parking du club',
+  }
+  assert.deepEqual(detailChangements(avant, apres), [
+    'Départ : 11h35 → 12h05',
+    'Prise en charge : Garderie → Parking du club',
+  ])
+})

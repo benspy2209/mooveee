@@ -94,3 +94,28 @@ export function lireFicheLocale(
     return null
   }
 }
+
+// Tests du 25/12 : chez la famille aidée, la fiche montre les lieux
+// convenus (prise en charge, arrivée), jamais « Domicile » du conducteur.
+export function lieuxAffiches(fiche: Fiche): {
+  depart: string
+  arrivee: string
+} {
+  const accord = fiche.agreements.at(0)
+  const domicile = (l: string | null) =>
+    (l ?? '').trim().toLowerCase() === 'domicile'
+  if (fiche.driver_household || !accord) {
+    const repli = fiche.meeting_point ?? 'Lieu à préciser'
+    return {
+      depart:
+        fiche.driver_household || !domicile(fiche.origin_label)
+          ? (fiche.origin_label ?? repli)
+          : repli,
+      arrivee:
+        fiche.driver_household || !domicile(fiche.destination_label)
+          ? (fiche.destination_label ?? repli)
+          : repli,
+    }
+  }
+  return { depart: accord.pickup_label, arrivee: accord.dropoff_label }
+}

@@ -199,12 +199,23 @@ function AppHeader({ pathname }: { pathname: string }) {
 
   useEffect(() => {
     let cancelled = false
-    void countUnseenNotifications().then((n) => {
-      if (!cancelled) setNonVues(n)
-    })
+    const compter = () =>
+      void countUnseenNotifications().then((n) => {
+        if (!cancelled) setNonVues(n)
+      })
+    compter()
+    // Tests du 25/12 : une notification créée pendant qu'on reste sur la
+    // même page (« Trajet annulé ») doit aussi allumer la pastille.
+    const minuterie = window.setInterval(compter, 30_000)
+    const auRetour = () => {
+      if (document.visibilityState === 'visible') compter()
+    }
+    document.addEventListener('visibilitychange', auRetour)
     const off = onNotificationsSeen(() => setNonVues(0))
     return () => {
       cancelled = true
+      window.clearInterval(minuterie)
+      document.removeEventListener('visibilitychange', auRetour)
       off()
     }
   }, [pathname])

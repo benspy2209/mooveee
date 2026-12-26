@@ -589,6 +589,11 @@ function HubDetail({
     {},
   )
   const [lastPublishedAt, setLastPublishedAt] = useState<string | null>(null)
+  // Tests du 25/12 : sur une offre déjà demandée ou réservée, le bouton
+  // dit où on en est au lieu de « Demander une place ».
+  const [mesDemandes, setMesDemandes] = useState<
+    Map<string, { id: string; status: string }>
+  >(new Map())
 
   const load = useCallback(async () => {
     setError(null)
@@ -696,6 +701,24 @@ function HubDetail({
         }
       })
     }
+
+    const idsOuverts = openTripsResult.data
+      .map((t) => t.id)
+      .filter((x): x is string => Boolean(x))
+    const demandes = new Map<string, { id: string; status: string }>()
+    if (idsOuverts.length > 0) {
+      const { data: reqs } = await supabase
+        .from('trip_requests')
+        .select('id, trip_id, status')
+        .eq('requester_household_id', householdId)
+        .in('status', ['en_attente', 'en_discussion', 'accepte'])
+        .in('trip_id', idsOuverts)
+      for (const r of reqs ?? []) {
+        const d = demandes.get(r.trip_id)
+        if (!d || r.status === 'accepte') demandes.set(r.trip_id, r)
+      }
+    }
+    setMesDemandes(demandes)
 
     setHub(hubResult.data)
     setMeetingPoints(meetingPointsResult.data)
@@ -938,6 +961,7 @@ function HubDetail({
                     : undefined
                 }
                 reasons={suggestionReasons(s)}
+                existante={s.trip.id ? mesDemandes.get(s.trip.id) : undefined}
                 onRequested={load}
               />
             ))}
@@ -997,6 +1021,7 @@ function HubDetail({
                   ? mpLabelById.get(t.meeting_point_id)
                   : undefined
               }
+              existante={t.id ? mesDemandes.get(t.id) : undefined}
               onRequested={load}
             />
           ))}
@@ -1014,6 +1039,7 @@ function HubTripCard({
   myChildren,
   meetingPointLabel,
   reasons,
+  existante,
   onRequested,
 }: {
   trip: HubTripRow
@@ -1023,6 +1049,7 @@ function HubTripCard({
   myChildren: Array<{ id: string; first_name: string }>
   meetingPointLabel?: string
   reasons?: Array<string>
+  existante?: { id: string; status: string }
   onRequested: () => void
 }) {
   const [open, setOpen] = useState(false)
@@ -1129,7 +1156,20 @@ function HubTripCard({
           ))}
         </ul>
       )}
-      {!open && !sent && (
+      {!open && !sent && existante && (
+        <div className="mt-3">
+          <Link
+            to="/demande/$id"
+            params={{ id: existante.id }}
+            className="btn-ghost block w-full px-4 py-3 text-center text-base font-semibold no-underline"
+          >
+            {existante.status === 'accepte'
+              ? 'Votre enfant a déjà une place · voir'
+              : 'Demande envoyée · voir'}
+          </Link>
+        </div>
+      )}
+      {!open && !sent && !existante && (
         <div className="mt-3">
           <button
             type="button"

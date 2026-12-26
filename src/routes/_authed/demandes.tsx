@@ -264,17 +264,21 @@ function DemandesPage() {
       })
     }
 
-    // Statut de dépôt de mes enfants sur les trajets demandés : la RLS
-    // de trip_dropoff_confirmations ne renvoie ici que mes enfants.
+    // Statut de dépôt : tests du 25/12, l'ancienne table de confirmation
+    // ne suit plus les déclarations du jour J (0035). my_trip_display dit
+    // si le trajet est terminé (remise déclarée ou arrivée).
     const acceptedSent = sentResult.data.filter((r) => r.status === 'accepte')
     const dropoffMap = new Map<string, string>()
     if (acceptedSent.length > 0) {
-      const { data: dropoffRows } = await supabase
-        .from('trip_dropoff_confirmations')
-        .select('trip_id, child_id, confirmed_at')
-        .in('trip_id', [...new Set(acceptedSent.map((r) => r.trip_id))])
-      dropoffRows?.forEach((row) => {
-        dropoffMap.set(`${row.trip_id}|${row.child_id}`, row.confirmed_at)
+      const { data: affichage } = await supabase.rpc('my_trip_display', {
+        p_trips: [...new Set(acceptedSent.map((r) => r.trip_id))],
+      })
+      const termines = new Set(
+        (affichage ?? []).filter((d) => d.termine).map((d) => d.trip_id),
+      )
+      acceptedSent.forEach((r) => {
+        if (termines.has(r.trip_id))
+          dropoffMap.set(`${r.trip_id}|${r.child_id}`, 'termine')
       })
     }
 
@@ -565,16 +569,11 @@ function SentRequestBody({
         {request.status === 'accepte' &&
           (dropoffAt ? (
             <p className="mt-1 text-sm font-medium text-green-700">
-              Dépôt confirmé par le conducteur à{' '}
-              {new Date(dropoffAt).toLocaleTimeString('fr-BE', {
-                timeZone: 'Europe/Brussels',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
+              Trajet terminé : l’enfant a été déposé.
             </p>
           ) : (
             <p className="mt-1 text-sm text-gray-500">
-              Dépôt : en attente de confirmation du conducteur.
+              Dépôt : déclaré par le conducteur le jour du trajet.
             </p>
           ))}
       </div>

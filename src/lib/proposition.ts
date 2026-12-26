@@ -46,3 +46,48 @@ export function changementsProposition(
     champs.some((c) => !egal(c, avant[c], apres[c])),
   ).map(([libelle]) => libelle)
 }
+
+function heureBxl(iso: string): string {
+  return new Date(iso)
+    .toLocaleTimeString('fr-BE', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Europe/Brussels',
+    })
+    .replace(':', 'h')
+}
+
+// Tests du 25/12 : « Départ : 11h35 → 12h05 » plutôt que « Prise en
+// charge, Note ». Une ligne par changement, avant → après.
+export function detailChangements(
+  avant: ChampsProposition,
+  apres: ChampsProposition,
+): Array<string> {
+  const lignes: Array<string> = []
+  const diff = (c: keyof ChampsProposition) => !egal(c, avant[c], apres[c])
+  if (diff('pickup_at'))
+    lignes.push(
+      `Départ : ${heureBxl(avant.pickup_at)} → ${heureBxl(apres.pickup_at)}`,
+    )
+  if (diff('pickup_label'))
+    lignes.push(
+      `Prise en charge : ${avant.pickup_label} → ${apres.pickup_label}`,
+    )
+  if (diff('relay_label') || diff('relay_at') || diff('relay_adult'))
+    lignes.push(
+      apres.relay_label
+        ? `Relais : ${apres.relay_label}${apres.relay_at ? `, ${heureBxl(apres.relay_at)}` : ''}${apres.relay_adult ? `, avec ${apres.relay_adult}` : ''}`
+        : 'Relais retiré',
+    )
+  if (diff('dropoff_label'))
+    lignes.push(`Arrivée : ${avant.dropoff_label} → ${apres.dropoff_label}`)
+  if (diff('receiver_name'))
+    lignes.push(
+      `Adulte qui reçoit l’enfant : ${avant.receiver_name} → ${apres.receiver_name}`,
+    )
+  if (diff('booster')) lignes.push('Siège : modifié')
+  if (diff('emergency')) lignes.push('Contact d’urgence : modifié')
+  if (diff('note'))
+    lignes.push(apres.note ? `Note : ${apres.note}` : 'Note retirée')
+  return lignes
+}

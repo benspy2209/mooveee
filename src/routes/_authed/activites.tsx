@@ -797,6 +797,9 @@ function ActivityForm({
   )
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Tests du 25/12 : le conducteur est prévenu AVANT d'enregistrer un
+  // changement d'horaire qui touche un trajet déjà réservé.
+  const [reservesTouches, setReservesTouches] = useState<number | null>(null)
 
   function toggleDay(code: string) {
     setDays((current) =>
@@ -823,6 +826,27 @@ function ActivityForm({
     // servent d'ancre DTSTART et portent les heures de début et de fin.
     // Ponctuel : rrule null, starts_at/ends_at datent l'occurrence unique.
     const anchorDate = weekly ? nextAnchorDate(days) : date
+    const horaireChange =
+      activity !== undefined &&
+      (startTime !== toTimeInput(activity.starts_at) ||
+        endTime !== toTimeInput(activity.ends_at) ||
+        (weekly ? buildRrule(days) : null) !== activity.rrule ||
+        (!weekly && date !== toDateInput(activity.starts_at)))
+    if (horaireChange && reservesTouches === null) {
+      const { count } = await supabase
+        .from('trip_requests')
+        .select('id, trips!inner(activity_id, scheduled_at)', {
+          count: 'exact',
+          head: true,
+        })
+        .eq('status', 'accepte')
+        .eq('trips.activity_id', activity.id)
+        .gt('trips.scheduled_at', new Date().toISOString())
+      if (count && count > 0) {
+        setReservesTouches(count)
+        return
+      }
+    }
     const values = {
       child_id: childId,
       label: label.trim(),
@@ -879,7 +903,8 @@ function ActivityForm({
         generationError instanceof Error
           ? messageErreur(generationError)
           : 'réponse inattendue du serveur'
-      }. Relancez « Générer les trajets » depuis le calendrier.`
+      }. Ouvrez le calendrier : il réessaiera de les créer.`
+      localStorage.removeItem(`mooveee-generation-${householdId}`)
     }
 
     onDone(generationWarning)
@@ -1162,6 +1187,18 @@ function ActivityForm({
 
       {error && (
         <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>
+      )}
+
+      {reservesTouches !== null && (
+        <p
+          role="alert"
+          className="rounded-2xl bg-[#fbe3a0] p-3 text-sm font-semibold text-[var(--forest)]"
+        >
+          {reservesTouches > 1
+            ? `${reservesTouches} familles ont réservé ces trajets : elles recevront une proposition avec le nouvel horaire. L’ancien reste valable tant qu’elles n’ont pas dit oui.`
+            : 'Une famille a réservé ce trajet : elle recevra une proposition avec le nouvel horaire. L’ancien reste valable tant qu’elle n’a pas dit oui.'}{' '}
+          Appuyez de nouveau sur « Enregistrer » pour confirmer.
+        </p>
       )}
 
       <div className="flex gap-3">

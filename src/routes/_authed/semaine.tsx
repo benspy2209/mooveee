@@ -17,7 +17,6 @@ import {
   BRUSSELS_TZ,
   DEFAULT_HORIZON_DAYS,
   HOME_LABEL,
-  HORIZONS,
   fromBrusselsWallClock,
   generateTripsForHousehold,
   sameCalendarDay,
@@ -717,17 +716,25 @@ function WeekScreen({
   const [selectedTripId, setSelectedTripId] = useState<string | null>(
     trajetDemande ?? null,
   )
-  const [generating, setGenerating] = useState(false)
-  const [horizonDays, setHorizonDays] = useState(DEFAULT_HORIZON_DAYS)
-  const [generationProgress, setGenerationProgress] = useState<{
-    done: number
-    total: number
-  } | null>(null)
-  const [generationMessage, setGenerationMessage] = useState<string | null>(
-    null,
-  )
-  const [generationError, setGenerationError] = useState<string | null>(null)
   const [showPassage, setShowPassage] = useState(false)
+
+  // Tests du 25/12 : plus de bouton « Générer les trajets » ni de choix
+  // d'horizon. Les trajets se créent à l'enregistrement d'une activité ;
+  // ici, une fois par jour et par foyer, on prolonge l'horizon de 3 mois
+  // en silence. Idempotent (ON CONFLICT DO NOTHING) : rien n'est écrasé.
+  const nbActivites = etatParcours.nbActivites
+  useEffect(() => {
+    if (nbActivites === 0) return
+    const cle = `mooveee-generation-${householdId}`
+    const jour = new Date().toISOString().slice(0, 10)
+    if (localStorage.getItem(cle) === jour) return
+    localStorage.setItem(cle, jour)
+    void generateTripsForHousehold(householdId, DEFAULT_HORIZON_DAYS)
+      .then(({ insertedCount }) => {
+        if (insertedCount > 0) onChanged()
+      })
+      .catch(() => localStorage.removeItem(cle))
+  }, [householdId, nbActivites, onChanged])
 
   const childName = new Map(childrenList.map((c) => [c.id, c.first_name]))
   const selectedTrip = trips.find((t) => t.id === selectedTripId) ?? null
@@ -765,48 +772,6 @@ function WeekScreen({
   const uniteLabel =
     vue === 'jour' ? 'Jour' : vue === 'mois' ? 'Mois' : 'Semaine'
   const aujourdhui = toBrusselsWallClock(new Date())
-
-  // -------------------------------------------------------------------
-  // Génération des trajets : aller + retour par occurrence d'activité
-  // sur l'horizon choisi. Idempotente à deux niveaux : dédup par clé
-  // (activité, direction, horaire) côté code, et ON CONFLICT DO NOTHING
-  // sur l'index unique trips_activity_occurrence_unique (0007) côté
-  // données. Les trajets existants ne sont JAMAIS écrasés : conducteurs
-  // attribués et occurrences annulées survivent à toute régénération,
-  // un horizon plus long n'ajoute que les occurrences manquantes.
-  // -------------------------------------------------------------------
-  async function generateTrips() {
-    setGenerationError(null)
-    setGenerationMessage(null)
-    setGenerationProgress(null)
-    setGenerating(true)
-
-    try {
-      const { insertedCount } = await generateTripsForHousehold(
-        householdId,
-        horizonDays,
-        (done, total) => setGenerationProgress({ done, total }),
-      )
-      const horizonLabel =
-        HORIZONS.find((h) => h.days === horizonDays)?.label ??
-        `${horizonDays} jours`
-      setGenerationMessage(
-        insertedCount === 0
-          ? 'Tout est à jour : aucun nouveau trajet à créer. Enfants rattachés vérifiés sur les trajets existants.'
-          : `${insertedCount} trajet${insertedCount > 1 ? 's' : ''} créé${insertedCount > 1 ? 's' : ''} sur ${horizonLabel}, enfants rattachés.`,
-      )
-      onChanged()
-    } catch (error) {
-      setGenerationError(
-        error instanceof Error
-          ? messageErreur(error)
-          : 'Réponse inattendue du serveur',
-      )
-    } finally {
-      setGenerating(false)
-      setGenerationProgress(null)
-    }
-  }
 
   // Trajets groupés par jour calendaire bruxellois.
   const dayColumns = jours.map((day) => {
@@ -891,64 +856,7 @@ function WeekScreen({
                 →
               </button>
             </div>
-            {/* Les réglages de génération n'ont de sens qu'une fois une
-                activité créée : avant, ils encombrent l'écran d'un parent
-                qui n'a encore rien à générer, et l'état vide ci-dessous
-                dit déjà quoi faire (retour du porteur, 20/10/2026). */}
-            <div
-              className="flex flex-wrap items-center gap-2"
-              hidden={etatParcours.nbActivites === 0}
-            >
-              <label htmlFor="generation-horizon" className="sr-only">
-                Horizon de génération
-              </label>
-              <select
-                id="generation-horizon"
-                value={horizonDays}
-                disabled={generating}
-                onChange={(e) => setHorizonDays(Number(e.target.value))}
-                className="field-lagoon px-3 py-2 text-sm"
-              >
-                {HORIZONS.map((h) => (
-                  <option key={h.days} value={h.days}>
-                    {h.label}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => void generateTrips()}
-                disabled={generating}
-                className="btn-lagoon whitespace-nowrap px-4 py-2.5 text-sm font-semibold"
-              >
-                {generating
-                  ? generationProgress
-                    ? `Génération… ${generationProgress.done}/${generationProgress.total}`
-                    : 'Génération…'
-                  : 'Générer les trajets'}
-              </button>
-              {myHubs.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setShowPassage(true)}
-                  className="btn-ghost whitespace-nowrap px-4 py-2.5 text-sm"
-                >
-                  Je passe par là
-                </button>
-              )}
-            </div>
           </div>
-
-          {generationMessage && (
-            <p className="rounded-2xl bg-[var(--menthe)] p-3 text-sm text-[var(--forest)]">
-              {generationMessage}
-            </p>
-          )}
-          {generationError && (
-            <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-800">
-              {generationError}
-            </p>
-          )}
 
           {/* Semaine visible vide alors que des trajets existent plus
               loin : guider vers la bonne semaine plutôt que laisser une
@@ -1177,6 +1085,18 @@ function WeekScreen({
         <BoutonBasLien to="/activites" icone={CalendarPlus}>
           Ajouter une activité
         </BoutonBasLien>
+        {myHubs.length > 0 && (
+          <p className="text-center text-sm text-gray-600">
+            Vous passez devant un lieu du cercle sans enfant à bord ?{' '}
+            <button
+              type="button"
+              onClick={() => setShowPassage(true)}
+              className="font-semibold underline"
+            >
+              Je passe par là
+            </button>
+          </p>
+        )}
       </div>
     </main>
   )

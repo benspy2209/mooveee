@@ -6,6 +6,7 @@ import {
   LIBELLE_EVENEMENT,
   LIBELLE_GARDE,
   enregistrerFiche,
+  lieuxAffiches,
   lireFicheLocale,
 } from '@/lib/fiche-trajet'
 
@@ -260,7 +261,7 @@ function FicheTrajetPage() {
             <Pastille icone={CarFront} teinte="peche" taille="lg" />
             <div className="min-w-0 border-l-2 border-[var(--forest)]/40 pl-4">
               <p className="text-lg font-bold leading-snug text-[var(--forest)]">
-                {fiche.origin_label} → {fiche.destination_label}
+                {lieuxAffiches(fiche).depart} → {lieuxAffiches(fiche).arrivee}
               </p>
               <p className="mt-1 flex items-center gap-2 text-sm text-gray-700">
                 <CalendarDays aria-hidden className="h-4 w-4 shrink-0" />
@@ -461,17 +462,16 @@ function FicheTrajetPage() {
                         J’ai bien reçu l’enfant
                       </button>
                     )}
-                  {c.custody !== 'conducteur' &&
-                    (c.mine || fiche.driver_household) && (
-                      <button
-                        type="button"
-                        disabled={bloque}
-                        onClick={() => demander('arrivee_finale', c.child_id)}
-                        className="btn-ghost px-4 py-2 text-sm"
-                      >
-                        Arrivé à destination
-                      </button>
-                    )}
+                  {c.custody !== 'conducteur' && fiche.driver_household && (
+                    <button
+                      type="button"
+                      disabled={bloque}
+                      onClick={() => demander('arrivee_finale', c.child_id)}
+                      className="btn-ghost px-4 py-2 text-sm"
+                    >
+                      Arrivé à destination
+                    </button>
+                  )}
                 </div>
               )}
               {c.custody === 'conducteur' && (
@@ -490,30 +490,39 @@ function FicheTrajetPage() {
             <h2 className="text-lg font-bold text-[var(--forest)]">
               Pendant le trajet
             </h2>
-            <LigneBouton
-              icone={MapPin}
-              teinte="menthe"
-              titre="Je suis au rendez-vous"
-              disabled={bloque}
-              onClick={() => demander('arrive_rdv', null)}
-            />
+            {/* Tests du 25/12 : chaque geste n'apparaît qu'à qui il
+                concerne. Le conducteur arrive, prévient d'un retard,
+                signale une absence. */}
+            {fiche.i_am_driver && (
+              <LigneBouton
+                icone={MapPin}
+                teinte="menthe"
+                titre="Je suis au rendez-vous"
+                disabled={bloque}
+                onClick={() => demander('arrive_rdv', null)}
+              />
+            )}
             {fiche.driver_household && (
               <LigneBouton
                 icone={Clock3}
                 teinte="soleil"
                 titre="Annoncer un retard"
+                disabled={avantLeJour}
                 onClick={() => setSaisie({ kind: 'retard' })}
               />
             )}
-            <LigneBouton
-              icone={UserX}
-              teinte="creme"
-              titre="Quelqu’un est absent"
-              onClick={() => {
-                setTexte('')
-                setSaisie({ kind: 'absence' })
-              }}
-            />
+            {fiche.driver_household && (
+              <LigneBouton
+                icone={UserX}
+                teinte="creme"
+                titre="Quelqu’un est absent"
+                disabled={avantLeJour}
+                onClick={() => {
+                  setTexte('')
+                  setSaisie({ kind: 'absence' })
+                }}
+              />
+            )}
             <LigneBouton
               icone={PhoneCall}
               teinte="menthe"

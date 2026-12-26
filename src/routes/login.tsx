@@ -19,7 +19,9 @@ type Mode = 'code' | 'email'
 
 function LoginPage() {
   const { signInWithEmail, verifyEmailOtp, session, loading } = useAuth()
-  const [mode, setMode] = useState<Mode>('code')
+  // Courriel d'abord (tests du 25/12) : le code d'accès ne sert qu'au
+  // compte de test, il reste derrière un lien discret.
+  const [mode, setMode] = useState<Mode>('email')
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState<string | null>(null)
@@ -95,7 +97,7 @@ function LoginPage() {
               onClick={() => setMode('email')}
               className="mt-4 w-full text-center text-sm text-gray-500 hover:text-gray-700"
             >
-              Pas de code d'accès ? Recevoir un code par email
+              Se connecter avec son adresse email
             </button>
           </>
         ) : (
@@ -122,7 +124,7 @@ function LoginPage() {
             <button
               type="button"
               onClick={() => setMode('code')}
-              className="mt-4 w-full text-center text-sm text-gray-500 hover:text-gray-700"
+              className="mt-8 w-full text-center text-xs text-gray-400 hover:text-gray-600"
             >
               J'ai un code d'accès
             </button>
@@ -226,7 +228,7 @@ function EmailOtpLogin({
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="field-lagoon mt-1 w-full px-3 py-3 text-sm"
+              className="field-lagoon mt-1 w-full px-3 py-4 text-lg"
               placeholder="vous@exemple.be"
             />
           </div>
@@ -328,7 +330,7 @@ function AccessCodeLogin() {
           value={accessCode}
           onChange={(e) => setAccessCode(e.target.value)}
           className="field-lagoon mt-1 w-full px-3 py-3 text-center text-base tracking-wide"
-          placeholder="ex. ben-12345678"
+          placeholder="Votre code d’accès"
         />
       </div>
 
