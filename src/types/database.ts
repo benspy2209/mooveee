@@ -1463,6 +1463,7 @@ export type Database = {
           hub_id: string | null
           id: string
           kind: string
+          push_sent_at: string | null
           request_id: string | null
           seen_at: string | null
           title: string
@@ -1479,6 +1480,7 @@ export type Database = {
           hub_id?: string | null
           id?: string
           kind: string
+          push_sent_at?: string | null
           request_id?: string | null
           seen_at?: string | null
           title: string
@@ -1494,6 +1496,7 @@ export type Database = {
           hub_id?: string | null
           id?: string
           kind?: string
+          push_sent_at?: string | null
           request_id?: string | null
           seen_at?: string | null
           title?: string
@@ -1664,6 +1667,45 @@ export type Database = {
           {
             foreignKeyName: "places_created_by_fkey"
             columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        ComputedFields: never
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          last_success_at: string | null
+          p256dh: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          last_success_at?: string | null
+          p256dh: string
+          user_id?: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          last_success_at?: string | null
+          p256dh?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
@@ -2737,6 +2779,10 @@ export type Database = {
       detect_opportunities: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      enregistrer_appareil_push: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string }
+        Returns: undefined
       }
       erase_user: { Args: { p_user: string }; Returns: undefined }
       expire_trip_requests: {

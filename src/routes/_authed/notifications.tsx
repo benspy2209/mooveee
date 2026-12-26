@@ -4,17 +4,15 @@ import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { emitNotificationsSeen } from '@/lib/notifications'
 import { Bell, CarFront, Inbox } from 'lucide-react'
-import {
-  Illustration,
-  LigneCarte,
-  TitreEcran,
-} from '@/components/ui-mooveee'
+import { Illustration, LigneCarte, TitreEcran } from '@/components/ui-mooveee'
 import { messageErreur } from '@/lib/erreurs'
+import { AlertesTelephone } from '@/components/AlertesTelephone'
 
 // Boîte de notifications (moteur : migration 0031). Planche 74 : on
 // distingue « nouvelle » et « vue » ; une notification vue ne vaut
-// jamais accord et ne libère aucune place. L'envoi par e-mail n'est pas
-// encore branché : ce qui est affiché ici n'est parti nulle part ailleurs.
+// jamais accord et ne libère aucune place. Lot 0 : chaque notification
+// part aussi sur les téléphones où le parent a activé les alertes (0050).
+// L'envoi par e-mail n'est pas encore branché (Brevo).
 
 interface Notification {
   id: string
@@ -116,6 +114,8 @@ function NotificationsPage() {
           titre="Notifications"
           sousTitre="Ce qui s’est passé sur vos trajets et vos demandes."
         />
+
+        <AlertesTelephone />
 
         {loading ? (
           <p className="text-sm text-gray-500">Chargement…</p>
