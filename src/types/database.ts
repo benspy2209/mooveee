@@ -1674,7 +1674,6 @@ export type Database = {
         ]
       }
       push_subscriptions: {
-        ComputedFields: never
         Row: {
           auth: string
           created_at: string
@@ -1684,6 +1683,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
