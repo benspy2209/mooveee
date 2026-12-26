@@ -20,3 +20,24 @@ g. Position du téléphone : utilisée sur le moment, jamais enregistrée.
    Photo, plaque et voiture visibles seulement par les familles qui ont un
    trajet réservé avec le conducteur. Numéro de téléphone demandé seulement
    si le parent active le SMS. Tout entre dans l'AIPD avant le pilote.
+
+## Message suivant de Stéphane (26/12)
+
+À faire juste après le lot 0, avant les autres lots (base de la navigation,
+complément du dossier) :
+1. Onglet Accueil en premier dans la barre du bas. Rouvrir l'app ramène
+   toujours à l'accueil.
+2. Flèche retour en haut à gauche, à côté du logo, sur tous les écrans sauf
+   l'accueil.
+3. Bouton retour du téléphone : écran précédent, puis accueil ; il ne ferme
+   l'app que depuis l'accueil.
+4. « L'essentiel d'abord » : un seul bouton principal par écran, le reste
+   replié (accueil : trois boutons par trajet + deux tuiles ; le calendrier
+   répète le bloc de l'accueil). Référence : planches V5.
+Incohérences :
+- Bandeau « 2 dépôts à confirmer » sur le trajet test du vendredi 25 alors
+  que Demandes dit « Réservée » : le statut ne suit pas les déclarations.
+- « Domicile » encore visible sur les anciens trajets (bandeau) : remplacer à
+  l'affichage par le lieu convenu ou la commune.
+Grille horaire et couleurs du calendrier : lot 11, ordre conservé.
+V5 corrigée reçue : plus de « gagnés » ni de « solde » à l'écran.

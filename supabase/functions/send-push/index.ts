@@ -74,10 +74,13 @@ Deno.serve(async (req) => {
     .maybeSingle()
   if (!notif) return json({ envoyes: 0 })
 
-  const { data: appareils } = await admin
+  const { data: appareils, error: erreurAppareils } = await admin
     .from('push_subscriptions')
     .select('id, endpoint, p256dh, auth')
     .eq('user_id', notif.user_id)
+  if (erreurAppareils) {
+    console.log(JSON.stringify({ evenement: 'push_lecture_appareils', code: erreurAppareils.code }))
+  }
 
   const charge = JSON.stringify({
     title: notif.title,

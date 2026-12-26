@@ -40,6 +40,9 @@ alter table push_subscriptions enable row level security;
 -- et jamais pour anon. Pas d'update.
 revoke all on push_subscriptions from anon;
 grant select, insert, delete on push_subscriptions to authenticated;
+-- La fonction send-push (service_role) lit les appareils, note le dernier
+-- envoi réussi et supprime les abonnements expirés.
+grant select, update, delete on push_subscriptions to service_role;
 
 drop policy if exists push_subscriptions_select on push_subscriptions;
 create policy push_subscriptions_select on push_subscriptions
