@@ -2744,6 +2744,7 @@ export type Database = {
         Returns: number
       }
       export_mes_donnees: { Args: Record<PropertyKey, never>; Returns: Json }
+      heure_bxl: { Args: { ts: string }; Returns: string }
       household_invitation_preview: {
         Args: { p_token: string }
         Returns: {
@@ -2787,6 +2788,7 @@ export type Database = {
         Args: { p_request: string }
         Returns: boolean
       }
+      jour_bxl: { Args: { ts: string }; Returns: string }
       leave_household: { Args: { p_household: string }; Returns: undefined }
       mark_notifications_seen: { Args: { p_ids: string[] }; Returns: undefined }
       meeting_point_set_default: {
@@ -2960,6 +2962,7 @@ export type Database = {
         Args: { p_trip_household: string }
         Returns: boolean
       }
+      trip_is_finished: { Args: { p_trip: string }; Returns: boolean }
       trip_labels_similar: { Args: { a: string; b: string }; Returns: boolean }
       trip_meeting_point_in_hub: {
         Args: { p_hub: string; p_mp: string }
@@ -2977,6 +2980,10 @@ export type Database = {
       trip_request_child_booster: {
         Args: { p_request: string }
         Returns: boolean
+      }
+      trip_request_deadline: {
+        Args: { p_max: string; p_trip: string }
+        Returns: string
       }
       trip_request_driver_household: {
         Args: { p_request: string }
