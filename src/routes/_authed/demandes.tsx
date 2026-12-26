@@ -21,6 +21,7 @@ import {
 
 import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
+import { lieuPourLeFoyer } from '@/lib/rendezvous'
 
 type RequestStatus = Database['public']['Enums']['trip_request_status']
 type TripDirection = Database['public']['Enums']['trip_direction']
@@ -671,7 +672,9 @@ function ReceivedRequestRow({
             {trip.direction === 'aller' ? 'aller' : 'retour'}
           </p>
           <p className="text-sm text-gray-600">
-            {trip.origin_label} → {trip.destination_label}
+            {/* Mon propre trajet, vu par mon foyer : « Maison » (26/12). */}
+            {lieuPourLeFoyer(trip.origin_label)} →{' '}
+            {lieuPourLeFoyer(trip.destination_label)}
           </p>
           <p className="mt-1 text-sm text-gray-700">
             {requesterName} demande une place pour un enfant.

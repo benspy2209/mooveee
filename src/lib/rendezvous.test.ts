@@ -29,3 +29,11 @@ test('jamais « Domicile » : point de rendez-vous, puis commune, puis vide', as
   assert.equal(lieuSansDomicile(' domicile ', null, null), '')
   assert.equal(lieuSansDomicile('Hall omnisports', 'Parking', null), 'Hall omnisports')
 })
+
+test('lieuPourLeFoyer : « Maison » pour le domicile, vu par le seul foyer', async () => {
+  const { lieuPourLeFoyer } = await import('./rendezvous.ts')
+  assert.equal(lieuPourLeFoyer('Domicile'), 'Maison')
+  assert.equal(lieuPourLeFoyer(' domicile '), 'Maison')
+  assert.equal(lieuPourLeFoyer('Hall omnisports'), 'Hall omnisports')
+  assert.equal(lieuPourLeFoyer(null), '')
+})

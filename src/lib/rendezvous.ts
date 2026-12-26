@@ -60,3 +60,10 @@ export function lieuSansDomicile(
 export function estDomicile(libelle: string | null): boolean {
   return (libelle ?? '').trim().toLowerCase() === 'domicile'
 }
+
+// Stéphane, 26/12 : le calendrier n'est vu que par le foyer, il peut dire
+// « Maison ». La règle « jamais Domicile » vaut pour les autres familles.
+export function lieuPourLeFoyer(libelle: string | null): string {
+  if (estDomicile(libelle)) return 'Maison'
+  return libelle?.trim() ?? ''
+}

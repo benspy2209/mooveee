@@ -145,7 +145,7 @@ function NotificationsPage() {
                       {/* Tests du 25/12 : l'étiquette au-dessus du titre,
                           pour que le texte garde toute la largeur. */}
                       {!n.seen_at && (
-                        <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[var(--menthe-forte)]">
+                        <span className="mb-1 block w-fit rounded-full bg-[var(--forest)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
                           Nouveau
                         </span>
                       )}

@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import { lieuSansDomicile } from '@/lib/rendezvous'
+import { remisesRestantes } from '@/lib/remises'
 
 // ---------------------------------------------------------------------
 // Relance du bulletin de trajet (Doc1 §12.2) : un trajet dont le
@@ -65,7 +66,7 @@ export async function fetchPendingDropoffReminders(
   // Un enfant compte comme déposé dès qu'une remise ou l'arrivée finale
   // est déclarée ; une arrivée finale couvre tout le trajet. Les deux
   // lectures passent par la RLS du foyer conducteur. Aucun prénom ici.
-  const [aboardResult, eventsResult] = await Promise.all([
+  const [aboardResult, eventsResult, mesEnfantsResult] = await Promise.all([
     supabase
       .from('trip_children')
       .select('trip_id, child_id')
@@ -75,20 +76,23 @@ export async function fetchPendingDropoffReminders(
       .select('trip_id, child_id, kind')
       .in('trip_id', tripIds)
       .in('kind', ['remise_declaree', 'remise_confirmee', 'arrivee_finale']),
+    // Enfants du foyer du conducteur (RLS foyer) : pas de remise pour eux.
+    supabase.from('children').select('id'),
   ])
 
+  const aBord = aboardResult.data ?? []
   const events = eventsResult.data ?? []
-  const termines = new Set(
-    events.filter((e) => e.kind === 'arrivee_finale').map((e) => e.trip_id),
+  const enfantsDuConducteur = new Set(
+    (mesEnfantsResult.data ?? []).map((c) => c.id),
   )
-  const deposes = new Set(events.map((e) => `${e.trip_id}|${e.child_id}`))
 
   return trips.flatMap((trip) => {
-    if (termines.has(trip.id)) return []
-    const restants = (aboardResult.data ?? []).filter(
-      (c) =>
-        c.trip_id === trip.id && !deposes.has(`${c.trip_id}|${c.child_id}`),
-    ).length
+    const restants = remisesRestantes(
+      trip.id,
+      aBord,
+      events,
+      enfantsDuConducteur,
+    )
     if (restants <= 0) return []
     const point = trip.meeting_points?.label ?? null
     return [

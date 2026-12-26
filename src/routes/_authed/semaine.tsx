@@ -47,7 +47,7 @@ import type { PlaceValue } from '@/components/PlaceField'
 import type { WallClock } from '@/lib/trips'
 import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
-import { lieuSansDomicile, pointParDefaut } from '@/lib/rendezvous'
+import { lieuPourLeFoyer, pointParDefaut } from '@/lib/rendezvous'
 
 type TripStatus = Database['public']['Enums']['trip_status']
 type TripDirection = Database['public']['Enums']['trip_direction']
@@ -958,17 +958,10 @@ function WeekScreen({
                                   : ''}
                               </p>
                               <p className="mt-0.5 truncate text-xs text-gray-500">
-                                {lieuSansDomicile(
-                                  trip.origin_label,
-                                  null,
-                                  trip.departure_zone,
-                                ) || 'Départ'}{' '}
+                                {lieuPourLeFoyer(trip.origin_label) ||
+                                  'Départ'}{' '}
                                 →{' '}
-                                {lieuSansDomicile(
-                                  trip.destination_label,
-                                  null,
-                                  trip.departure_zone,
-                                ) ||
+                                {lieuPourLeFoyer(trip.destination_label) ||
                                   trip.activities?.label ||
                                   'Arrivée'}
                               </p>
@@ -1477,12 +1470,8 @@ function TripDetail({
               </p>
             )}
             <p className="text-sm text-gray-500">
-              {lieuSansDomicile(trip.origin_label, null, trip.departure_zone)} →{' '}
-              {lieuSansDomicile(
-                trip.destination_label,
-                null,
-                trip.departure_zone,
-              )}
+              {lieuPourLeFoyer(trip.origin_label)} →{' '}
+              {lieuPourLeFoyer(trip.destination_label)}
             </p>
           </div>
           <button
