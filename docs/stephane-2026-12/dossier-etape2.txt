@@ -1,0 +1,646 @@
+Mooveee — Dossier étape 2 pour Benjamin
+ 25 déc. 2026 · Stephane
+
+
+
+En bref
+L’étape 2 rend Mooveee simple, fidèle aux planches, et lui ajoute le calendrier du foyer, la
+demande interne puis externe, et les deux hubs (chemin et proximité) branchés sur Google
+Maps. Le macaron affiché et la carte viendront plus tard : pour le pilote, un tri simple des
+pistes suffit.
+
+Comment utiliser ce dossier
+
+ • Il est envoyé à Benjamin une fois l’étape 1 livrée et vérifiée.
+ • Il est découpé en 17 lots indépendants, classés par priorité. Chaque lot peut être codé,
+    testé et commité seul. Si le temps manque, on s’arrête après n’importe quel lot sans rien
+    casser.
+ • Chaque lot dit ce qui est attendu et comment on le vérifie. Stéphane et Claude
+    testeront avec les deux comptes, comme pour l’étape 1.
+ • Toutes les décisions de produit sont tranchées dans le tableau suivant avant l’envoi :
+    Benjamin n’a pas à deviner.
+ • Références : planches « Mooveee Parcours utilisateur V3 » (style et parcours),
+    récapitulatif des tests du 22 décembre, fiche hubs de chemin et de proximité.
+
+Google Maps, coûts à connaître (tarifs Google consultés le 25 décembre 2026, à revérifier
+par Benjamin) : depuis mars 2025, Google ne donne plus un crédit mensuel mais un quota
+gratuit par service. Le calcul d’itinéraire de base (catégorie « Essentials ») offre 10 000
+appels gratuits par mois. Le calcul avec trafic en temps réel relève de la catégorie « Pro » : 5
+000 appels gratuits par mois. Avec un filtre à vol d’oiseau avant tout appel, un pilote de
+quelques dizaines de familles devrait rester dans ces quotas. Sources : catégories et quotas
+gratuits, grille tarifaire.
+
+
+Comment on avance ensemble
+Pour aller vite malgré tes disponibilités rares, chaque envoi contient tout ce dont tu as
+besoin pour la session suivante. Le cycle est toujours le même :
+
+ 1. Tu termines l’étape en cours et tu la mets en ligne. Ici : l’étape 1 (les 10 lots), avec les
+    réponses du 24 décembre rappelées ci-dessous.
+ 2. Tu m’envoies un court compte rendu : ce qui est fait, ce qui ne l’est pas, et tes
+    questions éventuelles.
+
+
+
+
+                                                                                               1 / 15
+ 3. Stéphane et Claude testent ce qui a été mis en ligne (environ une heure, avec les deux
+      comptes).
+ 4. On t’envoie le dossier suivant, qui regroupe en un seul document les correctifs trouvés
+    pendant le test, les réponses à tes questions, et les lots de l’étape suivante.
+ 5. Une étape à la fois. Tu n’attaques ce dossier qu’après notre test de l’étape 1, pour que
+      d’éventuelles erreurs ne s’empilent pas sous la suite. S’il reste des correctifs de l’étape 1,
+      ils passent en tête, avant le lot 1.
+
+
+Rappel : réponses du 24 décembre pour l’étape 1
+ • Vacances scolaires : reportées ; en attendant, le parent suspend lui-même ses trajets
+      (lot 9).
+ • Zone de départ : jamais de code postal ; point de rendez-vous obligatoire pour publier
+      un trajet, à défaut le nom de la commune si le conducteur l’accepte.
+ • Déclarations du jour J : impossibles avant le jour du trajet ; confirmation demandée au-
+      delà de 15 minutes d’avance.
+ • Blocage : décision personnelle que seul celui qui bloque peut lever, mais qui coupe les
+      échanges dans les deux sens ; la famille bloquée n’est pas prévenue.
+ • Compte de test : exception limitée à l’adresse Steftest (code fixe, connexions notées,
+      retirée avant le pilote), sans toucher au réglage des codes commun à tous les parents.
+ • Trajet réservé du Solfège (08:35) : réservation de test, à supprimer avec les autres
+      doublons.
+
+
+Décisions de Stéphane
+Les seize décisions ont été prises par Stéphane le 25 décembre. « Modifié » signale qu’il a
+ajusté la proposition de départ ; la colonne « Décision » donne la version finale à appliquer.
+
+
+ N°       Sujet                           Décision                                      Statut
+
+ 1        Vocabulaire                     « Cercle de confiance » ou « cercle »           Validé
+                                          partout à l’écran ; « hub » seulement dans
+                                          le code
+
+
+
+
+                                                                                                   2 / 15
+N°   Sujet                         Décision                                          Statut
+
+2    Navigation                    Accueil « Que voulez-vous faire ? » avec le        Modifié
+                                   prochain trajet à organiser et deux
+                                   grandes tuiles seulement : « J’ai besoin
+                                   d’un trajet » et « Je peux emmener un
+                                   enfant ». En bas, 4 onglets : Accueil,
+                                   Calendrier, Mes cercles, Mon foyer.
+                                   Demandes reçues sur l’accueil avec
+                                   pastille ; Mooves dans Mon foyer
+
+3    Style                         Les planches V3 font référence : fond              Validé
+                                   crème, vert foncé, jaune d’accent,
+                                   pictogrammes illustrés
+
+4    Calendrier du foyer           Vert = quelqu’un conduit ; orange =                Modifié
+                                   demande en cours ; rouge = trajet à
+                                   couvrir. Liste par jour en vue principale,
+                                   grille horaire en deuxième vue. Tous les
+                                   adultes du foyer voient la même grille pour
+                                   tous les enfants. Un conducteur extérieur
+                                   apparaît aussi, une fois le trajet réservé :
+                                   son prénom et son cercle (« Ludivine, TC
+                                   Wimbledon »)
+
+5    Demande interne au foyer      Les adultes du foyer ont 12 h pour                 Modifié
+                                   répondre (ou jusqu’à 3 h avant le trajet s’il
+                                   est plus proche), avec un rappel à mi-délai,
+                                   puis « C’est sûr que personne ne peut ? ».
+                                   Un bouton permet à tout moment de
+                                   demander tout de suite aux cercles, sans
+                                   attendre la fin du délai
+
+6    Récapitulatif de la semaine   Lundi 8 h : notification pour remplir la grille    Modifié
+                                   ; mardi soir : rappel à ceux qui n’ont pas
+                                   répondu. Chaque adulte reçoit en plus
+                                   son propre programme le lundi matin,
+                                   avec un message ludique (« Mamie Josée,
+                                   cette semaine c’est toi la star : mardi le
+                                   foot, jeudi le solfège ! »), et un rappel la
+                                   veille de chacun de ses trajets
+
+
+
+
+                                                                                               3 / 15
+N°   Sujet               Décision                                              Statut
+
+7    Dépôt de l’enfant   Le parent de l’enfant choisit à l’avance,              Modifié
+                         dans la proposition, à qui ou où l’enfant
+                         est déposé : un adulte (Mamie Josée), un
+                         lieu (le club), ou « il rentre seul, il a la clé ».
+                         Le jour J, le conducteur a un seul bouton
+                         qui reprend ce choix (« Remis à Mamie
+                         Josée », « Déposé au club », « Déposé
+                         devant la maison ») : un appui et c’est fini,
+                         la famille est notifiée. Même règle à l’aller
+                         et au retour. Le conducteur ne choisit
+                         jamais
+
+8    Crédit de Mooves    Après le dépôt déclaré, pas à la                       Validé
+                         réservation. Trajet annulé = aucun Mooves
+
+9    Bouton vocal        Visible sur l’accueil et les écrans clés ;             Validé
+                         message « Bientôt : dites votre besoin à
+                         voix haute » et inscription comme testeur
+
+10   Zone de départ      Le parent choisit la taille de sa zone, avec           Modifié
+                         un minimum adapté au lieu pour qu’on ne
+                         puisse pas deviner sa maison : 500 m en
+                         ville dense, au moins 1 à 2 km à la
+                         campagne. Accord explicite ; jamais
+                         d’adresse stockée en clair
+
+11   Google Maps         Calcul avec trafic (catégorie Pro, 5 000               Modifié
+                         appels gratuits par mois). Avant tout appel,
+                         filtre à vol d’oiseau : une famille dont le
+                         départ est à plus de 5 km du trajet est
+                         écartée (seuil ajustable pendant le pilote).
+                         Alerte à Benjamin si on approche du quota
+
+
+
+
+                                                                                         4 / 15
+ N°     Sujet                         Décision                                            Statut
+
+ 12     Hub de chemin                 Écart horaire accepté : 30 min par                   Modifié
+                                      défaut, réglable par le parent pour
+                                      chaque activité (par exemple jusqu’à 1 h
+                                      quand l’enfant peut attendre au club,
+                                      comme deux enfants aux cours de 14 h et
+                                      15 h). Détour maximal du conducteur : 10
+                                      min par défaut, réglable jusqu’à 20 min
+                                      dans Mon foyer ; au-delà, la piste n’est pas
+                                      proposée. Temps en plus accepté pour
+                                      son propre enfant transporté : 15 min par
+                                      défaut, réglable (utile pour les petits). Tri :
+                                      d’abord l’heure la plus proche, puis le plus
+                                      petit détour
+
+ 13     Rayon personnel               3 km par défaut, réglable avec un curseur            Modifié
+                                      de 1 à 10 km, par pas de 0,5 km, dans
+                                      Mon foyer
+
+ 14     Intermédiaire du hub de       Un seul intermédiaire, membre d’un cercle            Validé
+        proximité                     commun, qui a invité l’une des deux
+                                      familles ou a été invité par elle. S’il quitte le
+                                      cercle, le lien tombe
+
+ 15     Refus d’être proposé hors     Accepté par défaut, modifiable dans Mon              Validé
+        quartier                      foyer, avec l’explication : « Si vous refusez,
+                                      Mooveee ne vous proposera pas non plus
+                                      de familles hors de votre quartier »
+                                      (réciprocité)
+
+ 16     Relier deux cercles           Un seul responsable de chaque cercle                 Modifié
+                                      suffit pour accepter (un cercle peut avoir
+                                      plusieurs responsables) ; les autres
+                                      responsables sont prévenus et peuvent
+                                      annuler la liaison. Chaque famille reçoit
+                                      ensuite un message et choisit : « Le club
+                                      est maintenant relié à l’école de Zoé.
+                                      Ludivine y est déjà. Voulez-vous rejoindre
+                                      ce cercle aussi ? »
+
+
+
+Décisions ajoutées après la revue du 25 décembre
+Stéphane a retenu les sept améliorations issues de la revue mobilité et ergonomie. Toutes
+sont validées ; les seuils seront ajustés après le pilote si besoin.
+
+
+
+
+                                                                                                    5 / 15
+ N°     Sujet                           Décision                                         Statut
+
+ 17     Siège enfant                    Fiche enfant « Moins de 1,35 m : oui / non ».     Validé
+                                        En Belgique, un enfant de moins de 1,35 m
+                                        doit voyager dans un siège adapté, y
+                                        compris lors d’un covoiturage régulier :
+                                        réservation impossible tant que le
+                                        rehausseur n’est pas réglé
+
+ 18     Désistement « de dernière       Moins de 12 h avant le trajet : alerte de         Validé
+        minute »                        sécurité et relance automatique de la
+                                        recherche. Au-delà, simple notification et
+                                        relance. Seuil à ajuster après le pilote
+
+ 19     Réservation en un appui         L’offre remplie par le conducteur suffit à        Validé
+                                        réserver ; discussion et contre-proposition
+                                        facultatives
+
+ 20     Notifications                   « L’essentiel » par défaut (réservé, déposé,      Validé
+                                        problème), « Tout suivre » au choix du
+                                        parent, et « Suivre ce trajet en direct » pour
+                                        un seul trajet. Alertes de sécurité toujours
+                                        envoyées
+
+ 21     Qui vient chercher l’enfant     Après réservation : photo du conducteur,          Validé
+                                        modèle et couleur de la voiture, plaque
+                                        seulement si le conducteur l’accepte. Mot
+                                        de passe de famille facultatif
+
+ 22     Écran assurance                 « Et si un accident arrivait ? » : passagers      Validé
+                                        couverts par l’assurance responsabilité
+                                        civile de la voiture, rappel du siège enfant ;
+                                        texte validé par le juriste avant mise en
+                                        ligne
+
+ 23     Tour de rôle                    De 2 à 4 familles par accord ; durée par          Validé
+                                        défaut jusqu’aux prochaines vacances
+                                        scolaires, renouvelable en un appui. On
+                                        verra au pilote s’il faut élargir
+
+
+
+
+Les 17 lots, dans l’ordre
+Le lot 0 (notifications sur le téléphone) passe avant tout : plusieurs lots en dépendent.
+Ensuite, les lots 1 à 8 rendent le pilote sûr et agréable dès le premier trajet : vocabulaire,
+partage, dépôt, navigation, réservation en un appui, désistement, notifications et confiance.
+
+
+
+                                                                                                  6 / 15
+Les lots 9 à 13 apportent la simplicité, le style des planches et le calendrier du foyer. Les lots
+14 à 16 ajoutent les deux hubs. Le lot 17 (tour de rôle) est le plus gros : Benjamin le fait s’il
+reste du temps, sinon il ouvre l’étape suivante. Les numéros entre crochets renvoient aux
+tableaux de décisions.
+
+
+Lot 0 · Notifications sur le téléphone (préalable)
+ • Constat du test du 25 décembre : les notifications n’existent qu’à l’intérieur de
+    l’application. Rien n’arrive sur l’écran du téléphone ; un parent ne sait rien tant qu’il
+    n’ouvre pas Mooveee.
+ • Attendu : les notifications arrivent sur le téléphone, application fermée. Sur Android, le
+    parent les autorise une fois. Sur iPhone, il ajoute d’abord Mooveee à son écran d’accueil,
+    puis les autorise : le démarrage guidé l’explique en une étape illustrée, au moment où
+    c’est utile (« pour être prévenu si un conducteur se désiste »).
+ • Texte des notifications : chaque notification dit ce qui se passe, sans devoir ouvrir l’app.
+    Exemple : « Stephane a changé l’heure du trajet de lundi : 12 h 05 au lieu de 11 h 35 », et
+    non « Une modification attend votre accord ».
+ • Pourquoi en premier : les lots 6 (désistement), 7 (notifications à deux niveaux), 13 (grille
+    du lundi) et le rappel de la veille en dépendent.
+ • Vérification : application fermée, une réservation, une modification et un désistement
+    font chacun apparaître une notification sur l’écran verrouillé, sur un Android et sur un
+    iPhone.
+
+
+Lot 1 · Vocabulaire et textes [1]
+ • Attendu : « hub » remplacé par « cercle » ou « cercle de confiance » sur tous les écrans
+    (environ 57 endroits) ; aucun texte en anglais ni message technique visible ; la carte
+    d’une demande affiche « Proposition à valider » quand une proposition attend l’accord ;
+    le nom de l’activité apparaît dans « Mes demandes envoyées » ; le bandeau « Trajets à
+    venir » ne garde que les trajets futurs non annulés ; une seule échéance partout.
+ • Vérification : parcours complet sur les deux comptes, recherche du mot « hub » dans les
+    écrans.
+
+
+Lot 2 · Partage WhatsApp au bon endroit
+ • Attendu : sur un trajet « à couvrir », un bouton « Demander dans un groupe WhatsApp »
+    prépare le message pour ce trajet précis ; la page d’invitation montre le nom du cercle
+    et le trajet demandé (jour, heure), sans prénom d’enfant ni adresse ; « Chercher une
+    place » ouvre une recherche pour ce trajet, pas la liste des cercles.
+ • Vérification : ouvrir le lien partagé depuis un téléphone sans compte, puis avec un
+    compte.
+
+
+
+                                                                                                    7 / 15
+Lot 3 · Dépôt unique et Mooves au bon moment [7, 8]
+ • Attendu : la proposition gagne un choix fait par le parent de l’enfant : un adulte qui le
+   reçoit, un lieu (le club), ou « il rentre seul, il a la clé » ; le jour J, un seul bouton qui
+   reprend ce choix (« Remis à Mamie Josée », « Déposé au club », « Déposé devant la
+   maison ») clôt le trajet en un appui ; la famille reçoit « Test a été déposé à l’académie,
+   10:40 » ; plus de confirmation obligatoire ni de bulletin séparé ; les Mooves sont crédités
+   et débités à ce moment-là seulement.
+ • Vérification : un trajet test le jour même, puis un trajet réservé et annulé : zéro Mooves
+   dans le second cas.
+
+
+Lot 4 · Nouvelle navigation et bouton vocal [2, 9]
+ • Attendu : accueil « Que voulez-vous faire ? » avec le prochain trajet à organiser, 2
+   grandes tuiles seulement (J’ai besoin d’un trajet, Je peux emmener un enfant) et une
+   barre à 4 onglets ; bouton « Dites-le à voix haute » sur l’accueil et micro dans les écrans
+   clés, avec le message « Bientôt » et l’inscription comme testeur. Modèle : maquette «
+   Nouvel accueil et navigation », écrans 1, 3 et 4.
+ • Vérification : chaque fonction d’avant reste accessible en deux appuis au plus.
+
+Lot 5 · Réservation en un appui et siège enfant [17, 19]
+ • Attendu : quand il publie un trajet, le conducteur remplit d’avance son offre (lieu et
+   heure de prise en charge, places, sièges disponibles, contact d’urgence). Si l’offre
+   convient, l’autre parent appuie sur « Réserver » et choisit seulement à qui ou où l’enfant
+   est déposé : la réservation est faite. La discussion et la contre-proposition restent
+   possibles, mais facultatives. La fiche enfant indique « Moins de 1,35 m : oui / non » ; pour
+   un enfant de moins de 1,35 m, Mooveee demande d’office qui fournit le rehausseur et
+   bloque la réservation tant que ce n’est pas réglé.
+ • Vérification : une réservation complète en moins de 30 secondes et trois appuis ; un
+   enfant de moins de 1,35 m sans rehausseur ne peut pas être réservé.
+
+
+Lot 6 · Désistement de dernière minute [18]
+ • Attendu : un bouton « Je ne peux plus », sur la fiche du trajet et dans le calendrier, qui
+   prévient immédiatement la famille (alerte de sécurité, jamais coupée) et relance d’office
+   la recherche : foyer, puis cercles, puis familles sur le chemin. Le parent de l’enfant voit en
+   un coup d’œil où en est la recherche d’un remplaçant. Un désistement répété n’est
+   jamais affiché publiquement.
+ • Vérification : un désistement 2 h avant le trajet déclenche l’alerte et la recherche en
+   moins d’une minute.
+
+
+
+
+                                                                                                8 / 15
+Lot 7 · Notifications à deux niveaux [20]
+ • Attendu : dans Mon foyer, deux réglages. « L’essentiel » (par défaut) : trajet réservé,
+   enfant déposé, et tout problème. « Tout suivre » : en plus, chaque étape du trajet. Les
+   alertes de sécurité passent toujours, quel que soit le réglage : désistement, retard
+   annoncé, enfant absent, incident. Sur la fiche d’un trajet, un interrupteur « Suivre ce
+   trajet en direct » permet de passer en « Tout suivre » pour ce trajet seulement (par
+   exemple le premier avec une nouvelle famille).
+ • Vérification : en mode « L’essentiel », un trajet sans incident produit deux notifications,
+   pas plus.
+
+
+Lot 8 · Confiance : qui vient chercher l’enfant, et l’assurance [21, 22]
+ • Attendu : après la réservation, la famille voit la photo du conducteur et sa voiture
+   (modèle et couleur ; la plaque seulement si le conducteur l’accepte). Mot de passe de
+   famille facultatif : le parent le choisit, Mooveee le montre au conducteur le jour J, et
+   l’enfant le lui demande. Un écran court « Et si un accident arrivait ? » explique, en langage
+   simple, que les passagers sont couverts par l’assurance responsabilité civile de la
+   voiture, et rappelle la règle du siège enfant. Le texte doit être validé par le juriste avant
+   sa mise en ligne.
+ • Vérification : rien de ces informations n’est visible avant la réservation ; l’écran
+   assurance est accessible depuis la fiche du trajet et le démarrage guidé.
+
+
+Lot 9 · Démarrage guidé et explication du parcours
+ • Attendu : après l’inscription, 3 étapes cochées (mon enfant, son activité, un cercle
+   facultatif) ; puis une courte explication illustrée, que l’on peut passer, du déroulé d’un
+   trajet partagé : demande, discussion, proposition, réservation, jour J, dépôt. Le principe
+   de confiance (cercles, invitations, « Invité par… ») y est mis en évidence. Modèle :
+   maquette, écran 2.
+ • Vérification : un nouveau compte arrive à son premier trajet sans aide.
+
+Lot 10 · Style des planches et pictogrammes [3]
+ • Attendu : couleurs, typographie, illustrations et pictogrammes repris des planches V3,
+   sur fond crème ; un pictogramme illustré pour chaque action principale (trajet à
+   organiser, je peux emmener, cercle, foyer, jour J, dépôt, Mooves). Les visuels peuvent
+   être extraits du PDF des planches ou redessinés dans le même style.
+ • Vérification : comparaison écran par écran avec les planches correspondantes.
+
+
+
+
+                                                                                                9 / 15
+Lot 11 · Calendrier du foyer en couleurs [4]
+ • Attendu : vue principale en liste par jour, chaque trajet coloré selon son état et indiquant
+   qui conduit et qui ramène chaque enfant, y compris un conducteur extérieur une fois le
+   trajet réservé (prénom et cercle) ; tous les adultes du foyer voient la même grille ;
+   deuxième vue en grille horaire (lundi, mardi, mercredi…) ; chaque adulte du foyer peut
+   s’inscrire sur un trajet d’un appui.
+ • Vérification : deux adultes du même foyer se répartissent une semaine.
+
+Lot 12 · Demande interne au foyer, puis externe [5]
+ • Attendu : un trajet sans conducteur est d’abord demandé aux adultes du foyer, avec
+   notification ; un adulte indique ce qu’il peut faire et demande le reste ; rappel à mi-délai ;
+   un bouton « Demander tout de suite aux cercles » pour ne pas attendre ; à l’échéance, «
+   C’est sûr que personne ne peut ? », puis la demande devient externe (cercles) avec
+   l’accord du parent.
+ • Vérification : une demande sans réponse passe bien au cercle après le délai, jamais
+   avant.
+
+
+Lot 13 · Récapitulatif de la semaine [6]
+ • Attendu : une grille de la semaine que tous les responsables du foyer remplissent (qui
+   conduit qui, quand, où), utile surtout pour les vacances et les stages ; notification et
+   rappel aux heures décidées, seulement à ceux qui n’ont pas répondu ; rien si la grille est
+   déjà complète ; chaque adulte reçoit en plus son programme personnel le lundi, avec un
+   message ludique, et un rappel la veille de chacun de ses trajets ; option « Suspendre mes
+   trajets du … au … ».
+ • Vérification : une semaine complète ne déclenche aucun rappel.
+
+Lot 14 · Zone de départ et Google Maps [10, 11]
+ • Attendu : le parent indique sa zone de départ et en choisit la taille, au-dessus d’un
+   minimum adapté au lieu (ville ou campagne), avec son accord ; branchement de Google
+   Maps (calcul d’itinéraire) derrière un filtre à vol d’oiseau ; aucune donnée nominative
+   envoyée à Google ; suivi du nombre d’appels mensuels.
+ • Suggestions d’adresses et de lieux, du plus proche au plus loin : les propositions
+   partent d’abord des environs (position du téléphone si le parent l’accepte, sinon lieux
+   connus du foyer et de ses cercles), et la zone de recherche s’élargit à mesure que le
+   parent tape. En tapant « Wa » à Waterloo, on voit Waterloo et Wavre ; en continuant, la
+   recherche s’ouvre au reste de la Belgique, puis plus tard aux pays voisins ; jamais une
+   ville des États-Unis parce que l’orthographe colle mieux.
+
+
+
+
+                                                                                             10 / 15
+ • Vérification : consulter les journaux des appels à Google, qui ne contiennent ni nom ni
+    adresse exacte.
+
+
+Lot 15 · Hub de chemin, version simple [12, 16]
+ • Attendu : quand personne n’est libre dans le foyer ni dans les trajets publiés des cercles,
+    Mooveee cherche les trajets d’autres familles autorisées qui passent près, dans l’écart
+    horaire réglé pour l’activité (30 min par défaut), avec un détour dans la limite du
+    conducteur (10 min par défaut) et un temps en plus acceptable pour l’enfant transporté
+    (15 min par défaut) ; les pistes sont triées et affichées avec une phrase simple (« +6 min ·
+    à 5 min de ton heure ») ; une piste mène à la demande de place habituelle. Les
+    responsables peuvent relier deux cercles. Pas encore de macaron graphique ni de carte.
+ • Vérification : une vingtaine de trajets réels autour de Waterloo et Rhode-Saint-Genèse,
+    comparés à ce qu’un parent jugerait « sur le chemin ».
+
+
+Lot 16 · Hub de proximité [13, 14, 15]
+ • Attendu : rayon personnel ; si personne ne répond dans le rayon, proposition de familles
+    plus éloignées reliées par un seul intermédiaire, dont le nom est montré avec un bouton
+    pour lui écrire ; « Invité par… » affiché sur chaque famille ; choix de refuser dans Mon
+    foyer, avec l’explication décidée. L’élargissement est toujours proposé au parent, jamais
+    automatique.
+ • Vérification : trois comptes de test, dont un hors rayon relié par un intermédiaire.
+
+Lot 17 · Tour de rôle (accord de saison) [23]
+ • Attendu : deux ou trois familles qui partagent le même trajet régulier s’accordent une
+    seule fois pour la saison (« je fais le mardi, tu fais le jeudi », ou une semaine sur deux).
+    Mooveee génère les trajets, rappelle à chacun ses jours, gère les exceptions (malade,
+    vacances, désistement via le lot 6) et montre un équilibre simple entre les familles de
+    l’accord. On peut proposer un tour de rôle directement après un trajet réussi : « Vous
+    faites ce trajet chaque semaine ? Organisez un tour de rôle. »
+ • Vérification : un accord à deux familles sur 10 semaines génère les bons trajets, et une
+    absence est remplacée sans renégocier tout l’accord.
+
+
+Améliorations issues des tests de l’étape 1 (25 décembre)
+Tests faits à deux comptes le 25 décembre au soir (compte principal et compte test). Ce qui
+fonctionne : un seul trajet par sens après modification d’une activité ; version 2 proposée
+automatiquement quand l’heure d’un trajet réservé change, l’ancien plan restant en vigueur
+jusqu’à l’accord ; suppression d’une activité réservée avec avertissement, trajet annulé et
+
+
+
+
+                                                                                               11 / 15
+famille prévenue (« votre besoin reste ouvert ») ; heures justes ; plus de doublons ; plus de «
+hub » à l’écran ; publication refusée sans point de rendez-vous ni commune ; rehausseur
+visible du conducteur ; double demande empêchée ; rien à déclarer avant le jour J ;
+confirmation demandée au-delà de 15 minutes d’avance ; Mooves symétriques (+30 / −30)
+crédités au dépôt et non à la réservation ; blocage : offres masquées des deux côtés,
+message bloqué, famille non prévenue, déblocage dans Mon foyer ; suspension des trajets
+disponible. À corriger ou améliorer, à intégrer à l’étape 2 :
+
+ • Écran de connexion : il met le code d’accès en premier (« ex. ben-12345678 »). Pour le
+    pilote, le courriel doit être en grand et le code d’accès discret, voire caché, puisqu’il ne
+    sert qu’au compte test.
+ • « Domicile » proposé d’office : dans le formulaire de proposition, le point de prise en
+    charge est prérempli avec « Domicile » alors que le trajet a été publié avec « Parking du
+    club ». Il doit reprendre le point de rendez-vous publié ; « Domicile » ne doit jamais être
+    envoyé à une autre famille.
+ • Page non rafraîchie après « Proposer » : la proposition n’apparaît qu’après un
+    rechargement. Risque qu’un parent propose deux fois.
+ • Bandeau trompeur : à l’étape Proposition, le bandeau dit encore « Discussion ouverte.
+    Rien n’est réservé… ». Il doit dire « Une proposition vous attend : approuvez-la pour
+    réserver », avec le bouton juste dessous.
+ • Deux dates sur la même carte : « Version 1 · vendredi 25 décembre à 21:35 » (date de la
+    proposition) est confondu avec la date du trajet. Mettre la date du trajet en gros en tête
+    de carte, et la date de proposition en petit (« Proposée le … »).
+ • Avertir avant de modifier un trajet réservé : quand le conducteur change l’heure d’une
+    activité, un message doit le prévenir avant d’enregistrer : « Une famille a réservé ce trajet
+    : elle recevra une proposition avec le nouvel horaire. »
+ • Notifications trop étroites : le texte se coupe en lignes de deux ou trois mots à cause
+    de l’étiquette « Nouveau ». Mettre l’étiquette au-dessus ou en petit.
+ • « Chercher une place » sur l’accueil : ouvre la liste des cercles au lieu d’une recherche
+    pour ce trajet précis (déjà prévu au lot 2).
+ • Anciens trajets passés : ceux créés avant la correction des heures affichent encore une
+    heure de trop. Sans conséquence pour l’avenir ; à nettoyer si c’est simple.
+ • Calendrier sans couleurs : la vue Mois est une grille, mais elle n’affiche que « 2 trajets »
+    et un point. Il manque le vert, l’orange et le rouge du lot 11 pour voir d’un coup d’œil ce
+    qui reste à organiser.
+ • Réglages techniques au-dessus du calendrier : « 3 mois », « Générer les trajets » et « Je
+    passe par là » sont au même niveau que l’essentiel. Les trajets doivent se créer seuls à
+    l’ajout d’une activité ; ces boutons vont dans Mon foyer, ou disparaissent.
+
+
+
+
+                                                                                              12 / 15
+• Blocage : une notification passe encore : un message envoyé par la famille bloquée
+  n’apparaît pas dans la discussion, mais une notification « Nouveau message » arrive
+  quand même chez celle qui a bloqué. À couper.
+• Blocage : affichage perdu au rechargement : après rechargement, la demande affiche
+  de nouveau « Bloquer cette famille » alors que le blocage est actif (visible dans Mon
+  foyer). Afficher « Famille bloquée · débloquer dans Mon foyer ».
+• Blocage et trajet déjà réservé : la réservation est maintenue mais le message de
+  blocage n’en dit rien, et la famille bloquée croit pouvoir écrire. À trancher : garder les
+  échanges jusqu’au trajet, ou annuler le trajet proprement, et l’écrire dans la confirmation.
+• Pastille de la cloche : la notification « Trajet annulé » est bien créée mais la cloche
+  n’affiche pas de pastille ; le parent ne la voit pas.
+• Notification de modification trop vague : « Une modification (version 2) attend votre
+  accord » ; écrire « Stephane a changé l’heure de lundi : 12 h 05 au lieu de 11 h 35 », avec «
+  Ça me va » / « Ça ne me va pas ».
+• Cadre « Ce qui change » : il dit « Prise en charge, Note » ; il doit dire « Départ : 11 h 35 →
+  12 h 05 ». Le mot « version » ne parle à personne : le garder en petit dans l’historique.
+• Bouton « Demander une place » sur une offre déjà demandée ou réservée : il renvoie
+  bien à la demande existante, mais doit dire « Demande envoyée · voir » ou « Votre enfant
+  a déjà une place · voir ».
+• Statut de dépôt faux dans Demandes : la carte dit « Dépôt : en attente de confirmation
+  du conducteur » alors que le conducteur a déclaré la remise, et même après la
+  confirmation du parent.
+• « Domicile » dans la fiche du parent : la fiche du trajet affiche « Domicile → Hall
+  omnisports » chez la famille de l’enfant, alors que la prise en charge convenue est au
+  parking du club. Afficher le point de rendez-vous convenu.
+• Boutons de conducteur montrés au parent : la fiche du parent affiche « Je suis au
+  rendez-vous », « Arrivé à destination », « Quelqu’un est absent ». N’afficher que ce qui le
+  concerne.
+• Trois gestes pour le conducteur : « Je suis au rendez-vous », « J’ai pris l’enfant en
+  charge », « J’ai remis l’enfant », puis confirmation par la famille. Le lot 3 (dépôt unique)
+  remplace cela par un seul bouton ; d’ici là, rien à changer.
+• Suppression d’une activité dont le trajet est terminé : l’avertissement parle d’un «
+  trajet à venir » alors que le trajet est fait et la remise confirmée. Une suppression ne doit
+  jamais annuler un trajet terminé ni défaire les Mooves.
+• « Annoncer un retard » actif plusieurs jours avant le trajet, alors que les autres
+  déclarations sont grisées.
+
+
+
+
+                                                                                              13 / 15
+ • Échéance de réponse égale à l’heure du trajet : « À traiter avant le vendredi 25
+    décembre à 22:35 » pour un trajet à 22 h 35. L’échéance doit laisser le temps de
+    s’organiser (règle des 12 h ou 3 h avant).
+
+
+Règles communes à tous les lots
+ • Jamais le domicile. Ni adresse, ni code postal du conducteur, ni position en direct. Les
+    prénoms d’enfants restent cachés aux autres familles jusqu’à la réservation, et ne sont
+    jamais envoyés à un service extérieur (Google compris).
+ • Sécurité des données. Toute nouvelle table ou vue respecte le cloisonnement par foyer
+    et les règles d’accès par ligne ; chaque nouvelle règle est relue par une personne, car il
+    s’agit de déplacements d’enfants.
+ • Français partout, ton chaleureux, aucune erreur technique affichée aux parents.
+ • Simplicité. Le parent exprime un besoin ; l’application élargit la recherche pas à pas en
+    lui posant une question simple à chaque fois. Les mots « hub de chemin », « hub de
+    proximité » ou « macaron » n’apparaissent jamais à l’écran. Si un écran a besoin d’une
+    explication, c’est l’écran qu’il faut changer.
+ • Une touche agréable, sans compétition : petite animation quand un trajet est réservé
+    ou que l’enfant est déposé, messages chaleureux ; jamais de classement entre parents.
+ • Rien n’est automatique quand cela engage quelqu’un : élargir la recherche, contacter
+    une famille, publier un trajet, tout passe par l’accord du parent.
+ • Les trajets suivent leur activité : toute modification ou suppression met à jour les
+    trajets futurs non réservés et prévient les familles concernées s’il y a des réservations
+    (acquis de l’étape 1, à ne pas casser).
+ • Un commit par lot, avec une sauvegarde avant le premier, et un court compte rendu par
+    lot (ce qui a changé, ce qui reste) pour que Stéphane et Claude puissent tester.
+
+Ergonomie : la priorité absolue pour convaincre. Le pilote se gagne ou se perd dans les
+cinq premières minutes. Pour chaque écran :
+
+ • Toute action courante (demander, proposer, réserver, déclarer le dépôt) se fait en trois
+    appuis au plus, sans rien taper.
+ • Le jour J, tout se fait d’une main, avec de grands boutons, dans une voiture à l’arrêt ;
+    aucun formulaire.
+ • Des valeurs par défaut partout : le parent ne règle quelque chose que s’il le veut (écart
+    horaire, détour, rayon, notifications).
+ • Une seule action principale par écran, mise en évidence ; les réglages sont rangés dans
+    Mon foyer.
+ • Des phrases courtes, chaleureuses, sans jargon ; jamais « hub », « macaron » ni message
+    technique.
+
+
+                                                                                              14 / 15
+ • Chaque lot est vérifié avec cette grille avant d’être considéré comme terminé. Avant le
+    pilote, 3 à 5 parents qui ne connaissent pas l’application la testent sur une mission réelle,
+    sans explication ; on corrige là où ils hésitent.
+
+
+Ce qui reste pour plus tard
+ • Macaron graphique et carte à zones arrondies : le tri simple du lot 11 suffit pour le
+    pilote.
+ • Mode vocal réel, avec protection des prénoms par une IA maîtrisée par Mooveee : seul
+    le bouton « Bientôt » est prévu.
+ • Vacances scolaires selon le réseau de l’école (Fédération Wallonie-Bruxelles ou
+    Flandre) : en attendant, le parent suspend lui-même ses trajets.
+ • Règle de contrepartie (défraiement plafonné au taux kilométrique, à valider
+    fiscalement) et nouvelle version du Pacte de cercle.
+ • Vérification des cercles « École » et « Club », et tableau de bord pour les communes.
+ • Liaison avec l’agenda personnel des parents (un trajet attribué s’ajoute à leur
+    calendrier).
+
+Idée notée pour plus tard : quand deux parents écrivent dans la discussion « c’est Mamie
+Josée qui reçoit l’enfant », Mooveee pourrait remplir la proposition tout seul, le parent
+n’ayant plus qu’à confirmer. Cela demande la même IA maîtrisée par Mooveee que le mode
+vocal.
+
+
+
+
+                                                                                             15 / 15
+
