@@ -47,7 +47,7 @@ import type { PlaceValue } from '@/components/PlaceField'
 import type { WallClock } from '@/lib/trips'
 import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
-import { pointParDefaut } from '@/lib/rendezvous'
+import { lieuSansDomicile, pointParDefaut } from '@/lib/rendezvous'
 
 type TripStatus = Database['public']['Enums']['trip_status']
 type TripDirection = Database['public']['Enums']['trip_direction']
@@ -177,18 +177,11 @@ function SemainePage() {
   const [nbHubsEnAttente, setNbHubsEnAttente] = useState(0)
   const [nbActivites, setNbActivites] = useState(0)
   const [nbTrajetsTotal, setNbTrajetsTotal] = useState(0)
-  const [nbDemandesRecues, setNbDemandesRecues] = useState(0)
   // Demandes encore sans réponse, par trajet : sert à distinguer
   // « aide demandée » de « en attente d'accord » (porteur, 30/10).
   const [demandesParTrajet, setDemandesParTrajet] = useState<
     Map<string, number>
   >(new Map())
-  const [trajetACouvrir, setTrajetACouvrir] = useState<{
-    id: string
-    scheduled_at: string
-    direction: TripDirection
-    label: string | null
-  } | null>(null)
   // Vue Jour / Semaine / Mois (porteur, 03/11) et jour d'ancrage, en
   // heure murale bruxelloise. La semaine reste la vue par défaut.
   const today = toBrusselsWallClock(new Date())
@@ -238,9 +231,7 @@ function SemainePage() {
       hubsPendingResult,
       activitiesCountResult,
       tripsCountResult,
-      requestsCountResult,
       demandesParTrajetResult,
-      aCouvrirResult,
     ] = await Promise.all([
       supabase
         .from('children')
@@ -290,35 +281,11 @@ function SemainePage() {
         .from('trips')
         .select('id', { count: 'exact', head: true })
         .eq('household_id', membership.household_id),
-      // Demandes REÇUES : celles posées sur les trajets de mon foyer.
-      // Sans la jointure, le compte inclurait mes propres demandes
-      // envoyées, et l'accueil annoncerait qu'une autre famille cherche
-      // une place alors que c'est moi qui attends une réponse.
-      supabase
-        .from('trip_requests')
-        .select('id, trips!inner(household_id)', {
-          count: 'exact',
-          head: true,
-        })
-        .eq('trips.household_id', membership.household_id)
-        .eq('status', 'en_attente'),
-      // Prochain trajet du foyer encore sans conducteur : c'est la
-      // carte « retour à organiser » de l'accueil.
       supabase
         .from('trip_requests')
         .select('trip_id, trips!inner(household_id)')
         .eq('trips.household_id', membership.household_id)
         .eq('status', 'en_attente'),
-      supabase
-        .from('trips')
-        .select('id, scheduled_at, direction, activities(label)')
-        .eq('household_id', membership.household_id)
-        .is('driver_id', null)
-        .neq('status', 'annule')
-        .gte('scheduled_at', new Date().toISOString())
-        .order('scheduled_at')
-        .limit(1)
-        .maybeSingle(),
     ])
 
     const firstError =
@@ -347,22 +314,11 @@ function SemainePage() {
     setNbHubsEnAttente(hubsPendingResult.count ?? 0)
     setNbActivites(activitiesCountResult.count ?? 0)
     setNbTrajetsTotal(tripsCountResult.count ?? 0)
-    setNbDemandesRecues(requestsCountResult.count ?? 0)
     const parTrajet = new Map<string, number>()
     for (const r of demandesParTrajetResult.data ?? []) {
       parTrajet.set(r.trip_id, (parTrajet.get(r.trip_id) ?? 0) + 1)
     }
     setDemandesParTrajet(parTrajet)
-    setTrajetACouvrir(
-      aCouvrirResult.data
-        ? {
-            id: aCouvrirResult.data.id,
-            scheduled_at: aCouvrirResult.data.scheduled_at,
-            direction: aCouvrirResult.data.direction,
-            label: aCouvrirResult.data.activities?.label ?? null,
-          }
-        : null,
-    )
     setLoading(false)
     // weekStart et weekEnd dérivent de vue et ancre.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -448,9 +404,6 @@ function SemainePage() {
       userId={userId}
       householdId={householdId}
       etatParcours={etatParcours}
-      prenom={profile?.first_name ?? null}
-      nbDemandesRecues={nbDemandesRecues}
-      trajetACouvrir={trajetACouvrir}
       demandesParTrajet={demandesParTrajet}
       childrenList={childrenList}
       members={members}
@@ -662,9 +615,6 @@ function WeekScreen({
   userId,
   householdId,
   etatParcours,
-  prenom,
-  nbDemandesRecues,
-  trajetACouvrir,
   demandesParTrajet,
   childrenList,
   members,
@@ -686,14 +636,6 @@ function WeekScreen({
   userId: string | null
   householdId: string
   etatParcours: EtatParcours
-  prenom: string | null
-  nbDemandesRecues: number
-  trajetACouvrir: {
-    id: string
-    scheduled_at: string
-    direction: TripDirection
-    label: string | null
-  } | null
   demandesParTrajet: Map<string, number>
   childrenList: Array<ChildOption>
   members: Array<Member>
@@ -794,12 +736,10 @@ function WeekScreen({
     <main className="min-h-screen px-4 py-6">
       <div className="mx-auto w-full max-w-5xl space-y-5">
         <InvitationVisite dejaActif={trips.length > 0} />
-        <Accompagnement
-          etat={etatParcours}
-          prenom={prenom}
-          nbDemandesRecues={nbDemandesRecues}
-          trajetACouvrir={trajetACouvrir}
-        />
+        {/* Tests du 26/12 : le calendrier ne répète plus le bloc de
+            l'accueil. Seul le guide de configuration reste, tant qu'elle
+            n'est pas finie. */}
+        <Accompagnement etat={etatParcours} />
 
         <div className="space-y-4">
           <TitreEcran
@@ -1018,9 +958,18 @@ function WeekScreen({
                                   : ''}
                               </p>
                               <p className="mt-0.5 truncate text-xs text-gray-500">
-                                {trip.origin_label ?? 'Départ'} →{' '}
-                                {trip.destination_label ??
-                                  trip.activities?.label ??
+                                {lieuSansDomicile(
+                                  trip.origin_label,
+                                  null,
+                                  trip.departure_zone,
+                                ) || 'Départ'}{' '}
+                                →{' '}
+                                {lieuSansDomicile(
+                                  trip.destination_label,
+                                  null,
+                                  trip.departure_zone,
+                                ) ||
+                                  trip.activities?.label ||
                                   'Arrivée'}
                               </p>
                               <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -1528,7 +1477,12 @@ function TripDetail({
               </p>
             )}
             <p className="text-sm text-gray-500">
-              {trip.origin_label} → {trip.destination_label}
+              {lieuSansDomicile(trip.origin_label, null, trip.departure_zone)} →{' '}
+              {lieuSansDomicile(
+                trip.destination_label,
+                null,
+                trip.departure_zone,
+              )}
             </p>
           </div>
           <button

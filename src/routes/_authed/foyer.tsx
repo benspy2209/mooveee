@@ -5,6 +5,7 @@ import {
   Check,
   CalendarHeart,
   Eye,
+  HeartHandshake,
   Home,
   LogOut,
   Mail,
@@ -400,6 +401,17 @@ function HouseholdScreen({
               teinte="peche"
               titre="Les activités"
               sousTitre="Foot, musique, école… et leurs trajets"
+            />
+          </li>
+          {/* Quatre onglets (dossier étape 2) : l'équilibre d'entraide
+              est rangé ici, visible par la famille seule. */}
+          <li>
+            <LigneLien
+              to="/equilibre"
+              icone={HeartHandshake}
+              teinte="soleil"
+              titre="Équilibre d’entraide"
+              sousTitre="Aide apportée et aide reçue, visible par vous seuls"
             />
           </li>
         </ul>

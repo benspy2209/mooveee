@@ -1,27 +1,20 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import {
-  CalendarDays,
-  CalendarHeart,
-  CarFront,
-  CircleAlert,
-  CircleCheck,
-  Heart,
-  Plus,
-} from 'lucide-react'
+import { HandHeart, Heart, Inbox, Plus, Search } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
-import { prochaineActivite } from '@/lib/accueil'
+import { ceQuiVousAttend } from '@/lib/accueil'
+import type { CeQuiVousAttend, DemandeAttente } from '@/lib/accueil'
 import { LIBELLE_STATUT, statutTrajet } from '@/lib/parcours'
-import type { StatutTrajet } from '@/lib/parcours'
 import { messageErreur } from '@/lib/erreurs'
+import { CarteVedette, LigneLien } from '@/components/ui-mooveee'
 
-// Accueil « piste C » (brief de Stéphane, 14/12/2026). L'écran part de
-// la prochaine activité connue ; l'aller et le retour restent deux
-// trajets distincts, chacun avec son statut et ses deux actions.
+// Accueil « Que voulez-vous faire ? » (dossier étape 2, décision 2 ;
+// complément du 25/12, point 4 ; planches V5 01 et 28) : un bonjour,
+// UNE carte « Ce qui vous attend » avec un seul bouton, les deux
+// grandes tuiles, et les demandes avec leur pastille. Rien d'autre.
 // Une proposition n'est jamais présentée comme confirmée : seul un
 // conducteur engagé donne « Confirmé » (statutTrajet).
-// L'ancien atterrissage (/foyer, /semaine) reste accessible tel quel.
 
 export const Route = createFileRoute('/_authed/accueil')({
   component: AccueilPage,
@@ -38,8 +31,6 @@ interface Trajet {
   activities: { label: string } | null
   trip_children: Array<{ child_id: string }>
 }
-
-const OK: ReadonlyArray<StatutTrajet> = ['confirme', 'je_conduis']
 
 function heure(iso: string): string {
   return new Date(iso).toLocaleTimeString('fr-BE', {
@@ -58,25 +49,21 @@ function jourLong(iso: string): string {
   })
 }
 
-function jourISO(iso: string): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Brussels',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(iso))
+function quand(iso: string): string {
+  const j = jourLong(iso)
+  return `${j.charAt(0).toUpperCase()}${j.slice(1)} · ${heure(iso)}`
 }
+
+const sensDe = (d: 'aller' | 'retour') => (d === 'aller' ? 'aller' : 'retour')
 
 function AccueilPage() {
   const { user, profile } = useAuth()
   const userId = user?.id ?? null
   const [chargement, setChargement] = useState(true)
   const [erreur, setErreur] = useState<string | null>(null)
-  const [trajets, setTrajets] = useState<Array<Trajet>>([])
-  const [enfants, setEnfants] = useState<Map<string, string>>(new Map())
-  const [membres, setMembres] = useState<Array<string>>([])
-  const [enAttente, setEnAttente] = useState<Map<string, number>>(new Map())
   const [aDesActivites, setADesActivites] = useState(false)
+  const [attente, setAttente] = useState<CeQuiVousAttend>({ type: 'rien' })
+  const [nbDemandes, setNbDemandes] = useState(0)
 
   const charger = useCallback(async () => {
     if (!userId) return
@@ -92,21 +79,22 @@ function AccueilPage() {
       setChargement(false)
       return
     }
+    const monFoyer = foyer.household_id
 
-    // Fenêtre : depuis le début de la journée (activité en cours) jusqu'à
-    // 60 jours. Au-delà, l'accueil renvoie au calendrier.
+    // Fenêtre : depuis le début de la journée (trajet en cours) jusqu'à
+    // 60 jours. Au-delà, le calendrier prend le relais.
     const debut = new Date()
     debut.setHours(0, 0, 0, 0)
     const fin = new Date(Date.now() + 60 * 86_400_000)
 
-    const [trajetsRes, enfantsRes, membresRes, activitesRes] =
+    const [trajetsRes, membresRes, activitesRes, envoyeesRes, recuesRes] =
       await Promise.all([
         supabase
           .from('trips')
           .select(
             'id, activity_id, direction, scheduled_at, status, driver_id, published_to_hub, activities(label), trip_children(child_id)',
           )
-          .eq('household_id', foyer.household_id)
+          .eq('household_id', monFoyer)
           .not('activity_id', 'is', null)
           .neq('status', 'annule')
           .gte('scheduled_at', debut.toISOString())
@@ -114,24 +102,36 @@ function AccueilPage() {
           .order('scheduled_at')
           .limit(200),
         supabase
-          .from('children')
-          .select('id, first_name')
-          .eq('household_id', foyer.household_id),
-        supabase
           .from('household_members')
           .select('user_id')
-          .eq('household_id', foyer.household_id),
+          .eq('household_id', monFoyer),
         supabase
           .from('activities')
           .select('id', { count: 'exact', head: true })
-          .eq('household_id', foyer.household_id),
+          .eq('household_id', monFoyer),
+        // Mes demandes en discussion : une proposition peut attendre
+        // mon accord.
+        supabase
+          .from('trip_requests')
+          .select('id, trip_id, status')
+          .eq('requester_household_id', monFoyer)
+          .eq('status', 'en_discussion'),
+        // Demandes posées sur les trajets de mon foyer.
+        supabase
+          .from('trip_requests')
+          .select(
+            'id, trip_id, status, trips!inner(household_id, scheduled_at, direction, activities(label))',
+          )
+          .eq('trips.household_id', monFoyer)
+          .in('status', ['en_attente', 'en_discussion']),
       ])
 
     const premiereErreur =
       trajetsRes.error ??
-      enfantsRes.error ??
       membresRes.error ??
-      activitesRes.error
+      activitesRes.error ??
+      envoyeesRes.error ??
+      recuesRes.error
     if (premiereErreur) {
       setErreur(messageErreur(premiereErreur))
       setChargement(false)
@@ -139,53 +139,141 @@ function AccueilPage() {
     }
 
     const liste = (trajetsRes.data ?? []) as Array<Trajet>
-    setTrajets(liste)
-    setEnfants(
-      new Map((enfantsRes.data ?? []).map((c) => [c.id, c.first_name])),
-    )
-    setMembres((membresRes.data ?? []).map((m) => m.user_id))
+    const membres = (membresRes.data ?? []).map((m) => m.user_id)
+    const recues = recuesRes.data ?? []
+    const envoyees = envoyeesRes.data ?? []
     setADesActivites((activitesRes.count ?? 0) > 0)
 
-    // Demandes de place encore sans réponse définitive sur ces trajets.
-    const ids = liste.map((t) => t.id)
-    if (ids.length > 0) {
-      const { data: demandes } = await supabase
-        .from('trip_requests')
-        .select('trip_id')
-        .in('trip_id', ids)
-        .in('status', ['en_attente', 'en_discussion'])
-      const parTrajet = new Map<string, number>()
-      for (const d of demandes ?? []) {
-        parTrajet.set(d.trip_id, (parTrajet.get(d.trip_id) ?? 0) + 1)
-      }
-      setEnAttente(parTrajet)
-    } else {
-      setEnAttente(new Map())
+    // Demandes encore sans réponse définitive, par trajet du foyer :
+    // distingue « aide demandée » de « en attente d'accord ».
+    const parTrajet = new Map<string, number>()
+    for (const d of recues) {
+      parTrajet.set(d.trip_id, (parTrajet.get(d.trip_id) ?? 0) + 1)
     }
+
+    // Une proposition attend mon accord : dernière version non refusée,
+    // pas encore approuvée par mon foyer (même règle que Demandes).
+    const enDiscussion = [
+      ...envoyees.map((r) => r.id),
+      ...recues.filter((r) => r.status === 'en_discussion').map((r) => r.id),
+    ]
+    const aMoi = new Set<string>()
+    if (enDiscussion.length > 0) {
+      const { data: props } = await supabase
+        .from('trip_request_proposals')
+        .select('id, request_id, version, rejected_at')
+        .in('request_id', enDiscussion)
+      const derniere = new Map<string, { id: string; version: number }>()
+      for (const p of props ?? []) {
+        if (p.rejected_at) continue
+        const d = derniere.get(p.request_id)
+        if (!d || p.version > d.version) derniere.set(p.request_id, p)
+      }
+      const ids = [...derniere.values()].map((p) => p.id)
+      if (ids.length > 0) {
+        const { data: accords } = await supabase
+          .from('trip_request_approvals')
+          .select('proposal_id, household_id')
+          .in('proposal_id', ids)
+        const approuvees = new Set(
+          (accords ?? [])
+            .filter((a) => a.household_id === monFoyer)
+            .map((a) => a.proposal_id),
+        )
+        derniere.forEach((p, requestId) => {
+          if (!approuvees.has(p.id)) aMoi.add(requestId)
+        })
+      }
+    }
+
+    // Heure et libellé des trajets demandés par mon foyer : vue filtrée
+    // du cercle uniquement (jamais de select direct sur trips).
+    const envoyeesAMoi = envoyees.filter((r) => aMoi.has(r.id))
+    const infosEnvoyees = new Map<
+      string,
+      { scheduled_at: string; direction: 'aller' | 'retour' }
+    >()
+    if (envoyeesAMoi.length > 0) {
+      const { data: vues } = await supabase
+        .from('hub_trips_view')
+        .select('id, scheduled_at, direction')
+        .in(
+          'id',
+          envoyeesAMoi.map((r) => r.trip_id),
+        )
+      for (const v of vues ?? []) {
+        if (v.id && v.scheduled_at && v.direction) {
+          infosEnvoyees.set(v.id, {
+            scheduled_at: v.scheduled_at,
+            direction: v.direction,
+          })
+        }
+      }
+    }
+
+    const aApprouver: Array<DemandeAttente> = [
+      ...envoyeesAMoi.flatMap((r) => {
+        const info = infosEnvoyees.get(r.trip_id)
+        return info
+          ? [
+              {
+                requestId: r.id,
+                scheduled_at: info.scheduled_at,
+                libelle: `Trajet ${sensDe(info.direction)}`,
+              },
+            ]
+          : []
+      }),
+      ...recues
+        .filter((r) => aMoi.has(r.id))
+        .map((r) => ({
+          requestId: r.id,
+          scheduled_at: r.trips.scheduled_at,
+          libelle: `${r.trips.activities?.label ?? 'Trajet'}, ${sensDe(r.trips.direction)}`,
+        })),
+    ]
+    const nouvelles: Array<DemandeAttente> = recues
+      .filter((r) => r.status === 'en_attente')
+      .map((r) => ({
+        requestId: r.id,
+        scheduled_at: r.trips.scheduled_at,
+        libelle: `${r.trips.activities?.label ?? 'Trajet'}, ${sensDe(r.trips.direction)}`,
+      }))
+
+    const maintenant = new Date()
+    const aVenir = (iso: string) =>
+      new Date(iso).getTime() > maintenant.getTime()
+    setNbDemandes(
+      [...aApprouver, ...nouvelles].filter((d) => aVenir(d.scheduled_at))
+        .length,
+    )
+    setAttente(
+      ceQuiVousAttend({
+        aApprouver,
+        recues: nouvelles,
+        trajets: liste.map((t) => ({
+          id: t.id,
+          scheduled_at: t.scheduled_at,
+          direction: t.direction,
+          libelle: t.activities?.label ?? 'Trajet',
+          statut: statutTrajet({
+            annule: t.status === 'annule',
+            conducteurId: t.driver_id,
+            mesUserIds: membres,
+            publieAuHub: t.published_to_hub,
+            demandesEnAttente: parTrajet.get(t.id) ?? 0,
+            scheduledAt: t.scheduled_at,
+          }),
+        })),
+        maintenant,
+      }),
+    )
     setChargement(false)
   }, [userId])
 
   useEffect(() => {
     void charger()
   }, [charger])
-
-  const prochaine = prochaineActivite(trajets, new Date())
-  const reference = prochaine?.aller ?? prochaine?.retour ?? null
-  const prenoms = reference
-    ? reference.trip_children
-        .map((c) => enfants.get(c.child_id))
-        .filter((p): p is string => Boolean(p))
-    : []
-
-  const statutDe = (t: Trajet): StatutTrajet =>
-    statutTrajet({
-      annule: t.status === 'annule',
-      conducteurId: t.driver_id,
-      mesUserIds: membres,
-      publieAuHub: t.published_to_hub,
-      demandesEnAttente: enAttente.get(t.id) ?? 0,
-      scheduledAt: t.scheduled_at,
-    })
 
   return (
     <main className="min-h-screen px-4 py-8">
@@ -207,164 +295,164 @@ function AccueilPage() {
 
         {chargement ? (
           <p className="text-sm text-gray-500">Chargement…</p>
-        ) : prochaine && reference ? (
-          <section
-            aria-labelledby="prochaine-activite"
-            className="island-shell relative mt-3 rounded-3xl p-5 pt-7"
-          >
-            {/* Étiquette posée sur le bord, comme dans les maquettes. */}
-            <p
-              id="prochaine-activite"
-              className="absolute -top-3.5 left-5 rounded-full bg-[#fbe3a0] px-3.5 py-1 text-sm font-semibold text-[var(--forest)]"
-            >
-              Prochaine activité
-            </p>
-            <div className="flex items-center gap-4">
-              <span
-                aria-hidden
-                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[var(--peche)] text-[#e0603f]"
-              >
-                <CalendarHeart className="h-8 w-8" strokeWidth={1.8} />
-              </span>
-              <div className="border-l-2 border-[var(--bordure)] pl-4">
-                <p className="text-xl font-bold text-gray-900">
-                  {prenoms.length > 0 ? `${prenoms.join(' et ')} · ` : ''}
-                  {reference.activities?.label ?? 'Activité'}
-                </p>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-gray-600">
-                  <CalendarDays aria-hidden className="h-4 w-4" />
-                  <span className="first-letter:uppercase">
-                    {jourLong(reference.scheduled_at)}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            <ul className="mt-4 space-y-3">
-              {(['aller', 'retour'] as const).map((sens) => {
-                const t = prochaine[sens]
-                if (!t) return null
-                const statut = statutDe(t)
-                const regle = OK.includes(statut)
-                return (
-                  <li
-                    key={t.id}
-                    className="rounded-2xl border border-gray-200 p-4"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm font-semibold text-gray-900">
-                        {sens === 'aller' ? 'Aller' : 'Retour'} ·{' '}
-                        {heure(t.scheduled_at)}
-                      </p>
-                      <p
-                        className={`flex items-center gap-1 text-sm ${regle ? 'text-teal-800' : 'text-amber-800'}`}
-                      >
-                        {regle ? (
-                          <CircleCheck aria-hidden className="h-4 w-4" />
-                        ) : (
-                          <CircleAlert aria-hidden className="h-4 w-4" />
-                        )}
-                        {LIBELLE_STATUT[statut]}
-                      </p>
-                    </div>
-                    {statut === 'a_organiser' && (
-                      <div className="mt-3 grid grid-cols-2 gap-2">
-                        <Link
-                          to="/hubs"
-                          aria-label={`Chercher une place pour ${sens === 'aller' ? 'l’aller' : 'le retour'}`}
-                          className="btn-lagoon px-3 py-2.5 text-center text-sm"
-                        >
-                          Chercher
-                        </Link>
-                        <Link
-                          to="/semaine"
-                          search={{
-                            trajet: t.id,
-                            jour: jourISO(t.scheduled_at),
-                          }}
-                          aria-label={`Proposer une place pour ${sens === 'aller' ? 'l’aller' : 'le retour'}`}
-                          className="btn-ghost px-3 py-2.5 text-center text-sm"
-                        >
-                          Proposer
-                        </Link>
-                      </div>
-                    )}
-                    {statut === 'attente_accord' && (
-                      <Link
-                        to="/demandes"
-                        className="mt-2 inline-block text-sm underline"
-                      >
-                        Voir la réponse attendue
-                      </Link>
-                    )}
-                    {(statut === 'je_conduis' || statut === 'confirme') && (
-                      <Link
-                        to="/trajet/$id"
-                        params={{ id: t.id }}
-                        className="mt-2 inline-block text-sm underline"
-                      >
-                        Ouvrir la fiche du trajet
-                      </Link>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-        ) : (
-          <section className="island-shell rounded-3xl p-5">
-            <p className="text-base font-semibold text-gray-900">
-              {aDesActivites
-                ? 'Aucun trajet prévu dans les prochaines semaines.'
-                : 'Commencez par l’activité de votre enfant.'}
+        ) : !aDesActivites ? (
+          <CarteVedette etiquette="Pour commencer" teinteEtiquette="menthe">
+            <p className="text-lg font-bold text-gray-900">
+              Ajoutez l’activité de votre enfant.
             </p>
             <p className="mt-1 text-sm text-gray-600">
-              {aDesActivites
-                ? 'Créez les trajets depuis le calendrier, ou ajoutez une activité.'
-                : 'Mooveee prépare ensuite l’aller et le retour pour vous.'}
+              Mooveee prépare ensuite l’aller et le retour pour vous.
             </p>
             <Link
               to="/activites"
-              className="mt-4 flex items-center justify-center gap-2 btn-lagoon px-4 py-2.5 text-sm font-semibold"
+              className="mt-4 flex items-center justify-center gap-2 btn-lagoon px-4 py-3 text-base font-semibold"
             >
-              <Plus aria-hidden className="h-4 w-4" />
+              <Plus aria-hidden className="h-5 w-5" />
               Ajouter une activité
             </Link>
-          </section>
+          </CarteVedette>
+        ) : (
+          <CarteAttente attente={attente} />
         )}
 
-        {/* Les actions principales restent disponibles sans activité
-            préenregistrée (brief, dernier point du parcours). */}
-        <nav aria-label="Actions principales" className="space-y-3">
+        {/* Les deux grandes tuiles (dossier étape 2, décision 2). */}
+        <nav aria-label="Que voulez-vous faire ?" className="grid gap-3">
           <Link
             to="/hubs"
-            className="flex items-center justify-between rounded-2xl btn-lagoon px-5 py-4 text-base font-semibold"
+            className="flex items-center gap-4 rounded-3xl btn-lagoon px-5 py-5 no-underline"
           >
-            <span className="flex items-center gap-3">
-              <CarFront aria-hidden className="h-6 w-6" />
-              Trouver une place
+            <Search aria-hidden className="h-8 w-8 shrink-0" />
+            <span>
+              <span className="block text-lg font-bold">
+                J’ai besoin d’un trajet
+              </span>
+              <span className="block text-sm opacity-90">
+                Pour un enfant du foyer
+              </span>
             </span>
-            <span aria-hidden>→</span>
           </Link>
           <Link
             to="/semaine"
-            className="flex items-center justify-between rounded-2xl btn-ghost px-5 py-4 text-base font-semibold"
+            className="flex items-center gap-4 rounded-3xl btn-ghost px-5 py-5 no-underline"
           >
-            <span className="flex items-center gap-3">
-              <CarFront aria-hidden className="h-6 w-6" />
-              Proposer une place
+            <HandHeart aria-hidden className="h-8 w-8 shrink-0" />
+            <span>
+              <span className="block text-lg font-bold">
+                Je peux emmener un enfant
+              </span>
+              <span className="block text-sm text-gray-600">
+                Proposer une place
+              </span>
             </span>
-            <span aria-hidden>→</span>
-          </Link>
-          <Link
-            to="/semaine"
-            className="flex items-center justify-center gap-2 py-2 text-sm font-medium text-gray-700 underline"
-          >
-            <CalendarDays aria-hidden className="h-4 w-4" />
-            Voir le calendrier
           </Link>
         </nav>
+
+        {/* Demandes : sur l'accueil, avec une pastille (quatre onglets). */}
+        <LigneLien
+          to="/demandes"
+          icone={Inbox}
+          teinte="menthe"
+          actif={nbDemandes > 0}
+          titre="Demandes"
+          sousTitre={
+            nbDemandes === 0
+              ? 'Rien n’attend votre réponse'
+              : nbDemandes === 1
+                ? 'Une demande attend votre réponse'
+                : `${nbDemandes} demandes attendent votre réponse`
+          }
+          droite={
+            nbDemandes > 0 ? (
+              <span
+                aria-hidden
+                className="min-w-6 rounded-full bg-red-600 px-2 text-center text-xs font-bold leading-6 text-white"
+              >
+                {nbDemandes > 9 ? '9+' : nbDemandes}
+              </span>
+            ) : undefined
+          }
+        />
       </div>
     </main>
+  )
+}
+
+// Une seule carte, un seul bouton : ce que le parent doit faire
+// maintenant, dit en clair (« À vous d'approuver », « Rien à faire »).
+function CarteAttente({ attente }: { attente: CeQuiVousAttend }) {
+  if (attente.type === 'a_approuver' || attente.type === 'demande_recue') {
+    const d = attente.demande
+    return (
+      <CarteVedette
+        etiquette={
+          attente.type === 'a_approuver'
+            ? 'À vous d’approuver'
+            : 'Une famille demande une place'
+        }
+        teinteEtiquette="peche"
+      >
+        <p className="text-xl font-bold text-gray-900">
+          {quand(d.scheduled_at)}
+        </p>
+        <p className="mt-1 text-sm text-gray-600">{d.libelle}</p>
+        <Link
+          to="/demande/$id"
+          params={{ id: d.requestId }}
+          className="mt-4 block btn-lagoon px-4 py-3 text-center text-base font-semibold"
+        >
+          {attente.type === 'a_approuver' ? 'Voir et approuver' : 'Répondre'}
+        </Link>
+      </CarteVedette>
+    )
+  }
+
+  if (attente.type === 'aujourdhui') {
+    const t = attente.trajet
+    return (
+      <CarteVedette etiquette="Aujourd’hui" teinteEtiquette="menthe">
+        <p className="text-xl font-bold text-gray-900">
+          {t.libelle}, {sensDe(t.direction)} · {heure(t.scheduled_at)}
+        </p>
+        <p className="mt-1 text-sm text-gray-600">{LIBELLE_STATUT[t.statut]}</p>
+        <Link
+          to="/trajet/$id"
+          params={{ id: t.id }}
+          className="mt-4 block btn-lagoon px-4 py-3 text-center text-base font-semibold"
+        >
+          Ouvrir le trajet
+        </Link>
+      </CarteVedette>
+    )
+  }
+
+  if (attente.type === 'a_organiser') {
+    const t = attente.trajet
+    return (
+      <CarteVedette
+        etiquette="Prochain trajet à organiser"
+        teinteEtiquette="soleil"
+      >
+        <p className="text-xl font-bold text-gray-900">
+          {quand(t.scheduled_at)}
+        </p>
+        <p className="mt-1 text-sm text-gray-600">
+          {t.libelle}, {sensDe(t.direction)}
+        </p>
+        <Link
+          to="/hubs"
+          className="mt-4 block btn-lagoon px-4 py-3 text-center text-base font-semibold"
+        >
+          Chercher une place
+        </Link>
+      </CarteVedette>
+    )
+  }
+
+  return (
+    <CarteVedette etiquette="Rien à faire" teinteEtiquette="menthe">
+      <p className="text-lg font-bold text-gray-900">
+        Vos prochains trajets sont organisés.
+      </p>
+    </CarteVedette>
   )
 }

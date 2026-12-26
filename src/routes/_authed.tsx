@@ -5,13 +5,14 @@ import {
   createFileRoute,
   useLocation,
   useNavigate,
+  useRouter,
 } from '@tanstack/react-router'
 import {
+  ArrowLeft,
   Bell,
   CalendarDays,
-  HeartHandshake,
+  CircleUserRound,
   House,
-  Inbox,
   UsersRound,
 } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
@@ -30,20 +31,95 @@ import type { TripReminder } from '@/lib/concierge'
 import { appliquerReglages, lireReglages } from '@/lib/affichage'
 import { lireApercuInvitation } from '@/lib/apercuInvitation'
 import type { ApercuInvitation } from '@/lib/apercuInvitation'
+import {
+  afficherFlecheRetour,
+  doitRevenirAccueil,
+  ongletActif,
+} from '@/lib/navigation'
+import type { Onglet } from '@/lib/navigation'
 
 export const Route = createFileRoute('/_authed')({
   component: AuthedLayout,
 })
 
-// Enfants et Activités se rejoignent depuis Mon foyer : la barre reste
-// à cinq entrées, le standard mobile.
-const TAB_ITEMS = [
-  { to: '/semaine', label: 'Calendrier', icon: CalendarDays },
-  { to: '/demandes', label: 'Demandes', icon: Inbox },
-  { to: '/hubs', label: 'Mes cercles', icon: UsersRound },
-  { to: '/equilibre', label: 'Équilibre', icon: HeartHandshake },
-  { to: '/foyer', label: 'Foyer', icon: House },
-] as const
+// Quatre onglets (dossier étape 2, décision 2 ; complément du 25/12) :
+// l'accueil en premier. Demandes passe sur l'accueil avec une pastille,
+// l'équilibre d'entraide, les enfants et les activités dans Mon foyer.
+const TAB_ITEMS: ReadonlyArray<{
+  to: '/accueil' | '/semaine' | '/hubs' | '/foyer'
+  onglet: Onglet
+  label: string
+  icon: typeof House
+}> = [
+  { to: '/accueil', onglet: 'accueil', label: 'Accueil', icon: House },
+  {
+    to: '/semaine',
+    onglet: 'calendrier',
+    label: 'Calendrier',
+    icon: CalendarDays,
+  },
+  { to: '/hubs', onglet: 'cercles', label: 'Mes cercles', icon: UsersRound },
+  { to: '/foyer', onglet: 'foyer', label: 'Mon foyer', icon: CircleUserRound },
+]
+
+// Bouton retour du téléphone (complément du 25/12, point 2) : ouverte
+// directement sur un autre écran (lien partagé, notification, app
+// rouverte), l'app n'avait aucun écran derrière elle, et le retour la
+// fermait. On glisse l'accueil dessous, une seule fois par chargement :
+// retour = écran précédent, puis l'accueil, et l'app ne se ferme que
+// depuis l'accueil.
+let accueilGlisseDessous = false
+
+function GardeRetour({ pathname }: { pathname: string }) {
+  const router = useRouter()
+  useEffect(() => {
+    if (accueilGlisseDessous) return
+    accueilGlisseDessous = true
+    if (pathname === '/accueil' || pathname === '/bienvenue') return
+    if (router.history.canGoBack()) return
+    const { href } = router.history.location
+    // flush entre les deux : sans lui, le routeur fusionne les deux
+    // écritures en une seule et l'accueil n'est jamais posé dessous.
+    router.history.replace('/accueil')
+    router.history.flush()
+    router.history.push(href)
+  }, [pathname, router])
+  return null
+}
+
+// Rouvrir l'app installée après une longue absence ramène à l'accueil
+// (complément du 25/12, point 1). Le démarrage à froid y mène déjà
+// (start_url → / → /accueil).
+function RetourAccueilAuReveil({ pathname }: { pathname: string }) {
+  const navigate = useNavigate()
+  const cacheDepuis = useRef<number | null>(null)
+  useEffect(() => {
+    const surChangement = () => {
+      if (document.visibilityState === 'hidden') {
+        cacheDepuis.current = Date.now()
+        return
+      }
+      const depuis = cacheDepuis.current
+      cacheDepuis.current = null
+      if (depuis === null) return
+      const standalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true
+      if (
+        doitRevenirAccueil({
+          standalone,
+          pathname,
+          absenceMs: Date.now() - depuis,
+        })
+      ) {
+        void navigate({ to: '/accueil' })
+      }
+    }
+    document.addEventListener('visibilitychange', surChangement)
+    return () => document.removeEventListener('visibilitychange', surChangement)
+  }, [navigate, pathname])
+  return null
+}
 
 // <Navigate> relance la navigation à chaque rendu (ses props changent à
 // chaque fois) : à la déconnexion, le garde se rendait en boucle pendant
@@ -87,6 +163,8 @@ function AuthedLayout() {
 
   return (
     <div className="with-tabbar">
+      <GardeRetour pathname={pathname} />
+      <RetourAccueilAuReveil pathname={pathname} />
       <AppHeader pathname={pathname} />
       <FoyerInvitationBanner pathname={pathname} />
       <HubInvitationBanner pathname={pathname} />
@@ -196,6 +274,8 @@ function HubInvitationBanner({ pathname }: { pathname: string }) {
 // chaque changement d'écran : pas de connexion permanente au serveur.
 function AppHeader({ pathname }: { pathname: string }) {
   const [nonVues, setNonVues] = useState(0)
+  const router = useRouter()
+  const navigate = useNavigate()
 
   useEffect(() => {
     let cancelled = false
@@ -223,9 +303,26 @@ function AppHeader({ pathname }: { pathname: string }) {
   return (
     <header className="app-header sticky top-0 z-40">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3">
-        <Link to="/accueil" className="app-wordmark text-2xl">
-          Moov<em>eee</em>
-        </Link>
+        <div className="flex items-center gap-1">
+          {/* Flèche retour (planche V5 02) : écran précédent, sinon
+              l'accueil. Partout sauf sur l'accueil. */}
+          {afficherFlecheRetour(pathname) && (
+            <button
+              type="button"
+              aria-label="Retour"
+              onClick={() => {
+                if (router.history.canGoBack()) router.history.back()
+                else void navigate({ to: '/accueil' })
+              }}
+              className="-ml-2 rounded-full p-2 text-white hover:bg-white/10"
+            >
+              <ArrowLeft size={22} aria-hidden />
+            </button>
+          )}
+          <Link to="/accueil" className="app-wordmark text-2xl">
+            Moov<em>eee</em>
+          </Link>
+        </div>
         <Link
           to="/notifications"
           aria-label={
@@ -255,9 +352,9 @@ function AppHeader({ pathname }: { pathname: string }) {
 function AppTabBar({ pathname }: { pathname: string }) {
   return (
     <nav aria-label="Navigation principale" className="app-tabbar">
-      <ul className="mx-auto grid w-full max-w-md grid-cols-5">
+      <ul className="mx-auto grid w-full max-w-md grid-cols-4">
         {TAB_ITEMS.map((item) => {
-          const active = pathname === item.to
+          const active = ongletActif(pathname) === item.onglet
           const Icon = item.icon
           return (
             <li key={item.to}>

@@ -62,3 +62,93 @@ export function prochaineActivite<T extends TrajetAccueil>(
     retour: memeActivite.find((t) => t.direction === 'retour') ?? null,
   }
 }
+
+// ---------------------------------------------------------------------
+// « Ce qui vous attend » (complément du 25/12, point 4 ; planches V5 01
+// et 28) : l'accueil montre UNE seule carte, la prochaine chose à faire,
+// avec un seul bouton. Ordre : ce qu'une autre famille attend de moi,
+// puis le trajet du jour, puis le prochain trajet à organiser.
+
+export type StatutAccueil =
+  | 'annule'
+  | 'passe'
+  | 'a_organiser'
+  | 'je_conduis'
+  | 'aide_demandee'
+  | 'attente_accord'
+  | 'confirme'
+
+export interface TrajetAttente {
+  id: string
+  scheduled_at: string
+  direction: 'aller' | 'retour'
+  libelle: string
+  statut: StatutAccueil
+}
+
+export interface DemandeAttente {
+  requestId: string
+  scheduled_at: string
+  libelle: string
+}
+
+export type CeQuiVousAttend =
+  | { type: 'a_approuver'; demande: DemandeAttente }
+  | { type: 'demande_recue'; demande: DemandeAttente }
+  | { type: 'aujourdhui'; trajet: TrajetAttente }
+  | { type: 'a_organiser'; trajet: TrajetAttente }
+  | { type: 'rien' }
+
+// Un trajet du jour reste « en cours » jusqu'à trois heures après son
+// heure : le temps de l'activité et du retour.
+const EN_COURS_MS = 3 * 3_600_000
+
+function plusTot<T extends { scheduled_at: string }>(
+  liste: Array<T>,
+): T | undefined {
+  return [...liste].sort((a, b) =>
+    a.scheduled_at.localeCompare(b.scheduled_at),
+  )[0]
+}
+
+export function ceQuiVousAttend({
+  aApprouver,
+  recues,
+  trajets,
+  maintenant,
+}: {
+  aApprouver: Array<DemandeAttente>
+  recues: Array<DemandeAttente>
+  trajets: Array<TrajetAttente>
+  maintenant: Date
+}): CeQuiVousAttend {
+  const t = maintenant.getTime()
+  const aVenir = <T extends { scheduled_at: string }>(l: Array<T>) =>
+    l.filter((x) => new Date(x.scheduled_at).getTime() > t - EN_COURS_MS)
+
+  const approuver = plusTot(aVenir(aApprouver))
+  if (approuver) return { type: 'a_approuver', demande: approuver }
+
+  const recue = plusTot(aVenir(recues))
+  if (recue) return { type: 'demande_recue', demande: recue }
+
+  const aujourdhui = jourDe(maintenant.toISOString())
+  const duJour = plusTot(
+    aVenir(trajets).filter(
+      (x) =>
+        (x.statut === 'confirme' || x.statut === 'je_conduis') &&
+        jourDe(x.scheduled_at) === aujourdhui,
+    ),
+  )
+  if (duJour) return { type: 'aujourdhui', trajet: duJour }
+
+  const aOrganiser = plusTot(
+    trajets.filter(
+      (x) =>
+        x.statut === 'a_organiser' && new Date(x.scheduled_at).getTime() > t,
+    ),
+  )
+  if (aOrganiser) return { type: 'a_organiser', trajet: aOrganiser }
+
+  return { type: 'rien' }
+}

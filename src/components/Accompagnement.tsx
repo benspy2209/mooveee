@@ -1,12 +1,7 @@
 import { useState } from 'react'
-import { CalendarClock, HandHeart, Inbox, Search } from 'lucide-react'
+import { CalendarClock } from 'lucide-react'
 import { prochaineEtape } from '@/lib/parcours'
-import {
-  BoutonBasLien,
-  LigneCarte,
-  LigneLien,
-  TitreEcran,
-} from '@/components/ui-mooveee'
+import { BoutonBasLien, LigneCarte, TitreEcran } from '@/components/ui-mooveee'
 
 import type { EtatParcours } from '@/lib/parcours'
 
@@ -18,101 +13,19 @@ import type { EtatParcours } from '@/lib/parcours'
 //  — configuration en cours : « Reprenons où vous en étiez », la
 //    progression, l'étape qui manque et un seul bouton principal. Le
 //    parent qui veut regarder sa semaine replie le bloc.
-//  — tout est en place : un bonjour et le raccourci vers ce qu'il vient
-//    probablement faire — examiner une demande reçue, sinon chercher
-//    une place.
+//  — tout est en place : rien, l'accueil porte « Ce qui vous attend ».
 //
 // Ce qui est VOLONTAIREMENT absent : score, série, badge, encouragement
 // chiffré. L'interdit 5 proscrit tout score de contribution visible, et
 // une barre de progression n'a sa place que sur la configuration, où
 // elle mesure un formulaire, jamais sur l'entraide elle-même.
-export interface TrajetACouvrir {
-  id: string
-  scheduled_at: string
-  direction: 'aller' | 'retour'
-  label: string | null
-}
-
-export function Accompagnement({
-  etat,
-  prenom,
-  nbDemandesRecues,
-  trajetACouvrir,
-}: {
-  etat: EtatParcours
-  prenom: string | null
-  nbDemandesRecues: number
-  trajetACouvrir: TrajetACouvrir | null
-}) {
+export function Accompagnement({ etat }: { etat: EtatParcours }) {
   const [replie, setReplie] = useState(false)
   const etape = prochaineEtape(etat)
 
-  if (etape.cle === 'pret') {
-    return (
-      <section className="space-y-3">
-        <TitreEcran
-          titre={prenom ? `Bonjour ${prenom}` : 'Bonjour'}
-          sousTitre="Votre semaine, en un coup d'œil."
-        />
-
-        {/* Ce qui attend le parent, dans l'ordre où ça le concerne :
-            d'abord ce qu'une autre famille lui demande, puis ce que son
-            propre calendrier laisse en suspens. */}
-        {nbDemandesRecues > 0 && (
-          <LigneLien
-            to="/demandes"
-            icone={Inbox}
-            teinte="menthe"
-            actif
-            titre={
-              nbDemandesRecues === 1
-                ? 'Une demande reçue'
-                : `${nbDemandesRecues} demandes reçues`
-            }
-            sousTitre={
-              nbDemandesRecues === 1
-                ? 'Une famille de votre groupe cherche une place.'
-                : 'Des familles de votre groupe cherchent une place.'
-            }
-            statut="info"
-            libelleStatut="Examiner"
-          />
-        )}
-
-        {trajetACouvrir && (
-          <LigneCarte
-            icone={CalendarClock}
-            teinte="peche"
-            titre={`${trajetACouvrir.label ?? 'Trajet'} · ${
-              trajetACouvrir.direction === 'retour' ? 'retour' : 'aller'
-            }`}
-            sousTitre={`${formatQuand(trajetACouvrir.scheduled_at)} · ${
-              trajetACouvrir.direction === 'retour'
-                ? 'retour à organiser'
-                : 'aller à organiser'
-            }`}
-            statut="alerte"
-            libelleStatut="À organiser"
-          />
-        )}
-
-        <div className="space-y-3">
-          <LigneLien
-            to="/hubs"
-            icone={Search}
-            teinte="menthe"
-            titre="Chercher une place"
-          />
-          <LigneLien
-            to="/semaine"
-            icone={HandHeart}
-            teinte="soleil"
-            titre="Proposer une place"
-          />
-        </div>
-      </section>
-    )
-  }
+  // Tout est en place : rien ici, l'accueil porte « Ce qui vous attend »
+  // (tests du 26/12 : le calendrier répétait le bloc de l'accueil).
+  if (etape.cle === 'pret') return null
 
   if (replie) {
     return (
@@ -189,17 +102,4 @@ export function Accompagnement({
       </div>
     </section>
   )
-}
-
-// Heure locale belge : la base stocke en UTC, les parents lisent l'heure
-// de leur montre (règle du projet sur le fuseau).
-function formatQuand(iso: string): string {
-  return new Date(iso).toLocaleString('fr-BE', {
-    timeZone: 'Europe/Brussels',
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
 }
