@@ -34,6 +34,12 @@ test('feuTrajet : vert, orange, rouge, gris', () => {
   assert.equal(feuTrajet('annule'), 'gris')
 })
 
+test('feuTrajet : les vacances ont leur teinte, distincte du passé', () => {
+  assert.equal(feuTrajet('vacances'), 'vacances')
+  assert.equal(pireFeu(['vacances', 'rouge']), 'rouge')
+  assert.equal(pireFeu(['gris', 'vacances']), 'gris')
+})
+
 test('pireFeu : le rouge l’emporte, puis l’orange', () => {
   assert.equal(pireFeu(['vert', 'orange', 'rouge']), 'rouge')
   assert.equal(pireFeu(['vert', 'orange']), 'orange')

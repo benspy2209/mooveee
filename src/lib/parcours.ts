@@ -234,7 +234,7 @@ export const LIBELLE_STATUT: Record<StatutTrajet, string> = {
 
 // Lot 11 (étape 2) : le calendrier se lit d'un coup d'œil. Vert,
 // quelqu'un conduit ; orange, on cherche ; rouge, il manque quelqu'un.
-export type Feu = 'vert' | 'orange' | 'rouge' | 'gris'
+export type Feu = 'vert' | 'orange' | 'rouge' | 'gris' | 'vacances'
 
 export function feuTrajet(statut: StatutTrajet): Feu {
   switch (statut) {
@@ -246,12 +246,20 @@ export function feuTrajet(statut: StatutTrajet): Feu {
       return 'orange'
     case 'a_organiser':
       return 'rouge'
+    case 'vacances':
+      return 'vacances'
     default:
       return 'gris'
   }
 }
 
-const GRAVITE: Record<Feu, number> = { gris: 0, vert: 1, orange: 2, rouge: 3 }
+const GRAVITE: Record<Feu, number> = {
+  gris: 0,
+  vacances: 0,
+  vert: 1,
+  orange: 2,
+  rouge: 3,
+}
 
 /** Couleur d'une journée : la plus urgente de ses trajets. */
 export function pireFeu(feux: Array<Feu>): Feu | null {
@@ -267,10 +275,14 @@ export const COULEUR_FEU: Record<
   orange: { bord: '#f6b52e', fond: '#fdf1d6', texte: '#8a5a12' },
   rouge: { bord: '#d9573a', fond: '#fde3dc', texte: '#a23a22' },
   gris: { bord: '#c8ccd0', fond: '#f1f2f3', texte: '#4b5563' },
+  // Retour porteur 27/12 : vacances en bleu-gris, distinct du gris « passé ».
+  vacances: { bord: '#8fa8c4', fond: '#e8eef5', texte: '#3d5875' },
 }
 
-export const LIBELLE_FEU: Record<Exclude<Feu, 'gris'>, string> = {
+export const LIBELLE_FEU: Record<Feu, string> = {
   vert: 'quelqu’un conduit',
   orange: 'on cherche',
   rouge: 'à couvrir',
+  vacances: 'vacances',
+  gris: 'passé',
 }

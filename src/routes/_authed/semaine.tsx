@@ -471,7 +471,7 @@ const COULEUR_STATUT: Record<string, { fond: string; texte: string }> = {
   annule: { fond: 'rgba(107, 114, 128, 0.14)', texte: '#4b5563' },
   passe: { fond: 'rgba(107, 114, 128, 0.14)', texte: '#4b5563' },
   a_organiser: { fond: 'rgba(201, 138, 46, 0.14)', texte: '#8a5a12' },
-  vacances: { fond: 'rgba(107, 114, 128, 0.14)', texte: '#4b5563' },
+  vacances: { fond: '#e8eef5', texte: '#3d5875' },
   je_conduis: { fond: 'rgba(47, 133, 128, 0.14)', texte: '#1f6b66' },
   aide_demandee: { fond: 'rgba(59, 130, 246, 0.14)', texte: '#1d4ed8' },
   attente_accord: { fond: 'rgba(139, 92, 246, 0.14)', texte: '#6d28d9' },
@@ -905,7 +905,10 @@ function WeekScreen({
           )}
 
           {childrenList.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-[var(--bordure)] pt-3">
+              <span className="text-xs font-semibold text-gray-600">
+                Enfants
+              </span>
               {childrenList.map((child, i) => (
                 <span
                   key={child.id}
