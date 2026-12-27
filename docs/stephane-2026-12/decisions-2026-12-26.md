@@ -63,3 +63,13 @@ Texte complet : `whatsapp-2026-12-26-soir.txt`. Pièce : `Mooveee Visite applica
   avant ; pilote de six semaines, un seul cercle.
 - Demande : estimation du nombre de paquets et des disponibilités de Ben.
   Proposition : 8 paquets.
+
+## 27/12 : adresses et domaine (vérifié dans le panneau LWS)
+
+- contact@mooveee.app et alertes@mooveee.app créées par Ben chez LWS.
+- Le domaine mooveee.app appartient au compte LWS-119832, celui de Ben
+  (pas de Stéphane). Changement de propriétaire possible par
+  « Transmission Intra LWS Panel » vers un compte LWS de Stéphane.
+- DNS actuel : SPF `-all` sans Brevo, DMARC `p=quarantine`. Avant le
+  premier envoi Brevo : authentifier le domaine dans Brevo (code TXT +
+  DKIM) et ajouter Brevo au SPF, sinon les alertes partent en spam.
