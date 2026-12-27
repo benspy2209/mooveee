@@ -35,7 +35,7 @@ export function useReservations(debut: Date, fin: Date, cle: number) {
     void supabase
       .rpc('my_child_reservations', { p_from: de, p_to: a })
       .then(({ data }) => {
-        if (actif) setListe((data ?? []))
+        if (actif) setListe(data ?? [])
       })
     return () => {
       actif = false
@@ -248,6 +248,122 @@ export function GrilleHoraire({
           ))}
         </tbody>
       </table>
+    </div>
+  )
+}
+
+// Lot 12 (étape 2) : demande d'abord au foyer, puis aux cercles. Rien ne
+// part aux cercles sans que le parent publie lui-même le trajet.
+export interface DemandeFoyer {
+  trip_id: string
+  deadline: string
+  expired_at: string | null
+}
+
+export function useDemandesFoyer(tripIds: Array<string>, cle: number) {
+  const [map, setMap] = useState<Map<string, DemandeFoyer>>(new Map())
+  const ids = tripIds.join(',')
+  useEffect(() => {
+    let actif = true
+    const liste = ids ? ids.split(',') : []
+    if (liste.length === 0) {
+      setMap(new Map())
+      return
+    }
+    void supabase
+      .from('trip_household_asks')
+      .select('trip_id, deadline, expired_at')
+      .eq('stage', 'foyer')
+      .in('trip_id', liste)
+      .then(({ data }) => {
+        if (actif) setMap(new Map((data ?? []).map((d) => [d.trip_id, d])))
+      })
+    return () => {
+      actif = false
+    }
+  }, [ids, cle])
+  return map
+}
+
+export function DemandeAuFoyer({
+  tripId,
+  demande,
+  autresAdultes,
+  onDemande,
+  onOuvrirCercles,
+}: {
+  tripId: string
+  demande: DemandeFoyer | undefined
+  autresAdultes: boolean
+  onDemande: () => void
+  onOuvrirCercles: () => void
+}) {
+  const [occupe, setOccupe] = useState(false)
+  const [erreur, setErreur] = useState<string | null>(null)
+  async function demander() {
+    setOccupe(true)
+    setErreur(null)
+    const { error } = await supabase.rpc('ask_household', { p_trip: tripId })
+    setOccupe(false)
+    if (error) {
+      setErreur(messageErreur(error))
+      return
+    }
+    onDemande()
+  }
+  if (!autresAdultes) return null
+  const echue = demande?.expired_at != null
+  return (
+    <div className="mt-1.5 space-y-1.5">
+      {!demande && (
+        <button
+          type="button"
+          disabled={occupe}
+          onClick={() => void demander()}
+          className="btn-ghost px-3.5 py-1.5 text-sm font-semibold"
+        >
+          {occupe ? 'Un instant…' : 'Demander au foyer'}
+        </button>
+      )}
+      {demande && !echue && (
+        <div className="rounded-xl bg-[#fdf1d6] p-2.5 text-sm text-[#8a5a12]">
+          <p>
+            Demandé aux adultes du foyer. Réponse attendue avant{' '}
+            {new Date(demande.deadline).toLocaleString('fr-BE', {
+              timeZone: BRUSSELS_TZ,
+              weekday: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+            .
+          </p>
+          <button
+            type="button"
+            onClick={onOuvrirCercles}
+            className="mt-1 font-semibold underline"
+          >
+            Demander tout de suite aux cercles
+          </button>
+        </div>
+      )}
+      {demande && echue && (
+        <div className="rounded-xl bg-[#fde3dc] p-2.5 text-sm text-[#a23a22]">
+          <p className="font-semibold">C’est sûr que personne ne peut ?</p>
+          <p>Personne du foyer ne s’est proposé.</p>
+          <button
+            type="button"
+            onClick={onOuvrirCercles}
+            className="mt-1 btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
+          >
+            Demander aux cercles
+          </button>
+        </div>
+      )}
+      {erreur && (
+        <p role="alert" className="text-xs text-red-700">
+          {erreur}
+        </p>
+      )}
     </div>
   )
 }

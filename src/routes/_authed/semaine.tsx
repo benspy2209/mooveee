@@ -39,9 +39,11 @@ import { LIBELLE_STATUT, feuTrajet, statutTrajet } from '@/lib/parcours'
 import {
   BoutonJeConduis,
   CarteReservation,
+  DemandeAuFoyer,
   GrilleHoraire,
   LegendeFeux,
   bordFeu,
+  useDemandesFoyer,
   useReservations,
 } from '@/components/CalendrierCouleurs'
 import { decaler, grilleMois, plageVue } from '@/lib/calendrier'
@@ -742,6 +744,11 @@ function WeekScreen({
     mm: 0,
   })
   const reservations = useReservations(debutPlage, finPlage, trips.length)
+  const [cleDemandes, setCleDemandes] = useState(0)
+  const demandesFoyer = useDemandesFoyer(
+    trips.map((t) => t.id),
+    cleDemandes,
+  )
   const estAdulteDuFoyer =
     userId !== null && members.some((m) => m.user_id === userId)
   const statutDe = (trip: Trip) =>
@@ -1051,6 +1058,15 @@ function WeekScreen({
                               />
                             )}
                           </button>
+                          {aOrganiser && estAdulteDuFoyer && (
+                            <DemandeAuFoyer
+                              tripId={trip.id}
+                              demande={demandesFoyer.get(trip.id)}
+                              autresAdultes={members.length > 1}
+                              onDemande={() => setCleDemandes((c) => c + 1)}
+                              onOuvrirCercles={() => setSelectedTripId(trip.id)}
+                            />
+                          )}
                           {aOrganiser && estAdulteDuFoyer && userId && (
                             <BoutonJeConduis
                               tripId={trip.id}

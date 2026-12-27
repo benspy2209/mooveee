@@ -16,11 +16,14 @@ update trip_requests set status = 'annule' where requester_household_id = :'h2' 
 select set_config('request.jwt.claims', json_build_object('sub', :'u1', 'role', 'authenticated')::text, true);
 set local role authenticated;
 insert into driver_profiles (user_id, car_model, car_color, plate, share_plate, photo_path)
-values (:'u1', 'Peugeot 308', 'grise', '1-ABC-123', false, :'u1' || '/photo.jpg');
+values (:'u1', 'Peugeot 308', 'grise', '1-ABC-123', false, :'u1' || '/photo.jpg')
+on conflict (user_id) do update set car_model = excluded.car_model, car_color = excluded.car_color,
+  plate = excluded.plate, share_plate = excluded.share_plate, photo_path = excluded.photo_path;
 reset role;
 select set_config('request.jwt.claims', json_build_object('sub', :'u2', 'role', 'authenticated')::text, true);
 set local role authenticated;
-insert into household_passwords (household_id, word, updated_by) values (:'h2', 'Pingouin', :'u2');
+insert into household_passwords (household_id, word, updated_by) values (:'h2', 'Pingouin', :'u2')
+on conflict (household_id) do update set word = excluded.word, updated_by = excluded.updated_by;
 \echo 'Attendu : la famille 2 ne lit pas la carte directement (0 ligne)'
 select count(*) from driver_profiles;
 reset role;

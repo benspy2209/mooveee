@@ -2232,6 +2232,72 @@ export type Database = {
           },
         ]
       }
+      trip_household_asks: {
+        Row: {
+          asked_at: string
+          asked_by: string | null
+          closed_at: string | null
+          deadline: string
+          expired_at: string | null
+          household_id: string
+          reminded_at: string | null
+          stage: string
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          asked_at?: string
+          asked_by?: string | null
+          closed_at?: string | null
+          deadline: string
+          expired_at?: string | null
+          household_id: string
+          reminded_at?: string | null
+          stage?: string
+          trip_id: string
+        }
+        Update: {
+          asked_at?: string
+          asked_by?: string | null
+          closed_at?: string | null
+          deadline?: string
+          expired_at?: string | null
+          household_id?: string
+          reminded_at?: string | null
+          stage?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_household_asks_asked_by_fkey"
+            columns: ["asked_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_household_asks_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_household_asks_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: true
+            referencedRelation: "hub_trips_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_household_asks_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: true
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_offers: {
         Row: {
           boosters: number
@@ -2942,6 +3008,7 @@ export type Database = {
         Args: { p_proposal: string }
         Returns: string
       }
+      ask_household: { Args: { p_trip: string }; Returns: string }
       auth_admin_household_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]
@@ -3192,6 +3259,10 @@ export type Database = {
       open_trip_request_discussion: {
         Args: { p_request: string }
         Returns: undefined
+      }
+      process_household_asks: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       propose_family_link: { Args: { p_request: string }; Returns: undefined }
       propose_trip_request_terms: {
