@@ -17,6 +17,7 @@ import {
   BRUSSELS_TZ,
   DEFAULT_HORIZON_DAYS,
   HOME_LABEL,
+  addDays,
   fromBrusselsWallClock,
   generateTripsForHousehold,
   sameCalendarDay,
@@ -34,7 +35,15 @@ import {
   Pastille,
   TitreEcran,
 } from '@/components/ui-mooveee'
-import { LIBELLE_STATUT, statutTrajet } from '@/lib/parcours'
+import { LIBELLE_STATUT, feuTrajet, statutTrajet } from '@/lib/parcours'
+import {
+  BoutonJeConduis,
+  CarteReservation,
+  GrilleHoraire,
+  LegendeFeux,
+  bordFeu,
+  useReservations,
+} from '@/components/CalendrierCouleurs'
 import { decaler, grilleMois, plageVue } from '@/lib/calendrier'
 import { marquerVisiteVue, visiteDejaVue } from '@/lib/visite'
 
@@ -661,6 +670,8 @@ function WeekScreen({
     trajetDemande ?? null,
   )
   const [showPassage, setShowPassage] = useState(false)
+  // Lot 11 : deuxième vue de la semaine, en grille horaire.
+  const [grille, setGrille] = useState(false)
 
   // Tests du 25/12 : plus de bouton « Générer les trajets » ni de choix
   // d'horizon. Les trajets se créent à l'enregistrement d'une activité ;
@@ -724,6 +735,15 @@ function WeekScreen({
     )
     return { day, dayTrips }
   })
+  const debutPlage = fromBrusselsWallClock({ ...jours[0], hh: 0, mm: 0 })
+  const finPlage = fromBrusselsWallClock({
+    ...addDays(jours[jours.length - 1], 1),
+    hh: 0,
+    mm: 0,
+  })
+  const reservations = useReservations(debutPlage, finPlage, trips.length)
+  const estAdulteDuFoyer =
+    userId !== null && members.some((m) => m.user_id === userId)
   const statutDe = (trip: Trip) =>
     statutTrajet({
       annule: trip.status === 'annule',
@@ -799,7 +819,18 @@ function WeekScreen({
                 →
               </button>
             </div>
+            {vue === 'semaine' && (
+              <button
+                type="button"
+                aria-pressed={grille}
+                onClick={() => setGrille((g) => !g)}
+                className="btn-ghost px-3.5 py-1.5 text-sm"
+              >
+                {grille ? 'Liste par jour' : 'Grille horaire'}
+              </button>
+            )}
           </div>
+          <LegendeFeux />
 
           {/* Semaine visible vide alors que des trajets existent plus
               loin : guider vers la bonne semaine plutôt que laisser une
@@ -876,9 +907,42 @@ function WeekScreen({
             />
           )}
 
-          <div className="space-y-5" hidden={vue === 'mois'}>
+          {vue === 'semaine' && grille && (
+            <GrilleHoraire
+              jours={jours}
+              cases={[
+                ...trips.map((t) => ({
+                  id: t.id,
+                  scheduled_at: t.scheduled_at,
+                  titre: `${t.activities?.label ?? 'Trajet'} ${t.direction === 'aller' ? '→' : '←'}`,
+                  feu: feuTrajet(statutDe(t)),
+                })),
+                ...reservations.map((r) => ({
+                  id: r.trip_id,
+                  scheduled_at: r.scheduled_at,
+                  titre: `${childName.get(r.child_id) ?? 'Enfant'} · ${r.driver_first_name ?? ''}`,
+                  feu: 'vert' as const,
+                })),
+              ]}
+              onOuvrir={(id) => {
+                if (trips.some((t) => t.id === id)) setSelectedTripId(id)
+                else window.location.assign(`/trajet/${id}`)
+              }}
+            />
+          )}
+
+          <div
+            className="space-y-5"
+            hidden={vue === 'mois' || (vue === 'semaine' && grille)}
+          >
             {dayColumns.map(({ day, dayTrips }, dayIdx) => {
-              if (dayTrips.length === 0) return null
+              const resaDuJour = reservations.filter((r) =>
+                sameCalendarDay(
+                  toBrusselsWallClock(new Date(r.scheduled_at)),
+                  day,
+                ),
+              )
+              if (dayTrips.length === 0 && resaDuJour.length === 0) return null
               return (
                 <div key={dayIdx}>
                   <p className="island-kicker">
@@ -914,6 +978,9 @@ function WeekScreen({
                               setSelectedTripId(
                                 selectedTripId === trip.id ? null : trip.id,
                               )
+                            }
+                            style={
+                              cancelled ? undefined : bordFeu(feuTrajet(statut))
                             }
                             className={`flex w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3.5 text-left ${
                               selectedTripId === trip.id
@@ -984,9 +1051,30 @@ function WeekScreen({
                               />
                             )}
                           </button>
+                          {aOrganiser && estAdulteDuFoyer && userId && (
+                            <BoutonJeConduis
+                              tripId={trip.id}
+                              userId={userId}
+                              onFait={() => {
+                                onTripPatched(trip.id, {
+                                  driver_id: userId,
+                                  status: 'couvert',
+                                })
+                                onChanged()
+                              }}
+                            />
+                          )}
                         </li>
                       )
                     })}
+                    {resaDuJour.map((r) => (
+                      <li key={r.request_id}>
+                        <CarteReservation
+                          r={r}
+                          prenomEnfant={childName.get(r.child_id) ?? null}
+                        />
+                      </li>
+                    ))}
                   </ul>
                 </div>
               )

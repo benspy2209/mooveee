@@ -225,3 +225,46 @@ export const LIBELLE_STATUT: Record<StatutTrajet, string> = {
   attente_accord: 'En attente d’accord',
   confirme: 'Confirmé',
 }
+
+// Lot 11 (étape 2) : le calendrier se lit d'un coup d'œil. Vert,
+// quelqu'un conduit ; orange, on cherche ; rouge, il manque quelqu'un.
+export type Feu = 'vert' | 'orange' | 'rouge' | 'gris'
+
+export function feuTrajet(statut: StatutTrajet): Feu {
+  switch (statut) {
+    case 'je_conduis':
+    case 'confirme':
+      return 'vert'
+    case 'aide_demandee':
+    case 'attente_accord':
+      return 'orange'
+    case 'a_organiser':
+      return 'rouge'
+    default:
+      return 'gris'
+  }
+}
+
+const GRAVITE: Record<Feu, number> = { gris: 0, vert: 1, orange: 2, rouge: 3 }
+
+/** Couleur d'une journée : la plus urgente de ses trajets. */
+export function pireFeu(feux: Array<Feu>): Feu | null {
+  if (feux.length === 0) return null
+  return feux.reduce((a, b) => (GRAVITE[b] > GRAVITE[a] ? b : a))
+}
+
+export const COULEUR_FEU: Record<
+  Feu,
+  { bord: string; fond: string; texte: string }
+> = {
+  vert: { bord: '#2d9e5a', fond: '#e3f4e8', texte: '#1d6b3c' },
+  orange: { bord: '#f6b52e', fond: '#fdf1d6', texte: '#8a5a12' },
+  rouge: { bord: '#d9573a', fond: '#fde3dc', texte: '#a23a22' },
+  gris: { bord: '#c8ccd0', fond: '#f1f2f3', texte: '#4b5563' },
+}
+
+export const LIBELLE_FEU: Record<Exclude<Feu, 'gris'>, string> = {
+  vert: 'quelqu’un conduit',
+  orange: 'on cherche',
+  rouge: 'à couvrir',
+}

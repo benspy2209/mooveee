@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { statutTrajet } from './parcours.ts'
+import { feuTrajet, pireFeu, statutTrajet } from './parcours.ts'
 
 const base = {
   annule: false,
@@ -20,4 +20,23 @@ test('trajet passé sans conducteur : « Passé », jamais « À organiser »', 
     statutTrajet({ ...base, scheduledAt: '2026-12-26T08:00:00Z', maintenant }),
     'a_organiser',
   )
+})
+
+// Lot 11 (étape 2) : trois couleurs. Vert, quelqu'un conduit ; orange, on
+// cherche ; rouge, il manque quelqu'un.
+test('feuTrajet : vert, orange, rouge, gris', () => {
+  assert.equal(feuTrajet('je_conduis'), 'vert')
+  assert.equal(feuTrajet('confirme'), 'vert')
+  assert.equal(feuTrajet('aide_demandee'), 'orange')
+  assert.equal(feuTrajet('attente_accord'), 'orange')
+  assert.equal(feuTrajet('a_organiser'), 'rouge')
+  assert.equal(feuTrajet('passe'), 'gris')
+  assert.equal(feuTrajet('annule'), 'gris')
+})
+
+test('pireFeu : le rouge l’emporte, puis l’orange', () => {
+  assert.equal(pireFeu(['vert', 'orange', 'rouge']), 'rouge')
+  assert.equal(pireFeu(['vert', 'orange']), 'orange')
+  assert.equal(pireFeu(['vert', 'gris']), 'vert')
+  assert.equal(pireFeu([]), null)
 })

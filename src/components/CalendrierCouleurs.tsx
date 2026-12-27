@@ -1,0 +1,253 @@
+// Lot 11 (étape 2) : calendrier du foyer en couleurs.
+// - Réservations : quand un conducteur extérieur emmène un enfant du foyer
+//   (place réservée), le calendrier le montre avec son prénom et le cercle.
+//   Lecture par my_child_reservations (0059), jamais de select sur trips.
+// - Grille horaire : deuxième vue, lundi à dimanche, une ligne par heure.
+// - « Je conduis » : un adulte du foyer s'inscrit d'un appui. Attribution
+//   humaine, par l'adulte lui-même (interdit 4 respecté).
+import { useEffect, useState } from 'react'
+import { Link } from '@tanstack/react-router'
+import { supabase } from '@/lib/supabase'
+import { COULEUR_FEU, LIBELLE_FEU } from '@/lib/parcours'
+import { BRUSSELS_TZ, sameCalendarDay, toBrusselsWallClock } from '@/lib/trips'
+import { messageErreur } from '@/lib/erreurs'
+import type { Feu } from '@/lib/parcours'
+import type { WallClock } from '@/lib/trips'
+
+export interface Reservation {
+  request_id: string
+  trip_id: string
+  child_id: string
+  scheduled_at: string
+  direction: 'aller' | 'retour'
+  driver_first_name: string | null
+  hub_name: string | null
+  pickup_label: string | null
+  dropoff_label: string | null
+}
+
+export function useReservations(debut: Date, fin: Date, cle: number) {
+  const [liste, setListe] = useState<Array<Reservation>>([])
+  const de = debut.toISOString()
+  const a = fin.toISOString()
+  useEffect(() => {
+    let actif = true
+    void supabase
+      .rpc('my_child_reservations', { p_from: de, p_to: a })
+      .then(({ data }) => {
+        if (actif) setListe((data ?? []))
+      })
+    return () => {
+      actif = false
+    }
+  }, [de, a, cle])
+  return liste
+}
+
+export function bordFeu(feu: Feu): React.CSSProperties {
+  return { borderLeftColor: COULEUR_FEU[feu].bord, borderLeftWidth: 6 }
+}
+
+function heure(iso: string) {
+  return new Date(iso).toLocaleTimeString('fr-BE', {
+    timeZone: BRUSSELS_TZ,
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+export function CarteReservation({
+  r,
+  prenomEnfant,
+}: {
+  r: Reservation
+  prenomEnfant: string | null
+}) {
+  return (
+    <Link
+      to="/trajet/$id"
+      params={{ id: r.trip_id }}
+      className="flex w-full items-center gap-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5 text-left"
+      style={bordFeu('vert')}
+    >
+      <div className="min-w-0 flex-1">
+        <p className="font-bold leading-snug text-[var(--forest)]">
+          {prenomEnfant ?? 'Enfant'}, {r.direction}
+        </p>
+        <p className="mt-0.5 text-sm tabular-nums text-gray-700">
+          {heure(r.scheduled_at)} · {r.driver_first_name ?? 'Un parent'} conduit
+          {r.hub_name ? ` · cercle ${r.hub_name}` : ''}
+        </p>
+        {(r.pickup_label || r.dropoff_label) && (
+          <p className="mt-0.5 truncate text-xs text-gray-500">
+            {r.pickup_label ?? 'Départ'} → {r.dropoff_label ?? 'Arrivée'}
+          </p>
+        )}
+        <span
+          className="mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold"
+          style={{
+            background: COULEUR_FEU.vert.fond,
+            color: COULEUR_FEU.vert.texte,
+          }}
+        >
+          Place réservée
+        </span>
+      </div>
+    </Link>
+  )
+}
+
+export function LegendeFeux() {
+  return (
+    <ul className="flex flex-wrap gap-3 text-xs text-gray-600">
+      {(Object.keys(LIBELLE_FEU) as Array<keyof typeof LIBELLE_FEU>).map(
+        (f) => (
+          <li key={f} className="flex items-center gap-1">
+            <span
+              aria-hidden
+              className="h-2.5 w-2.5 rounded-full"
+              style={{ background: COULEUR_FEU[f].bord }}
+            />
+            {LIBELLE_FEU[f]}
+          </li>
+        ),
+      )}
+    </ul>
+  )
+}
+
+export function BoutonJeConduis({
+  tripId,
+  userId,
+  onFait,
+}: {
+  tripId: string
+  userId: string
+  onFait: () => void
+}) {
+  const [occupe, setOccupe] = useState(false)
+  const [erreur, setErreur] = useState<string | null>(null)
+  async function inscrire() {
+    setOccupe(true)
+    setErreur(null)
+    const { error } = await supabase
+      .from('trips')
+      .update({
+        driver_id: userId,
+        status: 'couvert',
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', tripId)
+      .is('driver_id', null)
+    setOccupe(false)
+    if (error) {
+      setErreur(messageErreur(error))
+      return
+    }
+    onFait()
+  }
+  return (
+    <div className="mt-1.5">
+      <button
+        type="button"
+        disabled={occupe}
+        onClick={() => void inscrire()}
+        className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
+      >
+        {occupe ? 'Un instant…' : 'Je conduis'}
+      </button>
+      {erreur && (
+        <p role="alert" className="mt-1 text-xs text-red-700">
+          {erreur}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export interface CaseGrille {
+  id: string
+  scheduled_at: string
+  titre: string
+  feu: Feu
+}
+
+const JOURS_COURTS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
+
+export function GrilleHoraire({
+  jours,
+  cases,
+  onOuvrir,
+}: {
+  jours: Array<WallClock>
+  cases: Array<CaseGrille>
+  onOuvrir: (id: string) => void
+}) {
+  const placees = cases.map((c) => ({
+    ...c,
+    w: toBrusselsWallClock(new Date(c.scheduled_at)),
+  }))
+  const heures = Array.from(new Set(placees.map((c) => c.w.hh))).sort(
+    (a, b) => a - b,
+  )
+  if (heures.length === 0) {
+    return <p className="text-sm text-gray-600">Aucun trajet cette semaine.</p>
+  }
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[640px] table-fixed border-separate border-spacing-1 text-xs">
+        <thead>
+          <tr>
+            <th className="w-12" />
+            {jours.map((j, i) => (
+              <th
+                key={i}
+                scope="col"
+                className="font-semibold text-[var(--forest)]"
+              >
+                {JOURS_COURTS[i] ?? ''} {j.d}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {heures.map((h) => (
+            <tr key={h}>
+              <th
+                scope="row"
+                className="align-top text-right font-medium tabular-nums text-gray-500"
+              >
+                {String(h).padStart(2, '0')}h
+              </th>
+              {jours.map((j, i) => (
+                <td key={i} className="align-top">
+                  {placees
+                    .filter((c) => c.w.hh === h && sameCalendarDay(c.w, j))
+                    .map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => onOuvrir(c.id)}
+                        className="mb-1 block w-full rounded-lg border-l-4 px-1.5 py-1 text-left leading-tight"
+                        style={{
+                          borderLeftColor: COULEUR_FEU[c.feu].bord,
+                          background: COULEUR_FEU[c.feu].fond,
+                          color: COULEUR_FEU[c.feu].texte,
+                        }}
+                      >
+                        <span className="tabular-nums">
+                          {String(c.w.hh).padStart(2, '0')}:
+                          {String(c.w.mm).padStart(2, '0')}
+                        </span>{' '}
+                        {c.titre}
+                      </button>
+                    ))}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

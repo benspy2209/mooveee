@@ -3133,6 +3133,20 @@ export type Database = {
         Args: { p_new_at: string; p_trip: string }
         Returns: undefined
       }
+      my_child_reservations: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          child_id: string
+          direction: Database["public"]["Enums"]["trip_direction"]
+          driver_first_name: string
+          dropoff_label: string
+          hub_name: string
+          pickup_label: string
+          request_id: string
+          scheduled_at: string
+          trip_id: string
+        }[]
+      }
       my_family_relations: {
         Args: Record<PropertyKey, never>
         Returns: {
