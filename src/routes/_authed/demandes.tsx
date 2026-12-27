@@ -120,6 +120,11 @@ function DemandesPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [householdId, setHouseholdId] = useState<string | null>(null)
   const [sent, setSent] = useState<Array<SentRequest>>([])
+  // Lot 1 (étape 2) : le nom de MON activité sur une demande envoyée,
+  // retrouvé sur mon propre trajet (même enfant, même sens, à 3 h près).
+  const [activitesEnvoyees, setActivitesEnvoyees] = useState<
+    Map<string, string>
+  >(new Map())
   const [sentTrips, setSentTrips] = useState<Map<string, SentTripInfo>>(
     new Map(),
   )
@@ -135,7 +140,7 @@ function DemandesPage() {
   // renvoie que les enfants du foyer.
   const [dropoffs, setDropoffs] = useState<Map<string, string>>(new Map())
   // Document unique (D) : une proposition attend l'accord de mon foyer →
-  // « À vous de répondre » plutôt que « En discussion ».
+  // « Proposition à valider » plutôt que « En discussion » (lot 1, étape 2).
   const [aRepondre, setARepondre] = useState<Set<string>>(new Set())
 
   const load = useCallback(async () => {
@@ -198,6 +203,37 @@ function DemandesPage() {
       viewRows?.forEach((row) => {
         if (row.id) tripInfos.set(row.id, row)
       })
+    }
+
+    const activites = new Map<string, string>()
+    const heures = [...tripInfos.values()]
+      .map((t) => (t.scheduled_at ? new Date(t.scheduled_at).getTime() : NaN))
+      .filter((t) => !Number.isNaN(t))
+    const enfants = [...new Set(sentResult.data.map((r) => r.child_id))]
+    if (heures.length > 0 && enfants.length > 0) {
+      const marge = 3 * 3600_000
+      const { data: miens } = await supabase
+        .from('trips')
+        .select('direction, scheduled_at, activities(label), trip_children!inner(child_id)')
+        .eq('household_id', membership.household_id)
+        .in('trip_children.child_id', enfants)
+        .gte('scheduled_at', new Date(Math.min(...heures) - marge).toISOString())
+        .lte('scheduled_at', new Date(Math.max(...heures) + marge).toISOString())
+      for (const r of sentResult.data) {
+        const t = tripInfos.get(r.trip_id)
+        if (!t?.scheduled_at) continue
+        const h = new Date(t.scheduled_at).getTime()
+        let meilleur: { ecart: number; label: string } | null = null
+        for (const m of miens ?? []) {
+          if (m.direction !== t.direction || !m.activities?.label) continue
+          if (!m.trip_children.some((c) => c.child_id === r.child_id)) continue
+          const ecart = Math.abs(new Date(m.scheduled_at).getTime() - h)
+          if (ecart <= marge && (!meilleur || ecart < meilleur.ecart)) {
+            meilleur = { ecart, label: m.activities.label }
+          }
+        }
+        if (meilleur) activites.set(r.id, meilleur.label)
+      }
     }
 
     // Heure à retenir : celle convenue avec l'autre famille (0044).
@@ -319,6 +355,7 @@ function DemandesPage() {
     setARepondre(attente)
     setSent(sentResult.data)
     setSentTrips(tripInfos)
+    setActivitesEnvoyees(activites)
     setReceived(receivedResult.data)
     setRequesterNames(names)
     setFirstContactIds(firstContacts)
@@ -481,6 +518,7 @@ function DemandesPage() {
                             `${request.trip_id}|${request.child_id}`,
                           )}
                           aRepondre={aRepondre.has(request.id)}
+                          activite={activitesEnvoyees.get(request.id)}
                         />
                       ))}
                     </div>
@@ -497,6 +535,7 @@ function DemandesPage() {
                       `${request.trip_id}|${request.child_id}`,
                     )}
                     aRepondre={aRepondre.has(request.id)}
+                    activite={activitesEnvoyees.get(request.id)}
                   />
                 </li>
               )
@@ -513,11 +552,13 @@ function SentRequestBody({
   trip,
   dropoffAt,
   aRepondre,
+  activite,
 }: {
   request: SentRequest
   trip: SentTripInfo | undefined
   dropoffAt: string | undefined
   aRepondre: boolean
+  activite?: string
 }) {
   return (
     <div className="flex items-start justify-between gap-3">
@@ -537,7 +578,8 @@ function SentRequestBody({
         )}
         <p className="text-sm text-gray-500">
           Pour {request.children?.first_name ?? 'un enfant'}
-          {trip &&
+          {activite && ` · ${activite}`}
+          {!activite && trip &&
             ` · ${
               (trip.direction === 'aller'
                 ? trip.destination_label
@@ -583,7 +625,7 @@ function SentRequestBody({
         className="shrink-0"
       >
         {aRepondre
-          ? 'À vous de répondre'
+          ? 'Proposition à valider'
           : REQUEST_STATUS_LABELS[request.status]}
       </Etiquette>
     </div>
@@ -693,7 +735,7 @@ function ReceivedRequestRow({
             className="shrink-0"
           >
             {aRepondre
-              ? 'À vous de répondre'
+              ? 'Proposition à valider'
               : REQUEST_STATUS_LABELS[request.status]}
           </Etiquette>
         )}

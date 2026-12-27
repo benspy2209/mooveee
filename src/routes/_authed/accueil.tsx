@@ -386,7 +386,7 @@ function CarteAttente({ attente }: { attente: CeQuiVousAttend }) {
       <CarteVedette
         etiquette={
           attente.type === 'a_approuver'
-            ? 'À vous d’approuver'
+            ? 'Proposition à valider'
             : 'Une famille demande une place'
         }
         teinteEtiquette="peche"
