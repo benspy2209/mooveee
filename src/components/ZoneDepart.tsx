@@ -2,7 +2,8 @@
 // public, jamais un domicile) et un rayon au-dessus d'un minimum adapté au
 // lieu (ville 2 km, campagne 5 km), avec l'accord explicite du parent.
 // La zone sert à proposer des trajets proches ; elle n'est jamais montrée
-// aux cercles.
+// aux cercles. Seule une distance arrondie au km sort, pour l'élargissement
+// par un intermédiaire (lot 16, refusable dans Mon foyer).
 import { useEffect, useRef, useState } from 'react'
 import { MapPin } from 'lucide-react'
 import { supabase } from '@/lib/supabase'

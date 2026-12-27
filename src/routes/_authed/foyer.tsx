@@ -55,6 +55,7 @@ import {
 import { IllustrationPicto, PictoFoyer } from '@/components/Pictos'
 import { RecapReglages, Suspension } from '@/components/RecapSemaine'
 import { ZoneDepart } from '@/components/ZoneDepart'
+import { ReglagesProximite } from '@/components/CercleProximite'
 
 type HouseholdRole = Database['public']['Enums']['household_role']
 
@@ -468,6 +469,7 @@ function HouseholdScreen({
               userId={currentUserId}
             />
             <ZoneDepart userId={currentUserId} />
+            <ReglagesProximite userId={currentUserId} />
             <RecapReglages householdId={household.id} />
             <Suspension userId={currentUserId} />
           </>

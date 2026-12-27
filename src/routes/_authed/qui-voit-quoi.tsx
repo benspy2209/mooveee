@@ -65,6 +65,12 @@ const LIGNES: Array<{ quoi: string; qui: string; quand: string }> = [
       'Seulement si vous l’acceptez. Mooveee s’en sert pour proposer des trajets proches ; elle ne donne jamais votre adresse.',
   },
   {
+    quoi: 'La distance entre vos deux communes, arrondie au kilomètre',
+    qui: 'Une famille hors de vos cercles, reliée à vous par une personne qui vous connaît tous les deux, quand vous publiez un trajet.',
+    quand:
+      'Jamais ni la commune ni l’adresse. Vous pouvez refuser dans Mon foyer : vous ne verrez alors personne hors de votre quartier non plus.',
+  },
+  {
     quoi: 'Le mot de passe de famille',
     qui: 'Votre foyer, et le conducteur du trajet réservé.',
     quand: 'Le conducteur ne le voit que le jour du trajet.',

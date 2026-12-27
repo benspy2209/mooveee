@@ -5,6 +5,11 @@ import { supabase } from '@/lib/supabase'
 import { ModerationHub } from '@/components/ModerationHub'
 import { ReservationDirecte, useOffre } from '@/components/ReservationDirecte'
 import { RelierCercles, usePistesChemin } from '@/components/CercleChemin'
+import {
+  EcrireIntermediaire,
+  lienIntermediaire,
+  usePlusLoin,
+} from '@/components/CercleProximite'
 import { IllustrationPicto, PictoCercle } from '@/components/Pictos'
 import {
   forgetInvitation,
@@ -1034,6 +1039,18 @@ function HubDetail({
           onRequested={load}
         />
       )}
+      {besoinCible && suggestions.length === 0 && (
+        <UnPeuPlusLoin
+          tripId={besoinCible.id}
+          titreSection={titreSection}
+          userId={userId}
+          householdId={householdId}
+          myChildren={myChildren}
+          mpLabelById={mpLabelById}
+          mesDemandes={mesDemandes}
+          onRequested={load}
+        />
+      )}
 
       {/* Document unique (C) : « Personne n'est disponible » seulement
           quand aucun trajet n'est ouvert dans le cercle, jamais au-dessus
@@ -1110,6 +1127,105 @@ function HubDetail({
   )
 }
 
+// Lot 16 : élargissement par un intermédiaire, toujours proposé avant
+// d'être affiché.
+function UnPeuPlusLoin({
+  tripId,
+  titreSection,
+  userId,
+  householdId,
+  myChildren,
+  mpLabelById,
+  mesDemandes,
+  onRequested,
+}: {
+  tripId: string
+  titreSection: string
+  userId: string
+  householdId: string
+  myChildren: Array<{ id: string; first_name: string }>
+  mpLabelById: Map<string, string>
+  mesDemandes: Map<string, { id: string; status: string }>
+  onRequested: () => void
+}) {
+  const [choix, setChoix] = useState<'attente' | 'oui' | 'non'>('attente')
+  const { liste, charge } = usePlusLoin(tripId, choix === 'oui')
+  if (choix === 'non') return null
+  if (choix === 'attente') {
+    return (
+      <section className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4 text-sm text-[var(--forest)]">
+        <h3 className="font-bold">Un peu plus loin ?</h3>
+        <p className="mt-1">
+          Voulez-vous voir les familles un peu plus loin, reliées par quelqu’un
+          que vous connaissez ?
+        </p>
+        <div className="mt-3 flex gap-2">
+          <button
+            type="button"
+            onClick={() => setChoix('oui')}
+            className="btn-lagoon px-4 py-2 text-sm font-semibold"
+          >
+            Oui, montrer
+          </button>
+          <button
+            type="button"
+            onClick={() => setChoix('non')}
+            className="px-4 py-2 text-sm font-semibold underline"
+          >
+            Non merci
+          </button>
+        </div>
+      </section>
+    )
+  }
+  if (!charge) return null
+  if (liste.length === 0) {
+    return (
+      <p className="text-sm text-gray-600">
+        Personne un peu plus loin pour l’instant. Pour voir des familles
+        proches, indiquez votre zone de départ dans Mon foyer.
+      </p>
+    )
+  }
+  return (
+    <>
+      <h3 className={titreSection}>Un peu plus loin</h3>
+      <p className="-mt-2 text-sm text-gray-600">
+        Reliées par quelqu’un que vous connaissez. Il rassure, il ne garantit
+        rien : vous demandez, le conducteur choisit.
+      </p>
+      <ul className="space-y-6 pt-2">
+        {liste.map((p) => (
+          <li key={`loin-${p.id}`} className="list-none">
+            <ul>
+              <HubTripCard
+                trip={p}
+                hubName={p.common_hub_name}
+                badge={lienIntermediaire(p)}
+                userId={userId}
+                householdId={householdId}
+                myChildren={myChildren}
+                meetingPointLabel={
+                  p.meeting_point_id
+                    ? mpLabelById.get(p.meeting_point_id)
+                    : undefined
+                }
+                reasons={[
+                  `${p.driver_first_name} · ${p.distance_km} km`,
+                  `${p.intermediary_first_name} fait le lien, membre de votre cercle ${p.common_hub_name}`,
+                ]}
+                existante={mesDemandes.get(p.id)}
+                onRequested={onRequested}
+              />
+            </ul>
+            <EcrireIntermediaire p={p} />
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
 function SurLeChemin({
   tripId,
   heure,
@@ -1175,9 +1291,11 @@ function HubTripCard({
   reasons,
   existante,
   onRequested,
+  badge,
 }: {
   trip: HubTripRow
   hubName: string
+  badge?: string
   userId: string
   householdId: string
   myChildren: Array<{ id: string; first_name: string }>
@@ -1252,7 +1370,7 @@ function HubTripCard({
           {trip.direction === 'aller' ? 'Aller' : 'Retour'}
         </Etiquette>
         <Etiquette teinte="menthe" className="px-3.5 py-1 text-sm">
-          Cercle : {hubName}
+          {badge ?? `Cercle : ${hubName}`}
         </Etiquette>
       </div>
       <div className="flex items-start gap-3">

@@ -2932,6 +2932,8 @@ export type Database = {
           niveau_notifications: string
           phone: string | null
           postal_code: string | null
+          proximite_rayon_km: number
+          proximite_refus: boolean
           testeur_vocal_at: string | null
           updated_at: string
           zone_commune: string | null
@@ -2954,6 +2956,8 @@ export type Database = {
           niveau_notifications?: string
           phone?: string | null
           postal_code?: string | null
+          proximite_rayon_km?: number
+          proximite_refus?: boolean
           testeur_vocal_at?: string | null
           updated_at?: string
           zone_commune?: string | null
@@ -2975,6 +2979,8 @@ export type Database = {
           niveau_notifications?: string
           phone?: string | null
           postal_code?: string | null
+          proximite_rayon_km?: number
+          proximite_refus?: boolean
           testeur_vocal_at?: string | null
           updated_at?: string
           zone_commune?: string | null
@@ -3460,6 +3466,37 @@ export type Database = {
         }
         Returns: string
       }
+      proximity_intermediary: {
+        Args: { p_other: string }
+        Returns: {
+          common_hub_name: string
+          intermediary_first_name: string
+          intermediary_id: string
+          sens: string
+        }[]
+      }
+      proximity_widened_trips: {
+        Args: { p_trip: string }
+        Returns: {
+          children_count: number
+          common_hub_name: string
+          destination_label: string
+          direction: Database["public"]["Enums"]["trip_direction"]
+          distance_km: number
+          driver_first_name: string
+          driver_id: string
+          id: string
+          intermediary_first_name: string
+          intermediary_id: string
+          meeting_point_id: string
+          origin_label: string
+          rayon_km: number
+          scheduled_at: string
+          seats_available: number
+          sens: string
+          status: Database["public"]["Enums"]["trip_status"]
+        }[]
+      }
       purge_donnees_expirees: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -3518,6 +3555,10 @@ export type Database = {
           p_jour: number
           p_rappel: number
         }
+        Returns: undefined
+      }
+      set_proximity_settings: {
+        Args: { p_rayon: number; p_refus: boolean }
         Returns: undefined
       }
       share_link_preview: {
@@ -3584,6 +3625,7 @@ export type Database = {
         }[]
       }
       trip_open_in_my_hubs: { Args: { p_trip: string }; Returns: boolean }
+      trip_open_via_intermediary: { Args: { p_trip: string }; Returns: boolean }
       trip_participant_households: {
         Args: { p_trip: string }
         Returns: string[]
@@ -3627,6 +3669,10 @@ export type Database = {
       withdraw_trip_request: { Args: { p_request: string }; Returns: undefined }
       withdraw_trip_request_approval: {
         Args: { p_proposal: string }
+        Returns: undefined
+      }
+      write_to_intermediary: {
+        Args: { p_body: string; p_trip: string }
         Returns: undefined
       }
     }
