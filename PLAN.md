@@ -16,7 +16,7 @@ Fait : lot 0 (Web Push), lot 4 sauf bouton vocal, corrections 25-26/12,
    [x] Décision b : bloquer une famille annule le trajet réservé
 4. [x] Lot 9 démarrage guidé + visite 8 écrans (PDF 26/12) · [x] Lot 10 style des planches (pictos illustrés ; palette et typo déjà conformes)
 5. [x] Lot 11 calendrier en couleurs, grille horaire · [x] Lot 12 demande au foyer puis cercles · [x] Lot 13 récap de la semaine
-6. [ ] Lot 14 zone de départ, itinéraires (aucune donnée nominative vers Google) · [ ] Lot 15 cercle de chemin
+6. [x] Lot 14 zone de départ, itinéraires (aucune donnée nominative vers Google) · [ ] Lot 15 cercle de chemin
 7. [ ] Lot 16 cercle de proximité (élargissement toujours proposé) · [ ] Lot 17 tour de rôle
 8. [ ] « L'essentiel d'abord » partout · [ ] vérifs AIPD · [ ] corrections
 

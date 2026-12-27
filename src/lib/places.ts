@@ -6,6 +6,8 @@
 // et la zone floue users.postal_code.
 import { supabase } from '@/lib/supabase'
 import { messageErreur } from '@/lib/erreurs'
+import { bboxRecherche, trierParDistance } from '@/lib/zone'
+import type { Point } from '@/lib/zone'
 
 export interface PlaceSuggestion {
   externalId: string
@@ -25,10 +27,8 @@ export interface FavoritePlace {
 
 const PHOTON_URL = 'https://photon.komoot.io/api'
 
-// Biais Belgique : centre approximatif du pays. Photon reste mondial,
-// le biais remonte simplement les résultats proches.
-const BIAS_LAT = 50.7
-const BIAS_LNG = 4.5
+// Centre par défaut : centre approximatif de la Belgique.
+export const CENTRE_BELGIQUE: Point = { lat: 50.7, lng: 4.5 }
 
 interface PhotonFeature {
   geometry?: { coordinates?: [number, number] }
@@ -44,13 +44,20 @@ interface PhotonFeature {
   }
 }
 
+// Lot 14 : du plus proche au plus loin. La zone de recherche part des
+// environs du centre (zone du parent, lieux du foyer, ou position du
+// téléphone s'il l'accepte), puis s'élargit à la Belgique et aux pays
+// voisins à mesure que la saisie s'allonge. Jamais le reste du monde.
 export async function searchPlaces(
   query: string,
   signal?: AbortSignal,
+  centre: Point = CENTRE_BELGIQUE,
 ): Promise<Array<PlaceSuggestion>> {
+  const b = bboxRecherche(query, centre)
   const url =
     `${PHOTON_URL}?q=${encodeURIComponent(query)}` +
-    `&lang=fr&limit=6&lat=${BIAS_LAT}&lon=${BIAS_LNG}`
+    `&lang=fr&limit=8&lat=${centre.lat.toFixed(2)}&lon=${centre.lng.toFixed(2)}` +
+    `&bbox=${b.minLng.toFixed(3)},${b.minLat.toFixed(3)},${b.maxLng.toFixed(3)},${b.maxLat.toFixed(3)}`
   const response = await fetch(url, { signal })
   if (!response.ok) {
     throw new Error(`Recherche de lieu indisponible (${response.status})`)
@@ -75,7 +82,37 @@ export async function searchPlaces(
       lng: lng ?? null,
     })
   }
-  return suggestions
+  return trierParDistance(suggestions, centre).slice(0, 6)
+}
+
+/** Centre de recherche : zone du parent, sinon lieux favoris du foyer. */
+export async function centreDeRecherche(householdId: string): Promise<Point> {
+  const { data: auth } = await supabase.auth.getUser()
+  if (auth.user) {
+    const { data: moi } = await supabase
+      .from('users')
+      .select('zone_lat, zone_lng')
+      .eq('id', auth.user.id)
+      .maybeSingle()
+    if (moi?.zone_lat != null && moi.zone_lng != null) {
+      return { lat: Number(moi.zone_lat), lng: Number(moi.zone_lng) }
+    }
+  }
+  const { data } = await supabase
+    .from('household_places')
+    .select('places (lat, lng)')
+    .eq('household_id', householdId)
+  const points = (data ?? [])
+    .map((r) => r.places)
+    .filter(
+      (p): p is { lat: number; lng: number } =>
+        p != null && p.lat != null && p.lng != null,
+    )
+  if (points.length === 0) return CENTRE_BELGIQUE
+  return {
+    lat: points.reduce((s, p) => s + Number(p.lat), 0) / points.length,
+    lng: points.reduce((s, p) => s + Number(p.lng), 0) / points.length,
+  }
 }
 
 // Upsert par external_place_id : deux formulations du même lieu pointent

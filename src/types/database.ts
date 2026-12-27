@@ -107,6 +107,25 @@ export type Database = {
           },
         ]
       }
+      api_calls_monthly: {
+        Row: {
+          calls: number
+          month: string
+          service: string
+        }
+        ComputedFields: never
+        Insert: {
+          calls?: number
+          month: string
+          service: string
+        }
+        Update: {
+          calls?: number
+          month?: string
+          service?: string
+        }
+        Relationships: []
+      }
       app_settings: {
         Row: {
           description: string | null
@@ -2908,6 +2927,12 @@ export type Database = {
           postal_code: string | null
           testeur_vocal_at: string | null
           updated_at: string
+          zone_commune: string | null
+          zone_consent_at: string | null
+          zone_lat: number | null
+          zone_lng: number | null
+          zone_rayon_km: number | null
+          zone_type: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2923,6 +2948,12 @@ export type Database = {
           postal_code?: string | null
           testeur_vocal_at?: string | null
           updated_at?: string
+          zone_commune?: string | null
+          zone_consent_at?: string | null
+          zone_lat?: number | null
+          zone_lng?: number | null
+          zone_rayon_km?: number | null
+          zone_type?: string | null
         }
         Update: {
           alertes_email?: boolean
@@ -2937,6 +2968,12 @@ export type Database = {
           postal_code?: string | null
           testeur_vocal_at?: string | null
           updated_at?: string
+          zone_commune?: string | null
+          zone_consent_at?: string | null
+          zone_lat?: number | null
+          zone_lng?: number | null
+          zone_rayon_km?: number | null
+          zone_type?: string | null
         }
         Relationships: []
       }
@@ -3383,6 +3420,7 @@ export type Database = {
           retires: number
         }[]
       }
+      record_api_call: { Args: { p_service: string }; Returns: number }
       record_share_link_event: {
         Args: { p_kind: string; p_token: string }
         Returns: undefined
@@ -3404,6 +3442,16 @@ export type Database = {
       reserved_trips_with_counterpart: {
         Args: { p_request: string }
         Returns: number
+      }
+      set_departure_zone: {
+        Args: {
+          p_commune: string
+          p_lat: number
+          p_lng: number
+          p_rayon: number
+          p_type: string
+        }
+        Returns: undefined
       }
       set_household_recap: {
         Args: {

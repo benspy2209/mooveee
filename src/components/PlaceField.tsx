@@ -3,9 +3,11 @@
 // n'existe pas dans OSM, le label saisi est conservé sans place_id —
 // aucune régression par rapport au champ texte historique.
 import { useEffect, useRef, useState } from 'react'
-import { Star } from 'lucide-react'
+import { LocateFixed, Star } from 'lucide-react'
 import {
+  CENTRE_BELGIQUE,
   addFavoritePlace,
+  centreDeRecherche,
   ensurePlace,
   fetchFavoritePlaces,
   removeFavoritePlace,
@@ -13,6 +15,7 @@ import {
 } from '@/lib/places'
 
 import type { FavoritePlace, PlaceSuggestion } from '@/lib/places'
+import type { Point } from '@/lib/zone'
 
 export interface PlaceValue {
   placeId: string | null
@@ -39,6 +42,33 @@ export function PlaceField({
   const debounceRef = useRef<number | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
+  // Lot 14 : centre de recherche (zone du parent ou lieux du foyer). La
+  // position du téléphone n'est lue que sur appui, arrondie, et gardée en
+  // mémoire le temps de la saisie : jamais enregistrée.
+  const [centre, setCentre] = useState<Point>(CENTRE_BELGIQUE)
+  const [autourDeMoi, setAutourDeMoi] = useState(false)
+
+  useEffect(() => {
+    void centreDeRecherche(householdId)
+      .then(setCentre)
+      .catch(() => undefined)
+  }, [householdId])
+
+  function utiliserMaPosition() {
+    if (!('geolocation' in navigator)) return
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCentre({
+          lat: Math.round(pos.coords.latitude * 100) / 100,
+          lng: Math.round(pos.coords.longitude * 100) / 100,
+        })
+        setAutourDeMoi(true)
+        if (value.label.trim().length >= 2) scheduleSearch(value.label)
+      },
+      () => setAutourDeMoi(false),
+      { enableHighAccuracy: false, maximumAge: 600000, timeout: 8000 },
+    )
+  }
 
   useEffect(() => {
     fetchFavoritePlaces(householdId)
@@ -59,14 +89,14 @@ export function PlaceField({
   function scheduleSearch(query: string) {
     if (debounceRef.current) window.clearTimeout(debounceRef.current)
     abortRef.current?.abort()
-    if (query.trim().length < 3) {
+    if (query.trim().length < 2) {
       setSuggestions([])
       return
     }
     debounceRef.current = window.setTimeout(() => {
       const controller = new AbortController()
       abortRef.current = controller
-      searchPlaces(query, controller.signal)
+      searchPlaces(query, controller.signal, centre)
         .then(setSuggestions)
         .catch(() => {
           // Photon indisponible : le texte libre suffit, pas d'erreur bloquante.
@@ -126,6 +156,19 @@ export function PlaceField({
           }}
           className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
         />
+        <button
+          type="button"
+          onClick={utiliserMaPosition}
+          aria-label="Chercher autour de moi"
+          aria-pressed={autourDeMoi}
+          title="Chercher autour de moi"
+          className="mt-1 shrink-0 p-2"
+          style={{
+            color: autourDeMoi ? 'var(--turquoise)' : 'var(--sea-ink-soft)',
+          }}
+        >
+          <LocateFixed size={18} />
+        </button>
         {value.placeId && (
           <button
             type="button"
@@ -173,9 +216,7 @@ export function PlaceField({
             </li>
           ))}
           {suggestions
-            .filter(
-              (s) => !matchingFavorites.some((f) => f.label === s.label),
-            )
+            .filter((s) => !matchingFavorites.some((f) => f.label === s.label))
             .map((suggestion) => (
               <li key={suggestion.externalId}>
                 <button
@@ -186,7 +227,10 @@ export function PlaceField({
                 >
                   {suggestion.label}
                   {suggestion.detail && (
-                    <span className="text-gray-400"> · {suggestion.detail}</span>
+                    <span className="text-gray-400">
+                      {' '}
+                      · {suggestion.detail}
+                    </span>
                   )}
                 </button>
               </li>

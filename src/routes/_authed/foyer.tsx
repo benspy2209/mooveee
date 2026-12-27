@@ -54,6 +54,7 @@ import {
 } from '@/components/Confiance'
 import { IllustrationPicto, PictoFoyer } from '@/components/Pictos'
 import { RecapReglages, Suspension } from '@/components/RecapSemaine'
+import { ZoneDepart } from '@/components/ZoneDepart'
 
 type HouseholdRole = Database['public']['Enums']['household_role']
 
@@ -466,6 +467,7 @@ function HouseholdScreen({
               householdId={household.id}
               userId={currentUserId}
             />
+            <ZoneDepart userId={currentUserId} />
             <RecapReglages householdId={household.id} />
             <Suspension userId={currentUserId} />
           </>

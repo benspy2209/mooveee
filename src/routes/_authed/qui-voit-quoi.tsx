@@ -59,6 +59,12 @@ const LIGNES: Array<{ quoi: string; qui: string; quand: string }> = [
       'Rien n’est montré avant la réservation. La plaque seulement si vous l’acceptez.',
   },
   {
+    quoi: 'Votre zone de départ (commune et rayon)',
+    qui: 'Vous et les adultes de votre foyer. Jamais les cercles.',
+    quand:
+      'Seulement si vous l’acceptez. Mooveee s’en sert pour proposer des trajets proches ; elle ne donne jamais votre adresse.',
+  },
+  {
     quoi: 'Le mot de passe de famille',
     qui: 'Votre foyer, et le conducteur du trajet réservé.',
     quand: 'Le conducteur ne le voit que le jour du trajet.',
