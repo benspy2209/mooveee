@@ -1935,6 +1935,216 @@ export type Database = {
           },
         ]
       }
+      rotation_agreements: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          direction: Database["public"]["Enums"]["trip_direction"]
+          ends_on: string
+          hub_id: string
+          id: string
+          label: string
+          pattern: string
+          starts_on: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          direction: Database["public"]["Enums"]["trip_direction"]
+          ends_on: string
+          hub_id: string
+          id?: string
+          label: string
+          pattern: string
+          starts_on: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          direction?: Database["public"]["Enums"]["trip_direction"]
+          ends_on?: string
+          hub_id?: string
+          id?: string
+          label?: string
+          pattern?: string
+          starts_on?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rotation_agreements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rotation_agreements_hub_id_fkey"
+            columns: ["hub_id"]
+            isOneToOne: false
+            referencedRelation: "hubs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rotation_members: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          activity_id: string | null
+          agreement_id: string
+          household_id: string
+          position: number
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          activity_id?: string | null
+          agreement_id: string
+          household_id: string
+          position: number
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          activity_id?: string | null
+          agreement_id?: string
+          household_id?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rotation_members_accepted_by_fkey"
+            columns: ["accepted_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rotation_members_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: false
+            referencedRelation: "activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rotation_members_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "rotation_agreements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rotation_members_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rotation_occurrences: {
+        Row: {
+          agreement_id: string
+          driver_household_id: string | null
+          driver_trip_id: string | null
+          on_date: string
+          planned_household_id: string | null
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          agreement_id: string
+          driver_household_id?: string | null
+          driver_trip_id?: string | null
+          on_date: string
+          planned_household_id?: string | null
+          state?: string
+        }
+        Update: {
+          agreement_id?: string
+          driver_household_id?: string | null
+          driver_trip_id?: string | null
+          on_date?: string
+          planned_household_id?: string | null
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rotation_occurrences_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "rotation_agreements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rotation_occurrences_driver_household_id_fkey"
+            columns: ["driver_household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rotation_occurrences_driver_trip_id_fkey"
+            columns: ["driver_trip_id"]
+            isOneToOne: false
+            referencedRelation: "hub_trips_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rotation_occurrences_driver_trip_id_fkey"
+            columns: ["driver_trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rotation_occurrences_planned_household_id_fkey"
+            columns: ["planned_household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rotation_slots: {
+        Row: {
+          agreement_id: string
+          driver_household_id: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          agreement_id: string
+          driver_household_id: string
+          weekday: number
+        }
+        Update: {
+          agreement_id?: string
+          driver_household_id?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rotation_slots_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "rotation_agreements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rotation_slots_driver_household_id_fkey"
+            columns: ["driver_household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       share_link_events: {
         Row: {
           created_at: string
@@ -2606,6 +2816,7 @@ export type Database = {
           requester_household_id: string
           requester_id: string
           responded_at: string | null
+          rotation_agreement_id: string | null
           status: Database["public"]["Enums"]["trip_request_status"]
           trip_id: string
         }
@@ -2619,6 +2830,7 @@ export type Database = {
           requester_household_id: string
           requester_id: string
           responded_at?: string | null
+          rotation_agreement_id?: string | null
           status?: Database["public"]["Enums"]["trip_request_status"]
           trip_id: string
         }
@@ -2631,6 +2843,7 @@ export type Database = {
           requester_household_id?: string
           requester_id?: string
           responded_at?: string | null
+          rotation_agreement_id?: string | null
           status?: Database["public"]["Enums"]["trip_request_status"]
           trip_id?: string
         }
@@ -2654,6 +2867,13 @@ export type Database = {
             columns: ["requester_id"]
             isOneToOne: false
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_requests_rotation_agreement_id_fkey"
+            columns: ["rotation_agreement_id"]
+            isOneToOne: false
+            referencedRelation: "rotation_agreements"
             referencedColumns: ["id"]
           },
           {
@@ -3135,6 +3355,10 @@ export type Database = {
         Returns: string
       }
       accept_hub_link: { Args: { p_relation: string }; Returns: undefined }
+      accept_rotation: {
+        Args: { p_activity: string; p_agreement: string }
+        Returns: string
+      }
       accept_trip_request: { Args: { p_request: string }; Returns: undefined }
       approve_trip_request_proposal: {
         Args: { p_proposal: string }
@@ -3166,6 +3390,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
+      auth_rotation_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       block_household_from_request: {
         Args: { p_request: string }
         Returns: undefined
@@ -3230,6 +3455,8 @@ export type Database = {
         Args: { p_token: string }
         Returns: undefined
       }
+      decline_rotation: { Args: { p_agreement: string }; Returns: undefined }
+      default_rotation_end: { Args: { p_from: string }; Returns: string }
       delete_activity: {
         Args: { p_activity: string; p_dry_run?: boolean }
         Returns: {
@@ -3384,6 +3611,7 @@ export type Database = {
           trip_id: string
         }[]
       }
+      next_school_holiday: { Args: { p_from: string }; Returns: string }
       note_call_attempt: {
         Args: { p_result: string; p_trip: string }
         Returns: string
@@ -3447,6 +3675,17 @@ export type Database = {
       propose_family_link: { Args: { p_request: string }; Returns: undefined }
       propose_hub_link: {
         Args: { p_from: string; p_join_code: string }
+        Returns: string
+      }
+      propose_rotation: {
+        Args: {
+          p_ends_on: string
+          p_households: string[]
+          p_hub: string
+          p_pattern: string
+          p_slots: Json
+          p_trip: string
+        }
         Returns: string
       }
       propose_trip_request_terms: {
@@ -3525,6 +3764,7 @@ export type Database = {
         Args: { p_proposal: string }
         Returns: undefined
       }
+      renew_rotation: { Args: { p_agreement: string }; Returns: string }
       request_counterpart_blocked_by_me: {
         Args: { p_request: string }
         Returns: boolean
@@ -3537,6 +3777,51 @@ export type Database = {
       reserved_trips_with_counterpart: {
         Args: { p_request: string }
         Returns: number
+      }
+      rotation_apply: { Args: { p_agreement: string }; Returns: undefined }
+      rotation_candidate_families: {
+        Args: { p_hub: string }
+        Returns: {
+          household_id: string
+          label: string
+        }[]
+      }
+      rotation_household_in_hub: {
+        Args: { p_household: string; p_hub: string }
+        Returns: boolean
+      }
+      rotation_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          agreement_id: string
+          awaiting_me: boolean
+          balance: string
+          direction: Database["public"]["Enums"]["trip_direction"]
+          ends_on: string
+          families: string
+          hub_name: string
+          label: string
+          my_days: number
+          my_household_id: string
+          past_total: number
+          pattern: string
+          starts_on: string
+          status: string
+          waiting_count: number
+        }[]
+      }
+      rotation_plan: { Args: { p_agreement: string }; Returns: undefined }
+      rotation_take_over: { Args: { p_trip: string }; Returns: undefined }
+      rotation_upcoming: {
+        Args: { p_agreement: string }
+        Returns: {
+          family: string
+          mine: boolean
+          on_date: string
+          sans_conducteur: boolean
+          state: string
+          trip_id: string
+        }[]
       }
       set_departure_zone: {
         Args: {
