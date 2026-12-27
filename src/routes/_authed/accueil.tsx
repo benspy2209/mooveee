@@ -8,6 +8,7 @@ import type { CeQuiVousAttend, DemandeAttente } from '@/lib/accueil'
 import { LIBELLE_STATUT, statutTrajet } from '@/lib/parcours'
 import { messageErreur } from '@/lib/erreurs'
 import { CarteVedette, LigneLien } from '@/components/ui-mooveee'
+import { BoutonVocal } from '@/components/BoutonVocal'
 
 // Accueil « Que voulez-vous faire ? » (dossier étape 2, décision 2 ;
 // complément du 25/12, point 4 ; planches V5 01 et 28) : un bonjour,
@@ -346,6 +347,9 @@ function AccueilPage() {
             </span>
           </Link>
         </nav>
+
+        {/* Lot 4 (étape 2) : dictée annoncée, « Bientôt ». */}
+        <BoutonVocal variante="grand" />
 
         {/* Demandes : sur l'accueil, avec une pastille (quatre onglets). */}
         <LigneLien

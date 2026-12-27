@@ -124,10 +124,18 @@ Deno.serve(async (req) => {
 
   if (!reponse || !reponse.ok) {
     await admin.from('notifications').update({ email_status: 'echec' }).eq('id', notif.id)
-    // Motif renvoyé par Brevo (ex. « Key not found », « unrecognised IP
-    // address ») : jamais la clé ni le contenu du mail.
+    // Motif renvoyé par Brevo : seulement le code et une cause connue.
+    // Le message brut peut contenir l'adresse du destinataire : il ne va
+    // jamais dans les journaux (données personnelles).
     const motif = reponse
-      ? await reponse.json().then((j) => `${j?.code ?? ''} ${j?.message ?? ''}`.slice(0, 200)).catch(() => null)
+      ? await reponse
+          .json()
+          .then((j) => {
+            const code = typeof j?.code === 'string' ? j.code.slice(0, 40) : null
+            const ip = typeof j?.message === 'string' && /unrecognised IP/i.test(j.message)
+            return ip ? `${code} : adresse IP non autorisée chez Brevo` : code
+          })
+          .catch(() => null)
       : null
     console.log(JSON.stringify({ evenement: 'email_echec', statut: reponse?.status ?? null, motif }))
     return json({ envoye: false })

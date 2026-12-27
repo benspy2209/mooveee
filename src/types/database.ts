@@ -2534,6 +2534,7 @@ export type Database = {
           locale: string
           phone: string | null
           postal_code: string | null
+          testeur_vocal_at: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -2547,6 +2548,7 @@ export type Database = {
           locale?: string
           phone?: string | null
           postal_code?: string | null
+          testeur_vocal_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -2559,6 +2561,7 @@ export type Database = {
           locale?: string
           phone?: string | null
           postal_code?: string | null
+          testeur_vocal_at?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -2836,6 +2839,7 @@ export type Database = {
         Returns: number
       }
       hub_user_first_name: { Args: { p_user: string }; Returns: string }
+      inscrire_testeur_vocal: { Args: { p_actif?: boolean }; Returns: string }
       is_trip_participant: { Args: { p_trip: string }; Returns: boolean }
       is_trip_request_participant: {
         Args: { p_request: string }

@@ -22,6 +22,7 @@ import {
 import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
 import { lieuPourLeFoyer } from '@/lib/rendezvous'
+import { BoutonVocal } from '@/components/BoutonVocal'
 
 type RequestStatus = Database['public']['Enums']['trip_request_status']
 type TripDirection = Database['public']['Enums']['trip_direction']
@@ -430,6 +431,7 @@ function DemandesPage() {
         <TitreEcran
           titre="Les demandes de place"
           sousTitre="Ce que vous recevez, ce que vous avez demandé."
+          action={<BoutonVocal />}
         />
 
         <h2 className="pt-2 text-sm font-semibold text-gray-700">

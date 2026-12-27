@@ -48,6 +48,7 @@ import type { WallClock } from '@/lib/trips'
 import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
 import { lieuPourLeFoyer, pointParDefaut } from '@/lib/rendezvous'
+import { BoutonVocal } from '@/components/BoutonVocal'
 
 type TripStatus = Database['public']['Enums']['trip_status']
 type TripDirection = Database['public']['Enums']['trip_direction']
@@ -747,6 +748,7 @@ function WeekScreen({
             sousTitre={
               <span className="first-letter:uppercase">{rangeLabel}</span>
             }
+            action={<BoutonVocal />}
           />
           <div
             role="group"

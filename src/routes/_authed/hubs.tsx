@@ -40,6 +40,7 @@ import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
 import { labelMatch } from '@/lib/rendezvous'
 import { lireApercuInvitation } from '@/lib/apercuInvitation'
+import { BoutonVocal } from '@/components/BoutonVocal'
 
 type HubKind = Database['public']['Enums']['hub_kind']
 type HubStatus = Database['public']['Enums']['hub_status']
@@ -402,6 +403,7 @@ function HubsPage() {
         <TitreEcran
           titre="Mes cercles de confiance"
           sousTitre="Un cercle de confiance relie plusieurs familles autour d’une école, d’un club ou d’un quartier pour organiser les trajets ensemble."
+          action={<BoutonVocal />}
         />
 
         {validated.length > 0 && (

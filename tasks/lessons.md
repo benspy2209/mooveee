@@ -11,3 +11,4 @@
 [2026-08-15] | Fin de tâche annoncée sans dire explicitement si commit et push étaient faits — Ben a dû demander deux fois | Chaque réponse de fin de tâche se termine par l'état git explicite : « commité (hash) + pushé » ou « commité, PAS pushé » ou « rien à committer ». Toujours, sans exception.
 
 [2026-12-20] | Visuels de Stéphane : seul le thème global et l accueil ont été refaits, alors que Ben avait demandé « va au bout » | Quand Ben dit « va au bout » ou « fais tout » sur un chantier de maquettes, refaire CHAQUE écran sur ses planches avant de livrer, jamais seulement le socle commun.
+[27/12/2026] | Après le paquet 1, je me suis arrêté pour demander « go » alors que Ben avait demandé plusieurs fois de faire TOUS les paquets | Quand Ben dit « fais tout », enchaîner les paquets sans attendre de go ; ne s'arrêter que pour une action que lui seul peut faire (clé, déploiement bloqué), et la signaler sans bloquer le reste
