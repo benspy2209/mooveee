@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { HandHeart, Heart, Inbox, Search } from 'lucide-react'
+import { Heart, Inbox } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { ceQuiVousAttend } from '@/lib/accueil'
@@ -11,6 +11,7 @@ import { CarteVedette, LigneLien } from '@/components/ui-mooveee'
 import { BoutonVocal } from '@/components/BoutonVocal'
 import { DemarrageGuide, demarrageTermine } from '@/components/DemarrageGuide'
 import type { EtatDemarrage } from '@/components/DemarrageGuide'
+import { PictoEmmener, PictoOrganiser, PictoTrouver } from '@/components/Pictos'
 
 // Accueil « Que voulez-vous faire ? » (dossier étape 2, décision 2 ;
 // complément du 25/12, point 4 ; planches V5 01 et 28) : un bonjour,
@@ -336,7 +337,9 @@ function AccueilPage() {
             to="/hubs"
             className="flex items-center gap-4 rounded-3xl btn-lagoon px-5 py-5 no-underline"
           >
-            <Search aria-hidden className="h-8 w-8 shrink-0" />
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/90">
+              <PictoTrouver className="h-9 w-9" />
+            </span>
             <span>
               <span className="block text-lg font-bold">
                 J’ai besoin d’un trajet
@@ -350,7 +353,9 @@ function AccueilPage() {
             to="/semaine"
             className="flex items-center gap-4 rounded-3xl btn-ghost px-5 py-5 no-underline"
           >
-            <HandHeart aria-hidden className="h-8 w-8 shrink-0" />
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white">
+              <PictoEmmener className="h-9 w-9" />
+            </span>
             <span>
               <span className="block text-lg font-bold">
                 Je peux emmener un enfant
@@ -450,12 +455,19 @@ function CarteAttente({ attente }: { attente: CeQuiVousAttend }) {
         etiquette="Prochain trajet à organiser"
         teinteEtiquette="soleil"
       >
-        <p className="text-xl font-bold text-gray-900">
-          {quand(t.scheduled_at)}
-        </p>
-        <p className="mt-1 text-sm text-gray-600">
-          {t.libelle}, {sensDe(t.direction)}
-        </p>
+        <div className="flex items-center gap-4">
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[var(--peche)]">
+            <PictoOrganiser className="h-10 w-10" />
+          </span>
+          <div>
+            <p className="text-xl font-bold text-gray-900">
+              {quand(t.scheduled_at)}
+            </p>
+            <p className="mt-1 text-sm text-gray-600">
+              {t.libelle}, {sensDe(t.direction)}
+            </p>
+          </div>
+        </div>
         <Link
           to="/hubs"
           search={{ trajet: t.id }}

@@ -7,22 +7,16 @@ import {
   BoutonBas,
   BoutonBasLien,
   Etiquette,
-  Illustration,
   Pastille,
   TitreEcran,
 } from '@/components/ui-mooveee'
-import {
-  ArrowRight,
-  CalendarDays,
-  Car,
-  Inbox,
-  MessageCircle,
-} from 'lucide-react'
+import { ArrowRight, CalendarDays, Inbox, MessageCircle } from 'lucide-react'
 
 import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
 import { lieuPourLeFoyer } from '@/lib/rendezvous'
 import { BoutonVocal } from '@/components/BoutonVocal'
+import { IllustrationPicto, PictoTrouver } from '@/components/Pictos'
 
 type RequestStatus = Database['public']['Enums']['trip_request_status']
 type TripDirection = Database['public']['Enums']['trip_direction']
@@ -468,7 +462,7 @@ function DemandesPage() {
               Aucune demande envoyée. Les trajets où une famille offre des
               places sont dans vos cercles.
             </p>
-            <Illustration icone={Car} teinte="menthe" />
+            <IllustrationPicto picto={PictoTrouver} teinte="menthe" />
             {/* La phrase seule obligeait à deviner le chemin : le bouton
                 mène là où se trouvent les places (retour du porteur,
                 20/10/2026). */}

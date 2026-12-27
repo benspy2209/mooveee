@@ -52,6 +52,7 @@ import {
   MaVoiture,
   MotDePasseFamille,
 } from '@/components/Confiance'
+import { IllustrationPicto, PictoFoyer } from '@/components/Pictos'
 
 type HouseholdRole = Database['public']['Enums']['household_role']
 
@@ -296,7 +297,7 @@ function CreateHouseholdScreen({ onCreated }: { onCreated: () => void }) {
           </p>
         )}
 
-        <Illustration icone={Home} teinte="menthe" />
+        <IllustrationPicto picto={PictoFoyer} teinte="menthe" />
 
         <BoutonBas
           type="submit"
@@ -449,7 +450,7 @@ function HouseholdScreen({
 
         {isAdmin && !inviteOpen && (
           <>
-            <Illustration icone={Home} teinte="menthe" />
+            <IllustrationPicto picto={PictoFoyer} teinte="menthe" />
             <BoutonBas icone={UserPlus} onClick={() => setInviteOpen(true)}>
               Inviter un adulte responsable
             </BoutonBas>

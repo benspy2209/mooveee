@@ -16,7 +16,6 @@ import type { Fiche, FicheEvenement } from '@/lib/fiche-trajet'
 import { lectureRetard } from '@/lib/retard'
 import {
   CalendarDays,
-  CarFront,
   ChevronDown,
   Clock3,
   Flag,
@@ -40,6 +39,7 @@ import { messageErreur } from '@/lib/erreurs'
 import { BoutonJeNePeuxPlus, SuiviRemplacement } from '@/components/Desistement'
 import { SuivreEnDirect } from '@/components/NiveauNotifications'
 import { LienAssurance, QuiVientChercher } from '@/components/Confiance'
+import { PictoDepot, PictoJourJ } from '@/components/Pictos'
 
 // Fiche du jour (planches 38 à 52). Chaque bouton DÉCLARE un fait au nom
 // de la personne connectée : l'application ne voit pas l'enfant. Les
@@ -264,7 +264,9 @@ function FicheTrajetPage() {
           }
         >
           <div className="flex items-center gap-4">
-            <Pastille icone={CarFront} teinte="peche" taille="lg" />
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[var(--peche)]">
+              <PictoJourJ className="h-10 w-10" />
+            </span>
             <div className="min-w-0 border-l-2 border-[var(--forest)]/40 pl-4">
               <p className="text-lg font-bold leading-snug text-[var(--forest)]">
                 {lieuxAffiches(fiche).depart} → {lieuxAffiches(fiche).arrivee}
@@ -486,6 +488,7 @@ function FicheTrajetPage() {
                       onClick={() => demander('remise_declaree', c.child_id)}
                       className={classeAction}
                     >
+                      <PictoDepot className="mr-2 inline h-7 w-7 align-middle" />
                       {libelleBoutonDepot(
                         fiche.agreements.find((a) => a.child_id === c.child_id),
                       )}

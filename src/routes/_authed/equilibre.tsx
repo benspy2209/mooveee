@@ -3,12 +3,13 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { imbalanceIsDurable } from '@/lib/concierge'
-import { Car, HandHeart, Heart, LifeBuoy, Scale, Sparkles } from 'lucide-react'
-import { Illustration, LigneCarte, TitreEcran } from '@/components/ui-mooveee'
+import { Car, Heart, LifeBuoy, Scale, Sparkles } from 'lucide-react'
+import { LigneCarte, TitreEcran } from '@/components/ui-mooveee'
 import type { LucideIcon } from 'lucide-react'
 
 import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
+import { IllustrationPicto, PictoMooves } from '@/components/Pictos'
 
 type Movement = Database['public']['Enums']['moove_movement']
 
@@ -235,7 +236,7 @@ function EquilibrePage() {
               Aucun mouvement pour le moment. Conduisez ou demandez une place
               via votre cercle : chaque trajet accepté apparaîtra ici.
             </p>
-            <Illustration icone={HandHeart} teinte="peche" />
+            <IllustrationPicto picto={PictoMooves} teinte="peche" />
           </>
         ) : (
           <ul className="space-y-3">

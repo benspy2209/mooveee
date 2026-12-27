@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { ModerationHub } from '@/components/ModerationHub'
 import { ReservationDirecte, useOffre } from '@/components/ReservationDirecte'
+import { IllustrationPicto, PictoCercle } from '@/components/Pictos'
 import {
   forgetInvitation,
   invitationLink,
@@ -406,6 +407,9 @@ function HubsPage() {
           sousTitre="Un cercle de confiance relie plusieurs familles autour d’une école, d’un club ou d’un quartier pour organiser les trajets ensemble."
           action={<BoutonVocal />}
         />
+        {validated.length === 0 && (
+          <IllustrationPicto picto={PictoCercle} teinte="lavande" />
+        )}
 
         {validated.length > 0 && (
           <section aria-labelledby="mes-hubs" className="space-y-3">
