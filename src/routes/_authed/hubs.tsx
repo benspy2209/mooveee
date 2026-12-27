@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { ModerationHub } from '@/components/ModerationHub'
 import { ReservationDirecte, useOffre } from '@/components/ReservationDirecte'
+import { RelierCercles, usePistesChemin } from '@/components/CercleChemin'
 import { IllustrationPicto, PictoCercle } from '@/components/Pictos'
 import {
   forgetInvitation,
@@ -960,6 +961,7 @@ function HubDetail({
       )}
 
       {isAdmin && <ModerationHub hubId={hubId} membres={validatedMembers} />}
+      {isAdmin && <RelierCercles hubId={hubId} />}
 
       <MeetingPointsSection
         hubId={hubId}
@@ -1014,6 +1016,23 @@ function HubDetail({
             ))}
           </ul>
         </>
+      )}
+
+      {/* Lot 15 : quand le cercle n'a rien de direct, les trajets publiés
+          qui passent sur le chemin (ce cercle et les cercles reliés). Une
+          piste mène à la demande de place habituelle. */}
+      {besoinCible && suggestions.length === 0 && (
+        <SurLeChemin
+          tripId={besoinCible.id}
+          heure={besoinCible.scheduled_at}
+          titreSection={titreSection}
+          userId={userId}
+          householdId={householdId}
+          myChildren={myChildren}
+          mpLabelById={mpLabelById}
+          mesDemandes={mesDemandes}
+          onRequested={load}
+        />
       )}
 
       {/* Document unique (C) : « Personne n'est disponible » seulement
@@ -1088,6 +1107,61 @@ function HubDetail({
         </ul>
       )}
     </div>
+  )
+}
+
+function SurLeChemin({
+  tripId,
+  heure,
+  titreSection,
+  userId,
+  householdId,
+  myChildren,
+  mpLabelById,
+  mesDemandes,
+  onRequested,
+}: {
+  tripId: string
+  heure: string
+  titreSection: string
+  userId: string
+  householdId: string
+  myChildren: Array<{ id: string; first_name: string }>
+  mpLabelById: Map<string, string>
+  mesDemandes: Map<string, { id: string; status: string }>
+  onRequested: () => void
+}) {
+  const pistesChemin = usePistesChemin(tripId, heure)
+  if (pistesChemin.length === 0) return null
+  return (
+    <>
+      <h3 className={titreSection}>Sur le chemin</h3>
+      <p className="-mt-2 text-sm text-gray-600">
+        Ces trajets ne vont pas exactement au même endroit, mais passent près, à
+        une heure proche. Rien n’est réservé : vous demandez, le conducteur
+        choisit.
+      </p>
+      <ul className="space-y-6 pt-2">
+        {pistesChemin.map(({ candidat: c, piste }) => (
+          <HubTripCard
+            key={`chemin-${c.id}`}
+            trip={c}
+            hubName={c.hub_name}
+            userId={userId}
+            householdId={householdId}
+            myChildren={myChildren}
+            meetingPointLabel={
+              c.meeting_point_id
+                ? mpLabelById.get(c.meeting_point_id)
+                : undefined
+            }
+            reasons={[piste.phrase]}
+            existante={mesDemandes.get(c.id)}
+            onRequested={onRequested}
+          />
+        ))}
+      </ul>
+    </>
   )
 }
 

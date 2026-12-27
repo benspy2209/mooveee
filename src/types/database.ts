@@ -21,6 +21,7 @@ export type Database = {
           created_at: string
           departure_delay_min: number | null
           distance_band: Database["public"]["Enums"]["distance_band"]
+          ecart_max_min: number
           ends_at: string | null
           household_id: string
           hub_id: string | null
@@ -33,6 +34,7 @@ export type Database = {
           rrule: string | null
           series_ends_on: string | null
           starts_at: string | null
+          temps_en_plus_max_min: number
           travel_minutes: number | null
         }
         ComputedFields: never
@@ -42,6 +44,7 @@ export type Database = {
           created_at?: string
           departure_delay_min?: number | null
           distance_band?: Database["public"]["Enums"]["distance_band"]
+          ecart_max_min?: number
           ends_at?: string | null
           household_id: string
           hub_id?: string | null
@@ -54,6 +57,7 @@ export type Database = {
           rrule?: string | null
           series_ends_on?: string | null
           starts_at?: string | null
+          temps_en_plus_max_min?: number
           travel_minutes?: number | null
         }
         Update: {
@@ -62,6 +66,7 @@ export type Database = {
           created_at?: string
           departure_delay_min?: number | null
           distance_band?: Database["public"]["Enums"]["distance_band"]
+          ecart_max_min?: number
           ends_at?: string | null
           household_id?: string
           hub_id?: string | null
@@ -74,6 +79,7 @@ export type Database = {
           rrule?: string | null
           series_ends_on?: string | null
           starts_at?: string | null
+          temps_en_plus_max_min?: number
           travel_minutes?: number | null
         }
         Relationships: [
@@ -2918,6 +2924,7 @@ export type Database = {
           alertes_email: boolean
           avatar_url: string | null
           created_at: string
+          detour_max_min: number
           first_name: string
           id: string
           last_name: string | null
@@ -2939,6 +2946,7 @@ export type Database = {
           alertes_email?: boolean
           avatar_url?: string | null
           created_at?: string
+          detour_max_min?: number
           first_name: string
           id: string
           last_name?: string | null
@@ -2959,6 +2967,7 @@ export type Database = {
           alertes_email?: boolean
           avatar_url?: string | null
           created_at?: string
+          detour_max_min?: number
           first_name?: string
           id?: string
           last_name?: string | null
@@ -3119,6 +3128,7 @@ export type Database = {
         Args: { p_token: string }
         Returns: string
       }
+      accept_hub_link: { Args: { p_relation: string }; Returns: undefined }
       accept_trip_request: { Args: { p_request: string }; Returns: undefined }
       approve_trip_request_proposal: {
         Args: { p_proposal: string }
@@ -3143,6 +3153,10 @@ export type Database = {
       }
       auth_hub_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       auth_hub_member_user_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      auth_linked_hub_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
@@ -3263,6 +3277,15 @@ export type Database = {
           name: string
         }[]
       }
+      hub_links_for_admin: {
+        Args: { p_hub: string }
+        Returns: {
+          other_hub_name: string
+          relation_id: string
+          sens: string
+          statut: string
+        }[]
+      }
       hub_member_profiles: {
         Args: { p_hub: string }
         Returns: {
@@ -3380,11 +3403,46 @@ export type Database = {
         Args: { p_request: string }
         Returns: undefined
       }
+      path_hub_candidates: {
+        Args: { p_trip: string }
+        Returns: {
+          besoin_arrivee_lat: number
+          besoin_arrivee_lng: number
+          besoin_depart_lat: number
+          besoin_depart_lng: number
+          children_count: number
+          departure_zone: string
+          destination_label: string
+          destination_place_id: string
+          detour_max_min: number
+          direction: Database["public"]["Enums"]["trip_direction"]
+          driver_first_name: string
+          driver_id: string
+          ecart_max_min: number
+          hub_id: string
+          hub_name: string
+          id: string
+          meeting_point_id: string
+          offre_arrivee_lat: number
+          offre_arrivee_lng: number
+          offre_depart_lat: number
+          offre_depart_lng: number
+          origin_label: string
+          scheduled_at: string
+          seats_available: number
+          status: Database["public"]["Enums"]["trip_status"]
+          temps_en_plus_max_min: number
+        }[]
+      }
       process_household_asks: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
       propose_family_link: { Args: { p_request: string }; Returns: undefined }
+      propose_hub_link: {
+        Args: { p_from: string; p_join_code: string }
+        Returns: string
+      }
       propose_trip_request_terms: {
         Args: {
           p_booster: string
