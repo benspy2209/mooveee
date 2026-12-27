@@ -16,6 +16,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RejoindreRouteImport } from './routes/rejoindre'
 import { Route as AuthedAccueilRouteImport } from './routes/_authed/accueil'
 import { Route as AuthedActivitesRouteImport } from './routes/_authed/activites'
+import { Route as AuthedAssuranceRouteImport } from './routes/_authed/assurance'
 import { Route as AuthedBienvenueRouteImport } from './routes/_authed/bienvenue'
 import { Route as AuthedDecouvrirRouteImport } from './routes/_authed/decouvrir'
 import { Route as AuthedDemandesRouteImport } from './routes/_authed/demandes'
@@ -62,6 +63,11 @@ const AuthedAccueilRoute = AuthedAccueilRouteImport.update({
 const AuthedActivitesRoute = AuthedActivitesRouteImport.update({
   id: '/activites',
   path: '/activites',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAssuranceRoute = AuthedAssuranceRouteImport.update({
+  id: '/assurance',
+  path: '/assurance',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedBienvenueRoute = AuthedBienvenueRouteImport.update({
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/rejoindre': typeof RejoindreRoute
   '/accueil': typeof AuthedAccueilRoute
   '/activites': typeof AuthedActivitesRoute
+  '/assurance': typeof AuthedAssuranceRoute
   '/bienvenue': typeof AuthedBienvenueRoute
   '/decouvrir': typeof AuthedDecouvrirRoute
   '/demandes': typeof AuthedDemandesRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/rejoindre': typeof RejoindreRoute
   '/accueil': typeof AuthedAccueilRoute
   '/activites': typeof AuthedActivitesRoute
+  '/assurance': typeof AuthedAssuranceRoute
   '/bienvenue': typeof AuthedBienvenueRoute
   '/decouvrir': typeof AuthedDecouvrirRoute
   '/demandes': typeof AuthedDemandesRoute
@@ -181,6 +189,7 @@ export interface FileRoutesById {
   '/rejoindre': typeof RejoindreRoute
   '/_authed/accueil': typeof AuthedAccueilRoute
   '/_authed/activites': typeof AuthedActivitesRoute
+  '/_authed/assurance': typeof AuthedAssuranceRoute
   '/_authed/bienvenue': typeof AuthedBienvenueRoute
   '/_authed/decouvrir': typeof AuthedDecouvrirRoute
   '/_authed/demandes': typeof AuthedDemandesRoute
@@ -204,6 +213,7 @@ export interface FileRouteTypes {
     | '/rejoindre'
     | '/accueil'
     | '/activites'
+    | '/assurance'
     | '/bienvenue'
     | '/decouvrir'
     | '/demandes'
@@ -225,6 +235,7 @@ export interface FileRouteTypes {
     | '/rejoindre'
     | '/accueil'
     | '/activites'
+    | '/assurance'
     | '/bienvenue'
     | '/decouvrir'
     | '/demandes'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/rejoindre'
     | '/_authed/accueil'
     | '/_authed/activites'
+    | '/_authed/assurance'
     | '/_authed/bienvenue'
     | '/_authed/decouvrir'
     | '/_authed/demandes'
@@ -319,6 +331,13 @@ declare module '@tanstack/react-router' {
       path: '/activites'
       fullPath: '/activites'
       preLoaderRoute: typeof AuthedActivitesRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/assurance': {
+      id: '/_authed/assurance'
+      path: '/assurance'
+      fullPath: '/assurance'
+      preLoaderRoute: typeof AuthedAssuranceRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/bienvenue': {
@@ -418,6 +437,7 @@ declare module '@tanstack/react-router' {
 interface AuthedRouteChildren {
   AuthedAccueilRoute: typeof AuthedAccueilRoute
   AuthedActivitesRoute: typeof AuthedActivitesRoute
+  AuthedAssuranceRoute: typeof AuthedAssuranceRoute
   AuthedBienvenueRoute: typeof AuthedBienvenueRoute
   AuthedDecouvrirRoute: typeof AuthedDecouvrirRoute
   AuthedDemandesRoute: typeof AuthedDemandesRoute
@@ -436,6 +456,7 @@ interface AuthedRouteChildren {
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAccueilRoute: AuthedAccueilRoute,
   AuthedActivitesRoute: AuthedActivitesRoute,
+  AuthedAssuranceRoute: AuthedAssuranceRoute,
   AuthedBienvenueRoute: AuthedBienvenueRoute,
   AuthedDecouvrirRoute: AuthedDecouvrirRoute,
   AuthedDemandesRoute: AuthedDemandesRoute,

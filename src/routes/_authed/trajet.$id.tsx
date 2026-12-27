@@ -22,6 +22,7 @@ import {
   Flag,
   MapPin,
   PhoneCall,
+  KeyRound,
   ShieldAlert,
   TriangleAlert,
   UserRound,
@@ -38,6 +39,7 @@ import {
 import { messageErreur } from '@/lib/erreurs'
 import { BoutonJeNePeuxPlus, SuiviRemplacement } from '@/components/Desistement'
 import { SuivreEnDirect } from '@/components/NiveauNotifications'
+import { LienAssurance, QuiVientChercher } from '@/components/Confiance'
 
 // Fiche du jour (planches 38 à 52). Chaque bouton DÉCLARE un fait au nom
 // de la personne connectée : l'application ne voit pas l'enfant. Les
@@ -301,6 +303,15 @@ function FicheTrajetPage() {
           }
         />
 
+        {/* Lot 8 (étape 2) : qui vient chercher l'enfant, après réservation. */}
+        {!fiche.i_am_driver && fiche.driver_card && (
+          <QuiVientChercher
+            prenom={fiche.driver_first_name}
+            carte={fiche.driver_card}
+          />
+        )}
+        <LienAssurance />
+
         {/* Lot 6 (étape 2) : désistement et suivi du remplaçant. */}
         <SuivreEnDirect tripId={id} />
         <SuiviRemplacement
@@ -351,6 +362,20 @@ function FicheTrajetPage() {
                       </dd>
                     </div>
                   </div>
+                  {a.family_password && (
+                    <div className="flex items-start gap-3 rounded-xl bg-[var(--peche-douce)] p-2">
+                      <Pastille icone={KeyRound} teinte="peche" taille="sm" />
+                      <div>
+                        <dt className="text-xs text-gray-500">
+                          Mot de passe de la famille (l’enfant vous le
+                          demandera)
+                        </dt>
+                        <dd className="text-base font-bold text-[var(--forest)]">
+                          {a.family_password}
+                        </dd>
+                      </div>
+                    </div>
+                  )}
                   <div className="flex items-start gap-3">
                     <Pastille icone={ShieldAlert} teinte="peche" taille="sm" />
                     <div>

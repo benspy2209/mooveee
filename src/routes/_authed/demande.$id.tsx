@@ -906,6 +906,15 @@ function RelationFamille({ requestId }: { requestId: string }) {
   const [fait, setFait] = useState<string | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
   const [confirmerBlocage, setConfirmerBlocage] = useState(false)
+  // Décision b (26/12) : un trajet réservé avec cette famille est annulé
+  // au moment du blocage ; on le dit avant de confirmer.
+  const [reserves, setReserves] = useState(0)
+  useEffect(() => {
+    if (!confirmerBlocage) return
+    void supabase
+      .rpc('reserved_trips_with_counterpart', { p_request: requestId })
+      .then(({ data }) => setReserves(typeof data === 'number' ? data : 0))
+  }, [confirmerBlocage, requestId])
   // Tests du 25/12 : après rechargement, la page se souvient du blocage.
   const [dejaBloquee, setDejaBloquee] = useState(false)
   useEffect(() => {
@@ -924,7 +933,7 @@ function RelationFamille({ requestId }: { requestId: string }) {
       setFait(
         fn === 'propose_family_link'
           ? 'Lien proposé. L’autre famille peut l’accepter, le refuser ou laisser pour plus tard.'
-          : 'Famille bloquée. Aucune de vos deux familles ne voit plus les trajets de l’autre ni ne peut lui demander de place. Elle n’est pas prévenue. Pour débloquer : Mon foyer, rubrique « Familles liées et bloquées ».',
+          : `Famille bloquée. Aucune de vos deux familles ne voit plus les trajets de l’autre ni ne peut lui demander de place. Elle n’est pas prévenue.${reserves > 0 ? ' Le trajet réservé est annulé ; l’autre famille lit seulement « Trajet annulé ».' : ''} Pour débloquer : Mon foyer, rubrique « Familles liées et bloquées ».`,
       )
   }
 
@@ -959,9 +968,15 @@ function RelationFamille({ requestId }: { requestId: string }) {
                   Bloquer cette famille ? Tant que le blocage dure, aucune de
                   vos deux familles ne voit les trajets de l’autre ni ne peut
                   lui demander de place. Elle n’est pas prévenue. Seul votre
-                  foyer peut débloquer, depuis Mon foyer. Ce trajet déjà réservé
-                  reste prévu.
+                  foyer peut débloquer, depuis Mon foyer.
                 </p>
+                {reserves > 0 && (
+                  <p className="font-semibold text-[#b4452b]">
+                    {reserves === 1
+                      ? 'Un trajet est réservé avec cette famille. Il sera annulé.'
+                      : `${reserves} trajets sont réservés avec cette famille. Ils seront annulés.`}
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"

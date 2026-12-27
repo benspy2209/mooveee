@@ -324,6 +324,45 @@ export type Database = {
           },
         ]
       }
+      driver_profiles: {
+        Row: {
+          car_color: string | null
+          car_model: string | null
+          photo_path: string | null
+          plate: string | null
+          share_plate: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          car_color?: string | null
+          car_model?: string | null
+          photo_path?: string | null
+          plate?: string | null
+          share_plate?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          car_color?: string | null
+          car_model?: string | null
+          photo_path?: string | null
+          plate?: string | null
+          share_plate?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_profiles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       family_blocks: {
         Row: {
           blocked_household: string
@@ -516,6 +555,43 @@ export type Database = {
           {
             foreignKeyName: "household_members_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      household_passwords: {
+        Row: {
+          household_id: string
+          updated_at: string
+          updated_by: string | null
+          word: string
+        }
+        ComputedFields: never
+        Insert: {
+          household_id: string
+          updated_at?: string
+          updated_by?: string | null
+          word: string
+        }
+        Update: {
+          household_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          word?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "household_passwords_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: true
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "household_passwords_updated_by_fkey"
+            columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
@@ -2891,6 +2967,10 @@ export type Database = {
         Args: { p_request: string }
         Returns: undefined
       }
+      block_reserved_requests: {
+        Args: { p_me: string; p_other: string }
+        Returns: string[]
+      }
       book_trip_offer: {
         Args: {
           p_booster?: string
@@ -2958,6 +3038,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      driver_visible_to_me: { Args: { p_driver: string }; Returns: boolean }
       driver_withdraw: {
         Args: { p_reason?: string; p_trip: string }
         Returns: string
@@ -3152,6 +3233,10 @@ export type Database = {
         Returns: string
       }
       reserve_trip_request: { Args: { p_request: string }; Returns: undefined }
+      reserved_trips_with_counterpart: {
+        Args: { p_request: string }
+        Returns: number
+      }
       share_link_preview: {
         Args: { p_token: string }
         Returns: {

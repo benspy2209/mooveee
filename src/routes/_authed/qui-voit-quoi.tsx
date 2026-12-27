@@ -53,6 +53,17 @@ const LIGNES: Array<{ quoi: string; qui: string; quand: string }> = [
       'Chaque ligne est attribuée à la personne qui l’a déclarée et n’est jamais effacée. Aucune position GPS n’est suivie.',
   },
   {
+    quoi: 'Votre photo, votre voiture et votre plaque (quand vous conduisez)',
+    qui: 'Les familles qui ont un trajet réservé avec vous.',
+    quand:
+      'Rien n’est montré avant la réservation. La plaque seulement si vous l’acceptez.',
+  },
+  {
+    quoi: 'Le mot de passe de famille',
+    qui: 'Votre foyer, et le conducteur du trajet réservé.',
+    quand: 'Le conducteur ne le voit que le jour du trajet.',
+  },
+  {
     quoi: 'Votre équilibre d’entraide',
     qui: 'Votre foyer uniquement.',
     quand: 'Aucune autre famille ne le voit, nulle part.',

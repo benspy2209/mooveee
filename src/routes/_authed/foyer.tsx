@@ -47,6 +47,11 @@ import {
 import type { ReglagesAffichage } from '@/lib/affichage'
 import { messageErreur } from '@/lib/erreurs'
 import { NiveauNotifications } from '@/components/NiveauNotifications'
+import {
+  LienAssurance,
+  MaVoiture,
+  MotDePasseFamille,
+} from '@/components/Confiance'
 
 type HouseholdRole = Database['public']['Enums']['household_role']
 
@@ -452,6 +457,16 @@ function HouseholdScreen({
         )}
 
         <NiveauNotifications />
+        {currentUserId && (
+          <>
+            <MaVoiture userId={currentUserId} />
+            <MotDePasseFamille
+              householdId={household.id}
+              userId={currentUserId}
+            />
+          </>
+        )}
+        <LienAssurance />
 
         {household.members.length > 1 && (
           <QuitterFoyer householdId={household.id} onLeft={onChanged} />

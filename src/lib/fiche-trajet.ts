@@ -21,6 +21,8 @@ export interface FicheAccord {
   receiver_name: string
   dropoff_mode?: string | null
   child_id?: string
+  // Lot 8 (0058) : montré au seul conducteur, le jour J.
+  family_password?: string | null
   booster: string
   emergency: string
   note: string | null
@@ -49,6 +51,13 @@ export interface Fiche {
   driver_first_name: string | null
   i_am_driver: boolean
   driver_household: boolean
+  // Lot 8 (0058) : seulement après réservation (décision g).
+  driver_card?: {
+    car_model: string | null
+    car_color: string | null
+    plate: string | null
+    photo_path: string | null
+  } | null
   children: Array<FicheEnfant>
   agreements: Array<FicheAccord>
   events: Array<FicheEvenement>
