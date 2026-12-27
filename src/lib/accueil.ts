@@ -73,6 +73,7 @@ export type StatutAccueil =
   | 'annule'
   | 'passe'
   | 'a_organiser'
+  | 'vacances'
   | 'je_conduis'
   | 'aide_demandee'
   | 'attente_accord'

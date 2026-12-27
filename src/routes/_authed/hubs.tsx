@@ -408,16 +408,49 @@ function HubsPage() {
   return (
     <main className="min-h-screen px-4 py-8">
       <div className="mx-auto w-full max-w-lg space-y-5">
-        <TitreEcran
-          titre="Mes cercles de confiance"
-          sousTitre="Un cercle de confiance relie plusieurs familles autour d’une école, d’un club ou d’un quartier pour organiser les trajets ensemble."
-          action={<BoutonVocal />}
-        />
-        {validated.length === 0 && (
+        {/* Retours de Stéphane du 27/12 : « Chercher une place » a son
+            écran à lui. La place cherchée en haut, les trajets possibles,
+            puis « Un peu plus loin ? » et WhatsApp. La gestion du cercle
+            (code, membres, modération, points de rendez-vous) reste sur
+            Mes cercles. */}
+        {trajet ? (
+          <TitreEcran
+            titre="Chercher une place"
+            sousTitre="Les trajets des familles de vos cercles qui peuvent emmener votre enfant."
+            action={<BoutonVocal />}
+          />
+        ) : (
+          <TitreEcran
+            titre="Mes cercles de confiance"
+            sousTitre="Un cercle de confiance relie plusieurs familles autour d’une école, d’un club ou d’un quartier pour organiser les trajets ensemble."
+            action={<BoutonVocal />}
+          />
+        )}
+        {trajet && validated.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-gray-600">Chercher dans :</span>
+            {validated.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setSelectedHubId(m.hub_id)}
+                aria-pressed={selectedMembership?.hub_id === m.hub_id}
+                className={`rounded-full border-[1.5px] px-3 py-1 font-semibold ${
+                  selectedMembership?.hub_id === m.hub_id
+                    ? 'border-[var(--forest)] bg-[var(--forest)] text-white'
+                    : 'border-[var(--bordure)] bg-[var(--carte)] text-[var(--forest)]'
+                }`}
+              >
+                {m.hubs?.name}
+              </button>
+            ))}
+          </div>
+        )}
+        {!trajet && validated.length === 0 && (
           <IllustrationPicto picto={PictoCercle} teinte="lavande" />
         )}
 
-        {validated.length > 0 && (
+        {!trajet && validated.length > 0 && (
           <section aria-labelledby="mes-hubs" className="space-y-3">
             <h2 id="mes-hubs" className="font-bold text-[var(--forest)]">
               Mes cercles
@@ -452,7 +485,7 @@ function HubsPage() {
           </section>
         )}
 
-        {pending.length > 0 && (
+        {!trajet && pending.length > 0 && (
           <section aria-labelledby="hubs-attente" className="space-y-3">
             <h2 id="hubs-attente" className="font-bold text-[var(--forest)]">
               Mes demandes d’adhésion
@@ -491,21 +524,32 @@ function HubsPage() {
             />
           ))}
 
-        <JoinHubForm
-          userId={userId}
-          householdId={householdId}
-          alreadyMemberHubIds={memberships.map((m) => m.hub_id)}
-          onJoined={() => void load()}
-        />
+        {trajet ? (
+          <Link
+            to="/hubs"
+            className="inline-block text-sm font-semibold text-[var(--turquoise-deep)] underline"
+          >
+            Voir mes cercles (membres, code, points de rendez-vous)
+          </Link>
+        ) : (
+          <>
+            <JoinHubForm
+              userId={userId}
+              householdId={householdId}
+              alreadyMemberHubIds={memberships.map((m) => m.hub_id)}
+              onJoined={() => void load()}
+            />
 
-        <CreateHubForm
-          userId={userId}
-          householdId={householdId}
-          onCreated={(hubId) => {
-            setSelectedHubId(hubId)
-            void load()
-          }}
-        />
+            <CreateHubForm
+              userId={userId}
+              householdId={householdId}
+              onCreated={(hubId) => {
+                setSelectedHubId(hubId)
+                void load()
+              }}
+            />
+          </>
+        )}
       </div>
     </main>
   )
@@ -854,6 +898,125 @@ function HubDetail({
 
   const titreSection = 'mt-7 text-lg font-bold text-[var(--forest)]'
 
+  const carteSuggestion = (s: Suggestion) => (
+    <HubTripCard
+      key={`suggestion-${s.trip.id}`}
+      trip={s.trip}
+      hubName={hub.name}
+      userId={userId}
+      householdId={householdId}
+      myChildren={myChildren}
+      meetingPointLabel={
+        s.trip.meeting_point_id
+          ? mpLabelById.get(s.trip.meeting_point_id)
+          : undefined
+      }
+      reasons={suggestionReasons(s)}
+      existante={s.trip.id ? mesDemandes.get(s.trip.id) : undefined}
+      onRequested={load}
+    />
+  )
+
+  // Écran « Chercher une place » (retours du 27/12) : seulement ce qui
+  // sert à trouver la place, dans l'ordre du parent.
+  if (besoinCible) {
+    const autres = otherTrips.filter(
+      (t) => !suggestions.some((s) => s.trip.id === t.id),
+    )
+    return (
+      <div className="space-y-4">
+        <LigneCarte
+          actif
+          icone={Bell}
+          teinte="blanc"
+          titre={`Place cherchée : ${formatTripDate(besoinCible.scheduled_at)} · ${besoinCible.direction === 'aller' ? 'aller' : 'retour'}`}
+          sousTitre={`Dans ${hub.name}. ${
+            suggestions.length > 0
+              ? 'Ces trajets correspondent.'
+              : 'Aucun trajet ne va au même endroit pour l’instant.'
+          }`}
+          statut="info"
+          libelleStatut="information"
+        />
+
+        {suggestions.length > 0 && (
+          <>
+            <h3 className={titreSection}>Trajets possibles</h3>
+            <p className="-mt-2 text-sm text-gray-600">
+              Rien n’est réservé automatiquement : vous demandez, le conducteur
+              choisit d’accepter.
+            </p>
+            <ul className="space-y-6 pt-2">
+              {suggestions.map(carteSuggestion)}
+            </ul>
+          </>
+        )}
+
+        {suggestions.length === 0 && (
+          <SurLeChemin
+            tripId={besoinCible.id}
+            heure={besoinCible.scheduled_at}
+            titreSection={titreSection}
+            userId={userId}
+            householdId={householdId}
+            myChildren={myChildren}
+            mpLabelById={mpLabelById}
+            mesDemandes={mesDemandes}
+            onRequested={load}
+          />
+        )}
+        {suggestions.length === 0 && (
+          <UnPeuPlusLoin
+            tripId={besoinCible.id}
+            titreSection={titreSection}
+            userId={userId}
+            householdId={householdId}
+            myChildren={myChildren}
+            mpLabelById={mpLabelById}
+            mesDemandes={mesDemandes}
+            onRequested={load}
+          />
+        )}
+
+        <PartagerDemande
+          key={besoinCible.id}
+          hubId={hub.id}
+          hubName={hub.name}
+          joinCode={hub.join_code}
+          need={besoinCible}
+          ouvertParDefaut={suggestions.length === 0}
+        />
+
+        {autres.length > 0 && (
+          <details className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4">
+            <summary className="cursor-pointer font-bold text-[var(--forest)]">
+              Les autres trajets ouverts du cercle ({autres.length})
+            </summary>
+            <ul className="mt-4 space-y-6">
+              {autres.map((t) => (
+                <HubTripCard
+                  key={t.id}
+                  trip={t}
+                  hubName={hub.name}
+                  userId={userId}
+                  householdId={householdId}
+                  myChildren={myChildren}
+                  meetingPointLabel={
+                    t.meeting_point_id
+                      ? mpLabelById.get(t.meeting_point_id)
+                      : undefined
+                  }
+                  existante={t.id ? mesDemandes.get(t.id) : undefined}
+                  onRequested={load}
+                />
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-4">
       <CarteVedette etiquette={KIND_LABELS[hub.kind]} teinteEtiquette="menthe">
@@ -976,22 +1139,6 @@ function HubDetail({
         onChanged={load}
       />
 
-      {besoinCible && (
-        <LigneCarte
-          actif
-          icone={Bell}
-          teinte="blanc"
-          titre={`Place cherchée : ${formatTripDate(besoinCible.scheduled_at)} · ${besoinCible.direction === 'aller' ? 'aller' : 'retour'}`}
-          sousTitre={
-            suggestions.length > 0
-              ? 'Ces trajets du cercle correspondent.'
-              : 'Aucun trajet du cercle ne correspond pour l’instant.'
-          }
-          statut="info"
-          libelleStatut="information"
-        />
-      )}
-
       {suggestions.length > 0 && (
         <>
           <h3 className={titreSection}>Suggestions pour votre foyer</h3>
@@ -1000,82 +1147,21 @@ function HubDetail({
             n’est réservé automatiquement : vous choisissez de demander, le
             conducteur choisit d’accepter.
           </p>
-          <ul className="space-y-6 pt-2">
-            {suggestions.map((s) => (
-              <HubTripCard
-                key={`suggestion-${s.trip.id}`}
-                trip={s.trip}
-                hubName={hub.name}
-                userId={userId}
-                householdId={householdId}
-                myChildren={myChildren}
-                meetingPointLabel={
-                  s.trip.meeting_point_id
-                    ? mpLabelById.get(s.trip.meeting_point_id)
-                    : undefined
-                }
-                reasons={suggestionReasons(s)}
-                existante={s.trip.id ? mesDemandes.get(s.trip.id) : undefined}
-                onRequested={load}
-              />
-            ))}
-          </ul>
+          <ul className="space-y-6 pt-2">{suggestions.map(carteSuggestion)}</ul>
         </>
-      )}
-
-      {/* Lot 15 : quand le cercle n'a rien de direct, les trajets publiés
-          qui passent sur le chemin (ce cercle et les cercles reliés). Une
-          piste mène à la demande de place habituelle. */}
-      {besoinCible && suggestions.length === 0 && (
-        <SurLeChemin
-          tripId={besoinCible.id}
-          heure={besoinCible.scheduled_at}
-          titreSection={titreSection}
-          userId={userId}
-          householdId={householdId}
-          myChildren={myChildren}
-          mpLabelById={mpLabelById}
-          mesDemandes={mesDemandes}
-          onRequested={load}
-        />
-      )}
-      {besoinCible && suggestions.length === 0 && (
-        <UnPeuPlusLoin
-          tripId={besoinCible.id}
-          titreSection={titreSection}
-          userId={userId}
-          householdId={householdId}
-          myChildren={myChildren}
-          mpLabelById={mpLabelById}
-          mesDemandes={mesDemandes}
-          onRequested={load}
-        />
       )}
 
       {/* Document unique (C) : « Personne n'est disponible » seulement
           quand aucun trajet n'est ouvert dans le cercle, jamais au-dessus
           d'un trajet ouvert ou attribué. */}
-      {besoinCible ? (
+      {suggestions.length === 0 && otherTrips.length === 0 && myNeeds[0] && (
         <PartagerDemande
-          key={besoinCible.id}
+          key={myNeeds[0].id}
           hubId={hub.id}
           hubName={hub.name}
           joinCode={hub.join_code}
-          need={besoinCible}
-          ouvertParDefaut={suggestions.length === 0}
+          need={myNeeds[0]}
         />
-      ) : (
-        suggestions.length === 0 &&
-        otherTrips.length === 0 &&
-        myNeeds[0] && (
-          <PartagerDemande
-            key={myNeeds[0].id}
-            hubId={hub.id}
-            hubName={hub.name}
-            joinCode={hub.join_code}
-            need={myNeeds[0]}
-          />
-        )
       )}
 
       <h3 className={titreSection}>Trajets ouverts des autres familles</h3>

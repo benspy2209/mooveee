@@ -745,6 +745,7 @@ export type Database = {
       }
       households: {
         Row: {
+          calendrier_scolaire: string
           created_at: string
           created_by: string
           id: string
@@ -756,6 +757,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          calendrier_scolaire?: string
           created_at?: string
           created_by: string
           id?: string
@@ -766,6 +768,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          calendrier_scolaire?: string
           created_at?: string
           created_by?: string
           id?: string
@@ -3497,6 +3500,10 @@ export type Database = {
           inviter_first_name: string
         }[]
       }
+      household_on_holiday: {
+        Args: { p_day: string; p_household: string }
+        Returns: boolean
+      }
       households_blocked: {
         Args: { p_a: string; p_b: string }
         Returns: boolean
@@ -3823,6 +3830,14 @@ export type Database = {
           trip_id: string
         }[]
       }
+      school_holiday_periods: {
+        Args: { p_calendrier: string }
+        Returns: {
+          au: string
+          du: string
+          nom: string
+        }[]
+      }
       set_departure_zone: {
         Args: {
           p_commune: string
@@ -3840,6 +3855,10 @@ export type Database = {
           p_jour: number
           p_rappel: number
         }
+        Returns: undefined
+      }
+      set_household_school_calendar: {
+        Args: { p_calendrier: string; p_household: string }
         Returns: undefined
       }
       set_proximity_settings: {

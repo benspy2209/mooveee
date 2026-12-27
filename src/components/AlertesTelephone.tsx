@@ -135,8 +135,10 @@ export function AlertesTelephone() {
 
 // Paquet 1 (0051) : les alertes importantes (demande reçue, place réservée
 // ou annulée, trajet annulé, conducteur manquant, proposition à valider)
-// partent aussi par e-mail. Le parent peut les couper, pour lui seul.
-function AlertesEmail() {
+// peuvent partir aussi par e-mail. Depuis 0067 (retours du 27/12,
+// planche 10), c'est le parent qui les active, pour lui seul : désactivées
+// par défaut. Le réglage est dans Mon foyer et sous la cloche.
+export function AlertesEmail({ enCarte = false }: { enCarte?: boolean }) {
   const [actif, setActif] = useState<boolean | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
 
@@ -148,7 +150,7 @@ function AlertesEmail() {
         .select('alertes_email')
         .eq('id', data.user.id)
         .maybeSingle()
-      setActif(profil?.alertes_email ?? true)
+      setActif(profil?.alertes_email ?? false)
     })
   }, [])
 
@@ -167,7 +169,13 @@ function AlertesEmail() {
   if (actif === null) return null
 
   return (
-    <label className="mt-4 flex items-start gap-3 border-t border-[var(--bordure)] pt-3 text-gray-700">
+    <label
+      className={
+        enCarte
+          ? 'flex items-start gap-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4 text-sm text-gray-700'
+          : 'mt-4 flex items-start gap-3 border-t border-[var(--bordure)] pt-3 text-gray-700'
+      }
+    >
       <input
         type="checkbox"
         checked={actif}
@@ -180,7 +188,7 @@ function AlertesEmail() {
           Recevoir aussi les alertes importantes par e-mail
         </span>
         Une demande de place, une réservation, une annulation ou un trajet sans
-        conducteur.
+        conducteur. Jamais de prénom d’enfant ni d’adresse dans un e-mail.
         {erreur && <span className="mt-1 block text-red-700">{erreur}</span>}
       </span>
     </label>

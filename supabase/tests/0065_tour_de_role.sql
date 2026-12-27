@@ -79,7 +79,7 @@ select count(*), count(*) filter (where driver_household_id = :'h2') from rotati
 set local role authenticated;
 \echo 'Équilibre (mots seulement)'
 select balance, my_days from rotation_overview() where agreement_id = :'accord';
-\echo 'Renouveler : attendu fin repoussée de la même durée (70 jours de plus : durée de l'accord)'
+\echo 'Renouveler : attendu fin repoussée jusqu''aux prochaines vacances (0067 : 26/04/2027 si on part de fin décembre 2026), au plus de la durée de l''accord'
 select renew_rotation(:'accord') - (current_date + 71) as jours_ajoutes;
 reset role;
 rollback;

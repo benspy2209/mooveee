@@ -6,6 +6,8 @@ import { useAuth } from '@/lib/auth'
 import { ceQuiVousAttend } from '@/lib/accueil'
 import type { CeQuiVousAttend, DemandeAttente } from '@/lib/accueil'
 import { LIBELLE_STATUT, statutTrajet } from '@/lib/parcours'
+import { periodeDe } from '@/lib/vacances'
+import { chargerVacances } from '@/components/Vacances'
 import { messageErreur } from '@/lib/erreurs'
 import { CarteVedette, LigneLien } from '@/components/ui-mooveee'
 import { BoutonVocal } from '@/components/BoutonVocal'
@@ -95,6 +97,8 @@ function AccueilPage() {
     const debut = new Date()
     debut.setHours(0, 0, 0, 0)
     const fin = new Date(Date.now() + 60 * 86_400_000)
+
+    const vacances = await chargerVacances(monFoyer)
 
     const [
       trajetsRes,
@@ -293,6 +297,7 @@ function AccueilPage() {
             publieAuHub: t.published_to_hub,
             demandesEnAttente: parTrajet.get(t.id) ?? 0,
             scheduledAt: t.scheduled_at,
+            enVacances: periodeDe(t.scheduled_at, vacances) !== null,
           }),
         })),
         maintenant,

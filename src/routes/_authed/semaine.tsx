@@ -36,6 +36,8 @@ import {
   TitreEcran,
 } from '@/components/ui-mooveee'
 import { LIBELLE_STATUT, feuTrajet, statutTrajet } from '@/lib/parcours'
+import { periodeDe } from '@/lib/vacances'
+import { useVacancesFoyer } from '@/components/Vacances'
 import {
   BoutonJeConduis,
   CarteReservation,
@@ -139,6 +141,7 @@ const STATUT_ICONE: Record<StatutTrajet, Statut | null> = {
   annule: null,
   passe: null,
   a_organiser: 'alerte',
+  vacances: null,
   je_conduis: 'ok',
   aide_demandee: 'attente',
   attente_accord: 'attente',
@@ -468,6 +471,7 @@ const COULEUR_STATUT: Record<string, { fond: string; texte: string }> = {
   annule: { fond: 'rgba(107, 114, 128, 0.14)', texte: '#4b5563' },
   passe: { fond: 'rgba(107, 114, 128, 0.14)', texte: '#4b5563' },
   a_organiser: { fond: 'rgba(201, 138, 46, 0.14)', texte: '#8a5a12' },
+  vacances: { fond: 'rgba(107, 114, 128, 0.14)', texte: '#4b5563' },
   je_conduis: { fond: 'rgba(47, 133, 128, 0.14)', texte: '#1f6b66' },
   aide_demandee: { fond: 'rgba(59, 130, 246, 0.14)', texte: '#1d4ed8' },
   attente_accord: { fond: 'rgba(139, 92, 246, 0.14)', texte: '#6d28d9' },
@@ -752,6 +756,7 @@ function WeekScreen({
   )
   const estAdulteDuFoyer =
     userId !== null && members.some((m) => m.user_id === userId)
+  const vacances = useVacancesFoyer(householdId)
   const statutDe = (trip: Trip) =>
     statutTrajet({
       annule: trip.status === 'annule',
@@ -760,6 +765,9 @@ function WeekScreen({
       publieAuHub: trip.published_to_hub,
       demandesEnAttente: demandesParTrajet.get(trip.id) ?? 0,
       scheduledAt: trip.scheduled_at,
+      enVacances:
+        trip.activity_id !== null &&
+        periodeDe(trip.scheduled_at, vacances) !== null,
     })
 
   return (

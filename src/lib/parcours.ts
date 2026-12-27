@@ -170,6 +170,7 @@ export type StatutTrajet =
   | 'annule'
   | 'passe'
   | 'a_organiser'
+  | 'vacances'
   | 'je_conduis'
   | 'aide_demandee'
   | 'attente_accord'
@@ -188,6 +189,8 @@ export interface EtatTrajet {
    * déjà passé (document unique, D). */
   scheduledAt?: string
   maintenant?: Date
+  /** Le trajet tombe pendant les vacances scolaires du foyer (0067). */
+  enVacances?: boolean
 }
 
 export function statutTrajet(etat: EtatTrajet): StatutTrajet {
@@ -213,6 +216,8 @@ export function statutTrajet(etat: EtatTrajet): StatutTrajet {
   // attend quelqu'un.
   if (etat.demandesEnAttente > 0) return 'attente_accord'
   if (etat.publieAuHub) return 'aide_demandee'
+  // Vacances scolaires du foyer : rien à organiser (retours du 27/12).
+  if (etat.enVacances) return 'vacances'
   return 'a_organiser'
 }
 
@@ -220,6 +225,7 @@ export const LIBELLE_STATUT: Record<StatutTrajet, string> = {
   annule: 'Annulé',
   passe: 'Passé',
   a_organiser: 'À organiser',
+  vacances: 'Vacances',
   je_conduis: 'Je conduis',
   aide_demandee: 'Aide demandée',
   attente_accord: 'En attente d’accord',

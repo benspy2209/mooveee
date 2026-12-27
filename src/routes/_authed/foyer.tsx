@@ -56,6 +56,8 @@ import { IllustrationPicto, PictoFoyer } from '@/components/Pictos'
 import { RecapReglages, Suspension } from '@/components/RecapSemaine'
 import { ZoneDepart } from '@/components/ZoneDepart'
 import { ReglagesProximite } from '@/components/CercleProximite'
+import { AlertesEmail } from '@/components/AlertesTelephone'
+import { ReglageVacances } from '@/components/Vacances'
 import { MesToursDeRole } from '@/components/TourDeRole'
 
 type HouseholdRole = Database['public']['Enums']['household_role']
@@ -470,12 +472,14 @@ function HouseholdScreen({
           <summary className="cursor-pointer font-bold text-[var(--forest)]">
             Mes réglages
             <span className="block text-sm font-normal text-gray-600">
-              Notifications, voiture, mot de passe, zone, récapitulatif,
-              absences
+              Notifications, alertes par e-mail, vacances scolaires, voiture,
+              mot de passe, zone, récapitulatif, absences
             </span>
           </summary>
           <div className="mt-4 space-y-4">
             <NiveauNotifications />
+            <AlertesEmail enCarte />
+            <ReglageVacances householdId={household.id} />
             {currentUserId && (
               <>
                 <MaVoiture userId={currentUserId} />
