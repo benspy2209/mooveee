@@ -958,8 +958,7 @@ function WeekScreen({
                                   : ''}
                               </p>
                               <p className="mt-0.5 truncate text-xs text-gray-500">
-                                {lieuPourLeFoyer(trip.origin_label) ||
-                                  'Départ'}{' '}
+                                {lieuPourLeFoyer(trip.origin_label) || 'Départ'}{' '}
                                 →{' '}
                                 {lieuPourLeFoyer(trip.destination_label) ||
                                   trip.activities?.label ||
@@ -1482,6 +1481,28 @@ function TripDetail({
             Fermer
           </button>
         </div>
+
+        {/* Lot 2 (étape 2) : un trajet à couvrir se cherche pour lui-même
+            dans les cercles, et se partage dans un groupe WhatsApp. */}
+        {trip.status === 'non_couvert' &&
+          new Date(trip.scheduled_at).getTime() > Date.now() && (
+            <div className="mt-4 grid gap-2">
+              <Link
+                to="/hubs"
+                search={{ trajet: trip.id }}
+                className="block btn-lagoon px-4 py-3 text-center text-base font-semibold no-underline"
+              >
+                Chercher une place
+              </Link>
+              <Link
+                to="/hubs"
+                search={{ trajet: trip.id }}
+                className="block btn-ghost px-4 py-2.5 text-center text-sm font-semibold no-underline"
+              >
+                Demander dans un groupe WhatsApp
+              </Link>
+            </div>
+          )}
 
         {trip.status !== 'annule' && (
           <div className="mt-4">

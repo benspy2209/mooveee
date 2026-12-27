@@ -179,8 +179,8 @@ function AlertesEmail() {
           <Mail aria-hidden className="h-4 w-4" />
           Recevoir aussi les alertes importantes par e-mail
         </span>
-        Une demande de place, une réservation, une annulation ou un trajet
-        sans conducteur.
+        Une demande de place, une réservation, une annulation ou un trajet sans
+        conducteur.
         {erreur && <span className="mt-1 block text-red-700">{erreur}</span>}
       </span>
     </label>

@@ -10,6 +10,8 @@ import {
   TitreEcran,
 } from '@/components/ui-mooveee'
 import { normalizeJoinCode, rememberInvitation } from '@/lib/invitation'
+import { libelleTrajetDemande } from '@/lib/apercuInvitation'
+import { supabase } from '@/lib/supabase'
 
 export const Route = createFileRoute('/rejoindre')({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -35,6 +37,31 @@ function RejoindrePage() {
   const { code, l } = useSearch({ from: '/rejoindre' })
   const { session, loading } = useAuth()
   const [remembered, setRemembered] = useState(false)
+  // Lot 2 (0052) : nom du cercle et trajet demandé, lisibles sans compte
+  // grâce au jeton du lien. Jamais de prénom d'enfant ni d'adresse.
+  const [apercu, setApercu] = useState<{
+    cercle: string
+    trajet: string | null
+  } | null>(null)
+
+  useEffect(() => {
+    if (!l) return
+    void supabase.rpc('share_link_preview', { p_token: l }).then(({ data }) => {
+      const ligne = data?.[0]
+      if (!ligne?.hub_name) return
+      setApercu({
+        cercle: ligne.hub_name,
+        trajet:
+          ligne.direction && ligne.scheduled_at
+            ? libelleTrajetDemande(
+                ligne.direction,
+                ligne.scheduled_at,
+                ligne.lieu,
+              )
+            : null,
+      })
+    })
+  }, [l])
 
   const valid = normalizeJoinCode(code)
 
@@ -89,8 +116,18 @@ function RejoindrePage() {
         <div className="flex items-center gap-4">
           <Pastille icone={QrCode} teinte="peche" taille="lg" />
           <p className="border-l-2 border-[var(--forest)]/40 pl-4 text-sm text-[var(--forest)]">
-            Le nom du cercle et le trajet demandé s’affichent dès que vous êtes
-            connecté : ils ne sont jamais montrés à un visiteur anonyme.
+            {apercu ? (
+              <>
+                <span className="block font-bold">« {apercu.cercle} »</span>
+                {apercu.trajet && (
+                  <span className="mt-1 block">
+                    Trajet demandé : {apercu.trajet}
+                  </span>
+                )}
+              </>
+            ) : (
+              'Le nom du cercle s’affiche dès que vous êtes connecté.'
+            )}
             <span className="mt-1 block text-xs text-gray-500">
               Code d’invitation : {valid}
             </span>

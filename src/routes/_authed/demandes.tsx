@@ -214,11 +214,19 @@ function DemandesPage() {
       const marge = 3 * 3600_000
       const { data: miens } = await supabase
         .from('trips')
-        .select('direction, scheduled_at, activities(label), trip_children!inner(child_id)')
+        .select(
+          'direction, scheduled_at, activities(label), trip_children!inner(child_id)',
+        )
         .eq('household_id', membership.household_id)
         .in('trip_children.child_id', enfants)
-        .gte('scheduled_at', new Date(Math.min(...heures) - marge).toISOString())
-        .lte('scheduled_at', new Date(Math.max(...heures) + marge).toISOString())
+        .gte(
+          'scheduled_at',
+          new Date(Math.min(...heures) - marge).toISOString(),
+        )
+        .lte(
+          'scheduled_at',
+          new Date(Math.max(...heures) + marge).toISOString(),
+        )
       for (const r of sentResult.data) {
         const t = tripInfos.get(r.trip_id)
         if (!t?.scheduled_at) continue
@@ -579,7 +587,8 @@ function SentRequestBody({
         <p className="text-sm text-gray-500">
           Pour {request.children?.first_name ?? 'un enfant'}
           {activite && ` · ${activite}`}
-          {!activite && trip &&
+          {!activite &&
+            trip &&
             ` · ${
               (trip.direction === 'aller'
                 ? trip.destination_label

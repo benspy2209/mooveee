@@ -440,6 +440,7 @@ function CarteAttente({ attente }: { attente: CeQuiVousAttend }) {
         </p>
         <Link
           to="/hubs"
+          search={{ trajet: t.id }}
           className="mt-4 block btn-lagoon px-4 py-3 text-center text-base font-semibold"
         >
           Chercher une place

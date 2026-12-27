@@ -1,8 +1,8 @@
 import { supabase } from '@/lib/supabase'
 
 // Document unique (C) : l'invitation montre le nom du cercle et le trajet
-// demandé, plus le code. Lu après connexion seulement (0046,
-// share_link_preview ; hub_for_join_code) : anon ne résout rien.
+// demandé, plus le code. hub_for_join_code reste réservé aux connectés ;
+// share_link_preview est lisible sans compte avec le jeton du lien (0052).
 
 export interface ApercuInvitation {
   cercle: string | null

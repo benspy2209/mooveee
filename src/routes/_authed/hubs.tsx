@@ -257,12 +257,19 @@ function generateJoinCode(): string {
 }
 
 export const Route = createFileRoute('/_authed/hubs')({
+  // Lot 2 (étape 2) : « Chercher une place » arrive ici pour UN trajet
+  // précis du foyer (?trajet=…), pas sur la simple liste des cercles.
+  validateSearch: (search: Record<string, unknown>): { trajet?: string } =>
+    typeof search.trajet === 'string' && /^[0-9a-f-]{36}$/i.test(search.trajet)
+      ? { trajet: search.trajet }
+      : {},
   component: HubsPage,
 })
 
 function HubsPage() {
   const { user } = useAuth()
   const userId = user?.id ?? null
+  const { trajet } = Route.useSearch()
 
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -379,10 +386,14 @@ function HubsPage() {
 
   const validated = memberships.filter((m) => m.validated_at && m.hubs)
   const pending = memberships.filter((m) => !m.validated_at)
+  // Recherche pour un trajet : le premier cercle s'ouvre de lui-même.
   const selectedMembership =
-    validated.find((m) => m.hub_id === selectedHubId) ?? null
+    validated.find((m) => m.hub_id === selectedHubId) ??
+    (trajet && selectedHubId === null ? (validated[0] ?? null) : null)
   const selectedHasPact = acceptances.some(
-    (a) => a.hub_id === selectedHubId && a.pact_version === PACT_VERSION,
+    (a) =>
+      a.hub_id === selectedMembership?.hub_id &&
+      a.pact_version === PACT_VERSION,
   )
 
   return (
@@ -404,12 +415,16 @@ function HubsPage() {
                   <LigneBouton
                     onClick={() =>
                       setSelectedHubId(
-                        selectedHubId === m.hub_id ? null : m.hub_id,
+                        selectedMembership?.hub_id === m.hub_id ? '' : m.hub_id,
                       )
                     }
-                    actif={selectedHubId === m.hub_id}
+                    actif={selectedMembership?.hub_id === m.hub_id}
                     icone={m.hubs?.kind === 'quartier' ? House : Users}
-                    teinte={selectedHubId === m.hub_id ? 'blanc' : 'creme'}
+                    teinte={
+                      selectedMembership?.hub_id === m.hub_id
+                        ? 'blanc'
+                        : 'creme'
+                    }
                     titre={m.hubs?.name}
                     sousTitre={`${m.hubs ? KIND_LABELS[m.hubs.kind] : ''} · ${m.hubs?.municipality ?? ''}${m.is_admin ? ' · Admin' : ''}`}
                     droite={
@@ -452,6 +467,7 @@ function HubsPage() {
               isAdmin={selectedMembership.is_admin}
               userId={userId}
               householdId={householdId}
+              trajetCible={trajet}
             />
           ) : (
             <PactGate
@@ -567,11 +583,13 @@ function HubDetail({
   isAdmin,
   userId,
   householdId,
+  trajetCible,
 }: {
   hubId: string
   isAdmin: boolean
   userId: string
   householdId: string
+  trajetCible?: string
 }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -786,12 +804,18 @@ function HubDetail({
     (t) => !t.driver_id || !myUserIds.includes(t.driver_id),
   )
 
+  // Lot 2 : recherche pour un trajet précis, si c'est bien un besoin du foyer.
+  const besoinCible = trajetCible
+    ? (myNeeds.find((n) => n.id === trajetCible) ?? null)
+    : null
+  const besoins = besoinCible ? [besoinCible] : myNeeds
+
   // Suggestions : meilleur besoin du foyer pour chaque trajet ouvert.
   const suggestions: Array<Suggestion> = []
   for (const t of otherTrips) {
     if (!t.scheduled_at || !t.direction) continue
     let best: Suggestion | null = null
-    for (const need of myNeeds) {
+    for (const need of besoins) {
       if (need.direction !== t.direction) continue
       if (brusselsDay(need.scheduled_at) !== brusselsDay(t.scheduled_at)) {
         continue
@@ -938,6 +962,22 @@ function HubDetail({
         onChanged={load}
       />
 
+      {besoinCible && (
+        <LigneCarte
+          actif
+          icone={Bell}
+          teinte="blanc"
+          titre={`Place cherchée : ${formatTripDate(besoinCible.scheduled_at)} · ${besoinCible.direction === 'aller' ? 'aller' : 'retour'}`}
+          sousTitre={
+            suggestions.length > 0
+              ? 'Ces trajets du cercle correspondent.'
+              : 'Aucun trajet du cercle ne correspond pour l’instant.'
+          }
+          statut="info"
+          libelleStatut="information"
+        />
+      )}
+
       {suggestions.length > 0 && (
         <>
           <h3 className={titreSection}>Suggestions pour votre foyer</h3>
@@ -972,14 +1012,27 @@ function HubDetail({
       {/* Document unique (C) : « Personne n'est disponible » seulement
           quand aucun trajet n'est ouvert dans le cercle, jamais au-dessus
           d'un trajet ouvert ou attribué. */}
-      {suggestions.length === 0 && otherTrips.length === 0 && myNeeds[0] && (
+      {besoinCible ? (
         <PartagerDemande
-          key={myNeeds[0].id}
+          key={besoinCible.id}
           hubId={hub.id}
           hubName={hub.name}
           joinCode={hub.join_code}
-          need={myNeeds[0]}
+          need={besoinCible}
+          ouvertParDefaut={suggestions.length === 0}
         />
+      ) : (
+        suggestions.length === 0 &&
+        otherTrips.length === 0 &&
+        myNeeds[0] && (
+          <PartagerDemande
+            key={myNeeds[0].id}
+            hubId={hub.id}
+            hubName={hub.name}
+            joinCode={hub.join_code}
+            need={myNeeds[0]}
+          />
+        )
       )}
 
       <h3 className={titreSection}>Trajets ouverts des autres familles</h3>
@@ -1718,14 +1771,19 @@ function PartagerDemande({
   hubName,
   joinCode,
   need,
+  ouvertParDefaut,
 }: {
   hubId: string
   hubName: string
   joinCode: string
   need: MyNeed
+  // Lot 2 : recherche pour un trajet précis (?trajet=…). Le partage est
+  // toujours proposé ; ouvert d'emblée si personne ne correspond.
+  ouvertParDefaut?: boolean
 }) {
+  const cible = ouvertParDefaut !== undefined
   const [masque, setMasque] = useState(false)
-  const [ouvert, setOuvert] = useState(false)
+  const [ouvert, setOuvert] = useState(ouvertParDefaut ?? false)
   const [jeton, setJeton] = useState<string | null>(null)
   const [envoi, setEnvoi] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
@@ -1819,7 +1877,11 @@ function PartagerDemande({
         actif
         icone={Bell}
         teinte="blanc"
-        titre="Personne n’est disponible dans ce cercle pour l’instant."
+        titre={
+          cible
+            ? 'Demander dans un groupe WhatsApp'
+            : 'Personne n’est disponible dans ce cercle pour l’instant.'
+        }
         sousTitre="Partager la demande dans un groupe (équipe, classe…) ? Les parents qui font ce trajet pourront rejoindre le cercle, après validation par un responsable."
         statut="info"
         libelleStatut="information"
@@ -1827,7 +1889,9 @@ function PartagerDemande({
       {!ouvert ? (
         <div className="space-y-3">
           <BoutonBas icone={Bell} onClick={() => setOuvert(true)}>
-            Partager dans un groupe
+            {cible
+              ? 'Demander dans un groupe WhatsApp'
+              : 'Partager dans un groupe'}
           </BoutonBas>
           <BoutonBas variante="secondaire" onClick={() => setMasque(true)}>
             Attendre encore
