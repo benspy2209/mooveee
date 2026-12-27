@@ -11,7 +11,8 @@
 // - Sans secret GOOGLE_MAPS_KEY, la fonction répond une estimation
 //   (distance × 1,3 à 40 km/h) marquée « estimation ».
 //
-// Déployée AVEC verify_jwt : seul un utilisateur connecté l'appelle.
+// Déployée AVEC verify_jwt, et vérifie en plus un parent CONNECTÉ : la clé
+// publique de l'application (anon) passe verify_jwt, elle ne suffit pas.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -72,6 +73,14 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS })
   if (req.method !== 'POST') return json({ error: 'Méthode non autorisée.' }, 405)
 
+  const admin = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+  )
+  const jeton = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
+  const { data: session } = await admin.auth.getUser(jeton)
+  if (!session.user) return json({ error: 'Connexion requise.' }, 401)
+
   let body: { from?: unknown; to?: unknown }
   try {
     body = await req.json()
@@ -113,10 +122,6 @@ Deno.serve(async (req) => {
     },
   )
 
-  const admin = createClient(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-  )
   const { data: total } = await admin.rpc('record_api_call', {
     p_service: 'google_routes',
   })
