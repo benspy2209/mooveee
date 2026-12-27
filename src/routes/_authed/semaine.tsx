@@ -487,7 +487,7 @@ function InvitationVisite({ dejaActif }: { dejaActif: boolean }) {
   if (!visible) return null
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">
-      <p>Première visite ? Découvrez Mooveee en sept écrans.</p>
+      <p>Première visite ? Découvrez Mooveee en huit écrans.</p>
       <div className="flex gap-2">
         <button
           type="button"

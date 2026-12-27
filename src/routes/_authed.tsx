@@ -161,6 +161,17 @@ function AuthedLayout() {
     return <RedirigerUneFois to="/bienvenue" />
   }
 
+  // Lot 9 (étape 2) : la visite est en plein écran, sans barre du bas ni
+  // flèche retour, pour qu'on ne la quitte pas par mégarde.
+  if (pathname === '/decouvrir') {
+    return (
+      <>
+        <GardeRetour pathname={pathname} />
+        <Outlet />
+      </>
+    )
+  }
+
   return (
     <div className="with-tabbar">
       <GardeRetour pathname={pathname} />

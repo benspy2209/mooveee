@@ -637,3 +637,82 @@ html[data-sans-animation] *::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Lot 9 (étape 2) : visite en huit écrans. Mouvements courts ; la règle
+   html[data-sans-animation] ci-dessus et prefers-reduced-motion les
+   ramènent à leur état final (fill-mode both). */
+.visite-d1 { animation-delay: 0.25s !important; }
+.visite-d2 { animation-delay: 0.55s !important; }
+.visite-d3 { animation-delay: 0.85s !important; }
+.visite-d4 { animation-delay: 1.15s !important; }
+.visite-d5 { animation-delay: 1.45s !important; }
+.visite-apparait { animation: visite-apparait 0.5s ease-out both; }
+@keyframes visite-apparait {
+  from { opacity: 0; transform: translateY(8px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+.visite-glisse { animation: visite-glisse 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes visite-glisse {
+  from { opacity: 0; transform: translateX(-40px); }
+  to { opacity: 1; transform: none; }
+}
+.visite-voiture {
+  offset-path: path('M60 140 C 110 60, 170 60, 220 140');
+  offset-rotate: 0deg;
+  animation: visite-route 1.6s ease-in-out 0.2s both;
+}
+@keyframes visite-route {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+.visite-etincelle { opacity: 0; animation: visite-etincelle 0.5s ease-out 1.7s both; }
+.visite-etincelle.visite-d2 { animation-delay: 1.85s !important; }
+@keyframes visite-etincelle {
+  0% { opacity: 0; transform-box: fill-box; transform-origin: center; scale: 0.2; }
+  60% { opacity: 1; scale: 1.2; }
+  100% { opacity: 1; scale: 1; }
+}
+.visite-feu { animation: visite-feu 2.4s ease-in-out 0.4s both; }
+@keyframes visite-feu {
+  0%, 25% { background: #fde3dc; border-color: #d9573a; }
+  50%, 70% { background: #fdf1d6; border-color: var(--soleil); }
+  100% { background: var(--menthe); border-color: var(--valide); }
+}
+.visite-feu-avant { animation: visite-sortie 0.3s ease-in 2.3s both; }
+.visite-feu-apres { animation: visite-entree 0.3s ease-out 2.5s both; }
+@keyframes visite-sortie { to { opacity: 0; } }
+@keyframes visite-entree { from { opacity: 0; } to { opacity: 1; } }
+.visite-lien {
+  stroke-dasharray: 160;
+  animation: visite-lien 0.6s ease-out both;
+}
+@keyframes visite-lien {
+  from { stroke-dashoffset: 160; opacity: 0.2; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+.visite-coche { background: var(--bordure); animation: visite-coche 0.4s ease-out both; }
+.visite-coche.visite-d1 { animation-delay: 0.4s !important; }
+.visite-coche.visite-d2 { animation-delay: 1.1s !important; }
+.visite-coche.visite-d3 { animation-delay: 1.8s !important; }
+@keyframes visite-coche {
+  from { background: var(--bordure); scale: 0.7; }
+  to { background: var(--valide); scale: 1; }
+}
+.visite-cloche { transform-origin: 50% 10%; animation: visite-cloche 0.9s ease-in-out 0.2s both; }
+@keyframes visite-cloche {
+  0%, 100% { rotate: 0deg; }
+  20% { rotate: 14deg; }
+  40% { rotate: -12deg; }
+  60% { rotate: 8deg; }
+  80% { rotate: -4deg; }
+}
+.visite-notif { animation: visite-notif 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.9s both; }
+@keyframes visite-notif {
+  from { opacity: 0; translate: 0 -40px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.visite-confetti { opacity: 0; animation: visite-confetti 1.4s ease-in both; }
+@keyframes visite-confetti {
+  0% { opacity: 1; translate: 0 -10px; rotate: 0deg; }
+  100% { opacity: 0; translate: 0 230px; rotate: 320deg; }
+}

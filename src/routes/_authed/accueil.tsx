@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { HandHeart, Heart, Inbox, Plus, Search } from 'lucide-react'
+import { HandHeart, Heart, Inbox, Search } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { ceQuiVousAttend } from '@/lib/accueil'
@@ -9,6 +9,8 @@ import { LIBELLE_STATUT, statutTrajet } from '@/lib/parcours'
 import { messageErreur } from '@/lib/erreurs'
 import { CarteVedette, LigneLien } from '@/components/ui-mooveee'
 import { BoutonVocal } from '@/components/BoutonVocal'
+import { DemarrageGuide, demarrageTermine } from '@/components/DemarrageGuide'
+import type { EtatDemarrage } from '@/components/DemarrageGuide'
 
 // Accueil « Que voulez-vous faire ? » (dossier étape 2, décision 2 ;
 // complément du 25/12, point 4 ; planches V5 01 et 28) : un bonjour,
@@ -63,6 +65,11 @@ function AccueilPage() {
   const [chargement, setChargement] = useState(true)
   const [erreur, setErreur] = useState<string | null>(null)
   const [aDesActivites, setADesActivites] = useState(false)
+  const [demarrage, setDemarrage] = useState<EtatDemarrage>({
+    enfant: false,
+    activite: false,
+    cercle: false,
+  })
   const [attente, setAttente] = useState<CeQuiVousAttend>({ type: 'rien' })
   const [nbDemandes, setNbDemandes] = useState(0)
 
@@ -88,44 +95,60 @@ function AccueilPage() {
     debut.setHours(0, 0, 0, 0)
     const fin = new Date(Date.now() + 60 * 86_400_000)
 
-    const [trajetsRes, membresRes, activitesRes, envoyeesRes, recuesRes] =
-      await Promise.all([
-        supabase
-          .from('trips')
-          .select(
-            'id, activity_id, direction, scheduled_at, status, driver_id, published_to_hub, activities(label), trip_children(child_id)',
-          )
-          .eq('household_id', monFoyer)
-          .not('activity_id', 'is', null)
-          .neq('status', 'annule')
-          .gte('scheduled_at', debut.toISOString())
-          .lte('scheduled_at', fin.toISOString())
-          .order('scheduled_at')
-          .limit(200),
-        supabase
-          .from('household_members')
-          .select('user_id')
-          .eq('household_id', monFoyer),
-        supabase
-          .from('activities')
-          .select('id', { count: 'exact', head: true })
-          .eq('household_id', monFoyer),
-        // Mes demandes en discussion : une proposition peut attendre
-        // mon accord.
-        supabase
-          .from('trip_requests')
-          .select('id, trip_id, status')
-          .eq('requester_household_id', monFoyer)
-          .eq('status', 'en_discussion'),
-        // Demandes posées sur les trajets de mon foyer.
-        supabase
-          .from('trip_requests')
-          .select(
-            'id, trip_id, status, trips!inner(household_id, scheduled_at, direction, activities(label))',
-          )
-          .eq('trips.household_id', monFoyer)
-          .in('status', ['en_attente', 'en_discussion']),
-      ])
+    const [
+      trajetsRes,
+      membresRes,
+      activitesRes,
+      envoyeesRes,
+      recuesRes,
+      enfantsRes,
+      cerclesRes,
+    ] = await Promise.all([
+      supabase
+        .from('trips')
+        .select(
+          'id, activity_id, direction, scheduled_at, status, driver_id, published_to_hub, activities(label), trip_children(child_id)',
+        )
+        .eq('household_id', monFoyer)
+        .not('activity_id', 'is', null)
+        .neq('status', 'annule')
+        .gte('scheduled_at', debut.toISOString())
+        .lte('scheduled_at', fin.toISOString())
+        .order('scheduled_at')
+        .limit(200),
+      supabase
+        .from('household_members')
+        .select('user_id')
+        .eq('household_id', monFoyer),
+      supabase
+        .from('activities')
+        .select('id', { count: 'exact', head: true })
+        .eq('household_id', monFoyer),
+      // Mes demandes en discussion : une proposition peut attendre
+      // mon accord.
+      supabase
+        .from('trip_requests')
+        .select('id, trip_id, status')
+        .eq('requester_household_id', monFoyer)
+        .eq('status', 'en_discussion'),
+      // Demandes posées sur les trajets de mon foyer.
+      supabase
+        .from('trip_requests')
+        .select(
+          'id, trip_id, status, trips!inner(household_id, scheduled_at, direction, activities(label))',
+        )
+        .eq('trips.household_id', monFoyer)
+        .in('status', ['en_attente', 'en_discussion']),
+      // Lot 9 : les trois étapes du démarrage guidé.
+      supabase
+        .from('children')
+        .select('id', { count: 'exact', head: true })
+        .eq('household_id', monFoyer),
+      supabase
+        .from('hub_members')
+        .select('hub_id', { count: 'exact', head: true })
+        .eq('user_id', userId),
+    ])
 
     const premiereErreur =
       trajetsRes.error ??
@@ -144,6 +167,11 @@ function AccueilPage() {
     const recues = recuesRes.data ?? []
     const envoyees = envoyeesRes.data ?? []
     setADesActivites((activitesRes.count ?? 0) > 0)
+    setDemarrage({
+      enfant: (enfantsRes.count ?? 0) > 0,
+      activite: (activitesRes.count ?? 0) > 0,
+      cercle: (cerclesRes.count ?? 0) > 0,
+    })
 
     // Demandes encore sans réponse définitive, par trajet du foyer :
     // distingue « aide demandée » de « en attente d'accord ».
@@ -296,22 +324,8 @@ function AccueilPage() {
 
         {chargement ? (
           <p className="text-sm text-gray-500">Chargement…</p>
-        ) : !aDesActivites ? (
-          <CarteVedette etiquette="Pour commencer" teinteEtiquette="menthe">
-            <p className="text-lg font-bold text-gray-900">
-              Ajoutez l’activité de votre enfant.
-            </p>
-            <p className="mt-1 text-sm text-gray-600">
-              Mooveee prépare ensuite l’aller et le retour pour vous.
-            </p>
-            <Link
-              to="/activites"
-              className="mt-4 flex items-center justify-center gap-2 btn-lagoon px-4 py-3 text-base font-semibold"
-            >
-              <Plus aria-hidden className="h-5 w-5" />
-              Ajouter une activité
-            </Link>
-          </CarteVedette>
+        ) : !aDesActivites || !demarrageTermine(demarrage) ? (
+          <DemarrageGuide etat={demarrage} />
         ) : (
           <CarteAttente attente={attente} />
         )}

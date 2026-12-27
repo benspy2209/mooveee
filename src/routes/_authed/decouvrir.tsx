@@ -1,164 +1,245 @@
-import { useState } from 'react'
-import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useEffect, useRef, useState } from 'react'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { supabase } from '@/lib/supabase'
+import { useAuth } from '@/lib/auth'
 import { marquerVisiteVue } from '@/lib/visite'
-import { ILLUSTRATIONS } from '@/components/IllustrationsVisite'
-import { ArrowRight } from 'lucide-react'
-import { BoutonBas, Etiquette, TitreEcran } from '@/components/ui-mooveee'
+import { activerPush, lireEtatPush } from '@/lib/push'
+import type { EtatPush } from '@/lib/push'
+import { SCENES } from '@/components/ScenesVisite'
+import type { SceneCle } from '@/components/ScenesVisite'
 
-// Visite de découverte dans l'application (docs/08, demandé avant le
-// pilote). Sept écrans courts, chacun renvoie à l'endroit concerné. Elle
-// est proposée une seule fois sur le calendrier, puis reste accessible
-// depuis « Mon foyer ». Rien n'est enregistré côté serveur : la marque
-// « déjà vue » vit dans le navigateur (lib/visite).
+// Lot 9 (étape 2) : la visite en huit écrans du 26/12 (PDF « Mooveee
+// Visite application »). Plein écran : ni barre du bas ni flèche retour
+// (_authed.tsx), « Passer » en haut à droite, huit points de progression.
+// Une image qui bouge, une phrase, un bouton. Chaque écran est une entrée
+// d'historique (?e=) : le bouton retour du téléphone revient à l'écran
+// précédent ; un glissement vers la droite aussi. Rien n'est enregistré
+// côté serveur : la marque « déjà vue » vit dans le navigateur.
+
+interface Ecran {
+  scene: SceneCle
+  titre: string
+  texte: string
+  bouton: string
+}
+
+const ECRANS: Array<Ecran> = [
+  {
+    scene: 'promesse',
+    titre: 'Les trajets des enfants, sans casse-tête',
+    texte:
+      'D’abord en famille, puis avec des familles de confiance de votre club.',
+    bouton: 'C’est parti',
+  },
+  {
+    scene: 'foyer',
+    titre: 'Votre foyer, votre équipe',
+    texte:
+      'Les adultes qui s’occupent des enfants partagent le même calendrier.',
+    bouton: 'Suivant',
+  },
+  {
+    scene: 'enfant',
+    titre: 'Un prénom, ses activités, c’est tout',
+    texte: 'Les trajets aller et retour se créent tout seuls.',
+    bouton: 'Suivant',
+  },
+  {
+    scene: 'calendrier',
+    titre: 'Un coup d’œil suffit',
+    texte:
+      'Vert, quelqu’un conduit. Orange, on cherche. Rouge, il manque quelqu’un.',
+    bouton: 'Suivant',
+  },
+  {
+    scene: 'cercle',
+    titre: 'Des familles de confiance de votre club',
+    texte:
+      'On n’y entre que sur invitation, et seules ces familles voient vos demandes.',
+    bouton: 'Suivant',
+  },
+  {
+    scene: 'jourJ',
+    titre: 'Vous êtes prévenu à chaque étape',
+    texte: 'Ce sont les adultes qui déclarent, sans position en direct.',
+    bouton: 'Suivant',
+  },
+  {
+    scene: 'alertes',
+    titre: 'Ne ratez rien',
+    texte:
+      'Activez les alertes : vous serez prévenu même quand l’app est fermée.',
+    bouton: 'Activer les alertes',
+  },
+  {
+    scene: 'fin',
+    titre: 'Commençons par votre foyer',
+    texte: 'Ajoutez l’autre parent, puis vos enfants. Deux minutes suffisent.',
+    bouton: 'Créer mon foyer',
+  },
+]
 
 export const Route = createFileRoute('/_authed/decouvrir')({
+  validateSearch: (s: Record<string, unknown>): { e?: number } => {
+    const n = Number(s.e)
+    return Number.isInteger(n) && n >= 1 && n <= ECRANS.length ? { e: n } : {}
+  },
   component: DecouvrirPage,
 })
 
-const ETAPES = [
-  {
-    illu: 'bienvenue',
-    titre: 'Bienvenue sur Mooveee',
-    texte: [
-      'Mooveee aide les familles d’un même club ou d’une même école à partager les trajets des enfants.',
-      'Rien ne se fait jamais à votre place : une famille propose, une autre demande, et c’est toujours le conducteur qui accepte.',
-    ],
-    lien: null,
-  },
-  {
-    illu: 'foyer',
-    titre: 'Votre foyer',
-    texte: [
-      'Le foyer, ce sont les adultes qui s’occupent des enfants. Invitez l’autre parent : il reçoit un lien personnel et rejoint le foyer lui-même.',
-    ],
-    lien: { to: '/foyer', label: 'Ouvrir mon foyer' },
-  },
-  {
-    illu: 'enfants',
-    titre: 'Vos enfants et leurs activités',
-    texte: [
-      'Un prénom suffit pour un enfant. Indiquez s’il utilise un rehausseur : c’est ce qui compte pour le conducteur.',
-      'Ajoutez ensuite ses activités. Les trajets aller et retour se créent tout seuls, jusqu’à trois mois à l’avance.',
-    ],
-    lien: { to: '/activites', label: 'Ajouter une activité' },
-  },
-  {
-    illu: 'hub',
-    titre: 'Votre groupe de familles',
-    texte: [
-      'Le club ou l’école forme un « cercle de confiance ». Vous y entrez avec un code ou un lien, vous acceptez le pacte, et un responsable valide votre arrivée.',
-      'Tant que ce n’est pas fait, vous ne voyez aucun trajet des autres familles. C’est voulu.',
-    ],
-    lien: { to: '/hubs', label: 'Voir mes cercles' },
-  },
-  {
-    illu: 'calendrier',
-    titre: 'Le calendrier',
-    texte: [
-      'Vos trajets au jour, à la semaine ou au mois. Touchez un trajet pour dire qui conduit, offrir des places à d’autres familles ou le publier dans votre cercle.',
-      'Vos lieux privés ne sont jamais montrés : pour les autres familles, votre domicile reste « Domicile ».',
-    ],
-    lien: { to: '/semaine', label: 'Ouvrir le calendrier' },
-  },
-  {
-    illu: 'demander',
-    titre: 'Demander et accorder une place',
-    texte: [
-      'Dans votre cercle, demandez une place sur un trajet publié. Une demande envoyée n’est pas une place obtenue : attendez l’accord du conducteur.',
-      'Si vous demandez l’aller et le retour, ce sont deux demandes : le besoin n’est assuré que quand les deux sont acceptées.',
-    ],
-    lien: { to: '/demandes', label: 'Voir mes demandes' },
-  },
-  {
-    illu: 'jour',
-    titre: 'Le jour du trajet',
-    texte: [
-      'Le conducteur confirme chaque dépôt, une fois le trajet fait. Vous êtes prévenu dans la cloche, en haut de l’écran.',
-      'Un problème ? Chaque trajet a un lien « Signaler un problème ». En cas d’urgence, appelez le 112 : Mooveee n’est pas un service d’urgence.',
-    ],
-    lien: null,
-  },
-] as const
-
 function DecouvrirPage() {
-  const [index, setIndex] = useState(0)
+  const { e } = Route.useSearch()
+  const index = (e ?? 1) - 1
+  const ecran = ECRANS[index]
+  const Scene = SCENES[ecran.scene]
   const navigate = useNavigate()
-  const etape = ETAPES[index]
-  const Illustration = ILLUSTRATIONS[etape.illu]
-  const derniere = index === ETAPES.length - 1
+  const { user } = useAuth()
+  const [aUnFoyer, setAUnFoyer] = useState<boolean | null>(null)
+  const [push, setPush] = useState<EtatPush | null>(null)
+  const [activation, setActivation] = useState(false)
+  const debutGlisse = useRef<number | null>(null)
 
-  function terminer() {
-    marquerVisiteVue()
-    void navigate({ to: '/semaine' })
+  useEffect(() => {
+    if (!user) return
+    void supabase
+      .from('household_members')
+      .select('household_id')
+      .eq('user_id', user.id)
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => setAUnFoyer(Boolean(data)))
+  }, [user])
+
+  useEffect(() => {
+    void lireEtatPush()
+      .then(setPush)
+      .catch(() => setPush('non_supporte'))
+  }, [])
+
+  function aller(n: number) {
+    void navigate({ to: '/decouvrir', search: { e: n + 1 } })
   }
 
+  function quitter() {
+    marquerVisiteVue()
+    void navigate({ to: aUnFoyer === false ? '/foyer' : '/accueil' })
+  }
+
+  async function principal() {
+    if (ecran.scene === 'alertes' && push === 'inactif') {
+      setActivation(true)
+      try {
+        setPush(await activerPush())
+      } catch {
+        // L'activation se refait depuis les notifications : on avance.
+      }
+      setActivation(false)
+    }
+    if (index === ECRANS.length - 1) quitter()
+    else aller(index + 1)
+  }
+
+  const finFoyerExistant = index === ECRANS.length - 1 && aUnFoyer === true
+  const libelle =
+    ecran.scene === 'alertes'
+      ? push === 'inactif'
+        ? activation
+          ? 'Activation…'
+          : ecran.bouton
+        : 'Suivant'
+      : finFoyerExistant
+        ? 'Retour à l’accueil'
+        : ecran.bouton
+
   return (
-    <main className="min-h-screen px-4 py-6">
-      <div className="mx-auto w-full max-w-lg space-y-4">
-        <div aria-live="polite">
-          <Etiquette teinte="soleil">
-            Étape {index + 1} sur {ETAPES.length}
-          </Etiquette>
-        </div>
-        <div className="flex gap-1" aria-hidden>
-          {ETAPES.map((e, i) => (
-            <span
-              key={e.titre}
-              className="h-1.5 flex-1 rounded-full"
-              style={{
-                background:
-                  i <= index ? 'var(--turquoise-deep)' : 'var(--bordure)',
-              }}
-            />
-          ))}
-        </div>
-
-        <TitreEcran titre={etape.titre} />
-
-        <div className="overflow-hidden rounded-3xl border-[1.5px] border-[var(--bordure)]">
-          <Illustration />
-        </div>
-
-        <div className="space-y-3">
-          {etape.texte.map((t) => (
-            <p key={t} className="text-sm text-gray-700">
-              {t}
-            </p>
-          ))}
-        </div>
-
-        {etape.lien && (
-          <Link
-            to={etape.lien.to}
-            onClick={() => marquerVisiteVue()}
-            className="flex items-center justify-between rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5 font-bold text-[var(--turquoise-deep)] no-underline hover:border-[var(--turquoise)]"
+    <main
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[var(--creme)] px-5 pb-8 pt-[max(1rem,env(safe-area-inset-top))]"
+      onTouchStart={(ev) => {
+        debutGlisse.current = ev.touches[0].clientX
+      }}
+      onTouchEnd={(ev) => {
+        const depart = debutGlisse.current
+        debutGlisse.current = null
+        if (depart === null) return
+        const dx = ev.changedTouches[0].clientX - depart
+        if (dx > 70 && index > 0) window.history.back()
+        else if (dx < -70 && index < ECRANS.length - 1) aller(index + 1)
+      }}
+    >
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+        <div className="flex items-center justify-between">
+          <div
+            className="flex gap-1.5"
+            role="progressbar"
+            aria-valuemin={1}
+            aria-valuemax={ECRANS.length}
+            aria-valuenow={index + 1}
+            aria-label={`Écran ${index + 1} sur ${ECRANS.length}`}
           >
-            {etape.lien.label}
-            <ArrowRight aria-hidden className="h-5 w-5" />
-          </Link>
-        )}
-
-        <div className="space-y-3 pt-4">
-          <BoutonBas
-            onClick={() => (derniere ? terminer() : setIndex(index + 1))}
-          >
-            {derniere ? 'Commencer' : 'Suivant'}
-          </BoutonBas>
-          {index > 0 ? (
+            {ECRANS.map((x, i) => (
+              <span
+                key={x.scene}
+                className="h-2 rounded-full transition-all"
+                style={{
+                  width: i === index ? 20 : 8,
+                  background:
+                    i <= index ? 'var(--turquoise-deep)' : 'var(--bordure)',
+                }}
+              />
+            ))}
+          </div>
+          {index < ECRANS.length - 1 && (
             <button
               type="button"
-              onClick={() => setIndex(index - 1)}
-              className="w-full btn-ghost px-4 py-2 text-sm"
-            >
-              Précédent
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={terminer}
-              className="w-full btn-ghost px-4 py-2 text-sm"
+              onClick={quitter}
+              className="px-2 py-1 text-sm font-semibold text-gray-600"
             >
               Passer
+            </button>
+          )}
+        </div>
+
+        <div
+          key={ecran.scene}
+          className="flex flex-1 flex-col justify-center gap-8 py-6"
+        >
+          <Scene />
+          <div className="space-y-3 text-center">
+            <h1 className="display-title text-3xl leading-tight">
+              {ecran.titre}
+            </h1>
+            <p className="text-base text-gray-700">{ecran.texte}</p>
+            {ecran.scene === 'alertes' && push === 'iphone_a_installer' && (
+              <p className="rounded-2xl bg-[var(--carte)] p-3 text-sm text-gray-700">
+                Sur iPhone : touchez Partager dans Safari, puis « Sur l’écran
+                d’accueil ». Ouvrez Mooveee depuis sa nouvelle icône pour
+                activer les alertes.
+              </p>
+            )}
+            {ecran.scene === 'alertes' && push === 'actif' && (
+              <p className="text-sm font-semibold text-[var(--valide)]">
+                Alertes activées sur ce téléphone.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <button
+            type="button"
+            disabled={activation}
+            onClick={() => void principal()}
+            className="btn-lagoon w-full px-4 py-4 text-lg font-semibold"
+          >
+            {libelle}
+          </button>
+          {ecran.scene === 'alertes' && push === 'inactif' && (
+            <button
+              type="button"
+              onClick={() => aller(index + 1)}
+              className="w-full btn-ghost px-4 py-2.5 text-sm"
+            >
+              Plus tard
             </button>
           )}
         </div>

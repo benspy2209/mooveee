@@ -14,7 +14,7 @@ Fait : lot 0 (Web Push), lot 4 sauf bouton vocal, corrections 25-26/12,
 2. [x] Lot 4 bouton vocal « Bientôt » (0054) · [x] Lot 5 réservation en un appui, 1,35 m (0055) · [x] Lot 6 « Je ne peux plus » (0056 ; Ben redéploie send-email)
 3. [x] Lot 7 notifications à deux niveaux (0057) · [x] Lot 8 conducteur, voiture, mot de passe, écran assurance (0058 ; /assurance en brouillon, lien masqué en prod tant que le juriste n’a pas validé)
    [x] Décision b : bloquer une famille annule le trajet réservé
-4. [ ] Lot 9 démarrage guidé + visite 8 écrans (PDF 26/12) · [ ] Lot 10 style des planches
+4. [x] Lot 9 démarrage guidé + visite 8 écrans (PDF 26/12) · [ ] Lot 10 style des planches
 5. [ ] Lot 11 calendrier en couleurs, grille horaire · [ ] Lot 12 demande au foyer puis cercles · [ ] Lot 13 récap de la semaine
 6. [ ] Lot 14 zone de départ, itinéraires (aucune donnée nominative vers Google) · [ ] Lot 15 cercle de chemin
 7. [ ] Lot 16 cercle de proximité (élargissement toujours proposé) · [ ] Lot 17 tour de rôle
