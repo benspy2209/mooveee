@@ -49,6 +49,7 @@ import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
 import { lieuPourLeFoyer, pointParDefaut } from '@/lib/rendezvous'
 import { BoutonVocal } from '@/components/BoutonVocal'
+import { BoutonJeNePeuxPlus } from '@/components/Desistement'
 
 type TripStatus = Database['public']['Enums']['trip_status']
 type TripDirection = Database['public']['Enums']['trip_direction']
@@ -1483,6 +1484,23 @@ function TripDetail({
             Fermer
           </button>
         </div>
+
+        {/* Lot 6 (étape 2) : le conducteur se désiste, les familles des
+            enfants à bord sont prévenues (alerte de sécurité). */}
+        {trip.status !== 'annule' &&
+          trip.driver_id !== null &&
+          trip.driver_id === userId &&
+          new Date(trip.scheduled_at).getTime() > Date.now() && (
+            <div className="mt-4">
+              <BoutonJeNePeuxPlus
+                tripId={trip.id}
+                onFait={() => {
+                  onChanged()
+                  onClose()
+                }}
+              />
+            </div>
+          )}
 
         {/* Lot 2 (étape 2) : un trajet à couvrir se cherche pour lui-même
             dans les cercles, et se partage dans un groupe WhatsApp. */}

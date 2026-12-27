@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
     .eq('id', id)
     .eq('email_status', 'en_file')
     .gt('created_at', limite)
-    .select('id, user_id, title, body, trip_id, request_id')
+    .select('id, user_id, kind, title, body, trip_id, request_id')
     .maybeSingle()
   if (!notif) return json({ envoye: false })
 
@@ -99,7 +99,10 @@ Deno.serve(async (req) => {
     .maybeSingle()
   const { data: compte } = await admin.auth.admin.getUserById(notif.user_id)
   const adresse = compte?.user?.email ?? ''
-  if (!profil?.alertes_email || !adresse || adresse.endsWith('.test')) {
+  // Lot 6 (étape 2) : une alerte de sécurité (désistement) n'est jamais
+  // coupée, même si la personne a décoché les alertes par e-mail.
+  const securite = notif.kind === 'desistement'
+  if ((!profil?.alertes_email && !securite) || !adresse || adresse.endsWith('.test')) {
     await admin.from('notifications').update({ email_status: 'ignore' }).eq('id', notif.id)
     return json({ envoye: false })
   }

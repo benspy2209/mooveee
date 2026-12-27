@@ -2418,6 +2418,62 @@ export type Database = {
           },
         ]
       }
+      trip_withdrawals: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          driver_id: string | null
+          escalated_at: string | null
+          id: string
+          reason: string | null
+          stage: string
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          driver_id?: string | null
+          escalated_at?: string | null
+          id?: string
+          reason?: string | null
+          stage?: string
+          trip_id: string
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          driver_id?: string | null
+          escalated_at?: string | null
+          id?: string
+          reason?: string | null
+          stage?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_withdrawals_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_withdrawals_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "hub_trips_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_withdrawals_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trips: {
         Row: {
           activity_id: string | null
@@ -2854,11 +2910,19 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      driver_withdraw: {
+        Args: { p_reason?: string; p_trip: string }
+        Returns: string
+      }
       enregistrer_appareil_push: {
         Args: { p_auth: string; p_endpoint: string; p_p256dh: string }
         Returns: undefined
       }
       erase_user: { Args: { p_user: string }; Returns: undefined }
+      escalate_withdrawals: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       expire_trip_requests: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -3103,6 +3167,13 @@ export type Database = {
       trip_participant_households: {
         Args: { p_trip: string }
         Returns: string[]
+      }
+      trip_replacement_status: {
+        Args: { p_trip: string }
+        Returns: {
+          since: string
+          stage: string
+        }[]
       }
       trip_request_allowed: {
         Args: { p_household: string; p_trip: string }

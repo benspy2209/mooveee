@@ -36,6 +36,7 @@ import {
   TitreEcran,
 } from '@/components/ui-mooveee'
 import { messageErreur } from '@/lib/erreurs'
+import { BoutonJeNePeuxPlus, SuiviRemplacement } from '@/components/Desistement'
 
 // Fiche du jour (planches 38 à 52). Chaque bouton DÉCLARE un fait au nom
 // de la personne connectée : l'application ne voit pas l'enfant. Les
@@ -298,6 +299,17 @@ function FicheTrajetPage() {
             fiche.driver_first_name ? 'conducteur désigné' : 'non désigné'
           }
         />
+
+        {/* Lot 6 (étape 2) : désistement et suivi du remplaçant. */}
+        <SuiviRemplacement
+          key={`suivi-${fiche.driver_first_name ?? ''}`}
+          tripId={id}
+        />
+        {fiche.i_am_driver &&
+          fiche.status !== 'annule' &&
+          new Date(fiche.scheduled_at).getTime() > Date.now() - 3600_000 && (
+            <BoutonJeNePeuxPlus tripId={id} onFait={() => void charger()} />
+          )}
 
         {fiche.agreements.length > 0 && (
           <section className="space-y-3">
