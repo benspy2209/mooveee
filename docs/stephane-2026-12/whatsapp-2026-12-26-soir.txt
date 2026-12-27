@@ -1,0 +1,88 @@
+### [13:40, 26/12/2026] swauquaire: 
+Salut Ben,
+Un grand merci pour ce paquet, c'est vraiment du beau travail ! Les quatre onglets, la flèche retour, l'accueil avec une seule carte, le calendrier allégé, l'équilibre dans Mon foyer : l'app devient beaucoup plus simple à utiliser. Et merci d'avoir réglé aussi vite les deux incohérences de ce matin.
+OK pour un compte rendu groupé par paquet, ça me convient très bien.
+Je teste les alertes et le bouton retour sur mon téléphone et je te redis.
+Quatre petites choses repérées :
+Dans le calendrier, « Domicile » a été remplacé par « Départ », « Arrivée » ou le nom de l'activité (« Wimbledon → Tennis », « Académie → Solfège »). Comme le calendrier n'est vu que par le foyer, tu peux y mettre « Maison » : la règle sur le domicile concerne ce que voient les autres familles.
+Demandes affiche encore « Domicile → Hall omnisports » sur les trajets.
+Trajet du vendredi 25 : il y a une notification « Remise confirmée » pour Steftest, mais le bandeau dit encore « 1 remise à déclarer ». C'est peut-être Zoé sur le même trajet, tu peux vérifier ?
+Le mot « Nouveau » sur les notifications est vert pâle sur vert clair, presque illisible.
+Pour Brevo : crée une adresse sur le domaine, par exemple contact@mooveee.app, et utilise-la comme propriétaire du compte. On la partage tous les deux, avec le même mot de passe. Juste deux choses : on garde le mot de passe dans un gestionnaire de mots de passe plutôt que dans WhatsApp, et on active la double authentification sur la boîte et sur Brevo, en gardant chacun les codes de secours. Cette adresse servira aussi de contact pour les parents et pour les demandes RGPD. Pour l'expéditeur des alertes, choisis ce qui te semble le mieux (alertes@mooveee.app ou autre).
+Au passage, tu peux me confirmer que le nom de domaine mooveee.app est bien enregistré à mon nom ?
+Enfin, j'ai préparé un projet d'analyse d'impact RGPD (AIPD), avec une liste de points techniques à vérifier dans l'app. J'y ai déjà ajouté les notifications du téléphone. Je te l'envoie pour que tu le complètes quand tu as un moment, avant que je le passe à une amie juriste.
+Encore merci, et bonne soirée !
+Stéphane
+13:40
+
+### [21:42, 26/12/2026] swauquaire: 
+Re Ben,
+Un petit ajout : j'ai regardé la visite de Mooveee sur mon téléphone et je te joins une proposition pour la rendre plus vivante (PDF « Mooveee Visite application »). Pour chaque écran, tu as la capture actuelle à côté de la proposition, ce qui bouge et pourquoi.
+Ce qui coince aujourd'hui :
+sur « Votre foyer » et « Groupe de familles », le haut du titre passe sous la vague du bandeau vert ;
+deux ou trois boutons par écran (« Ouvrir mon foyer », « Suivant », « Précédent »), dont un qui fait quitter la visite ;
+deux paragraphes par écran et des images abstraites qui ne bougent pas ;
+la barre du bas et la flèche retour restent visibles pendant la visite ;
+la phrase « pour les autres familles, votre domicile reste “Domicile” » laisse croire que le domicile est montré.
+Ce que je propose, huit écrans courts :
+Bienvenue : la petite voiture va d'une maison à l'autre.
+Votre foyer : Marc, Julie et Mamie rejoignent la maison.
+Un prénom, ses activités : les activités glissent dans le calendrier, « 2 trajets créés » s'allume.
+Le calendrier : vert, orange, rouge ; une ligne rouge passe au vert.
+Le cercle de confiance : des visages et « Invité par Sophie ».
+Le jour du trajet : les étapes se cochent une à une (nouveau).
+Les alertes : bouton « Activer les alertes », lié au lot 0 (nouveau).
+C'est parti : un seul bouton « Créer mon foyer », ou « Retour à l'accueil » si le foyer existe déjà (nouveau).
+Les règles pour les huit écrans :
+plein écran : pas de barre du bas ni de flèche retour, « Passer » en haut à droite ;
+une image, une phrase, un seul bouton ;
+des points de progression en haut ; retour par glissement ou bouton du téléphone ;
+des mouvements courts (moins d'une seconde), avec les pictogrammes de l'app et la famille des planches ;
+si « Sans animations » est coché dans Mon foyer, les images restent fixes ;
+« Revoir la visite » reste dans Mon foyer.
+Pas urgent : tu peux le prendre quand ça s'intègre bien dans tes paquets, mais idéalement avant le pilote, parce que c'est le premier contact des familles avec l'app.
+Merci encore !
+Stéphane
+21:42
+
+### 
+PDF
+Mooveee Visite application.pdf
+11 pages•PDF•1 Mo
+21:43
+
+### [21:46, 26/12/2026] swauquaire: 
+Demain je serai avec ma grande, par contre lundi je pense que c'est possible 
+21:46
+
+### [22:42, 26/12/2026] swauquaire: 
+Re Ben,
+Pour qu'on ait la même vue d'ensemble, voici le plan jusqu'au pilote et ce qu'il reste à faire.
+La décision : tous les lots du dossier sont faits avant le pilote, pour que les familles testent l'app complète et qu'on repère les bugs avant le lancement.
+Déjà fait (merci !) :
+lot 0 : les notifications sur le téléphone ;
+l'essentiel du lot 4 : quatre onglets, flèche et bouton retour ;
+les corrections des tests du 25 ;
+« l'essentiel d'abord » sur l'accueil et le calendrier.
+Ce qu'il reste de ton côté :
+L'email des alertes importantes (Brevo), dès que l'adresse du compte est créée.
+Lots 1 à 8 : textes, partage WhatsApp, dépôt unique et Mooves, bouton vocal visible, réservation en un appui et siège enfant, désistement de dernière minute, notifications à deux niveaux, confiance et assurance.
+Lots 9 à 13 : démarrage guidé (avec la nouvelle visite que je t'ai envoyée), style des planches, calendrier en couleurs et grille horaire, demande au foyer puis à l'extérieur, récapitulatif de la semaine.
+Lots 14 à 17 : zone de départ et Google Maps, cercle de chemin, cercle de proximité, tour de rôle.
+« L'essentiel d'abord » sur tous les autres écrans.
+Les quatre petites remarques de ce soir.
+Les vérifications techniques de l'analyse d'impact RGPD.
+L'ordre et le découpage en paquets, je te les laisse. Je teste chaque paquet dès que tu me l'annonces.
+De mon côté, en parallèle :
+l'analyse d'impact RGPD, relue par une amie juriste, et une réponse écrite d'un assureur ;
+les échanges avec Kidimoov pour apprendre de leur expérience ;
+le recrutement de 8 à 15 familles au club, avec un questionnaire avant le pilote ;
+un test de prise en main avec 3 à 5 parents qui ne connaissent pas l'app, une semaine avant le lancement.
+Le calendrier :
+une date de gel une semaine avant le pilote : plus de nouvelle fonction, seulement des corrections ;
+un pilote de six semaines avec un seul cercle, sur des semaines de cours ;
+ensuite un bilan, puis la présentation à une commune avec les chiffres du pilote.
+Pour fixer la date du pilote, il me manque ton estimation : combien de paquets tu vois pour tout ça, et à peu près quand tu penses avoir du temps. Un ordre de grandeur suffit, aucune pression.
+Merci encore pour tout ce que tu fais !
+Stéphane
+22:42

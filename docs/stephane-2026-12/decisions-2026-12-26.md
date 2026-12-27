@@ -41,3 +41,25 @@ Incohérences :
   l'affichage par le lieu convenu ou la commune.
 Grille horaire et couleurs du calendrier : lot 11, ordre conservé.
 V5 corrigée reçue : plus de « gagnés » ni de « solde » à l'écran.
+
+## Messages de Stéphane du 26/12 soir (WhatsApp, 13:40 à 22:42)
+
+Texte complet : `whatsapp-2026-12-26-soir.txt`. Pièce : `Mooveee Visite application.pdf`.
+
+- Quatre remarques (Maison dans le calendrier, Domicile dans Demandes,
+  bandeau du 25, « Nouveau » illisible) : corrigées dans 2a091b4, en ligne.
+- Brevo : propriétaire du compte = contact@mooveee.app, boîte partagée,
+  mot de passe dans un gestionnaire (jamais WhatsApp), double
+  authentification sur la boîte et sur Brevo. Sert aussi de contact
+  parents et RGPD. Expéditeur des alertes : alertes@mooveee.app proposé.
+  Domaine et mails chez LWS.
+- Question ouverte : le domaine est-il enregistré au nom de Stéphane ?
+  (whois public muet, à vérifier dans le compte LWS.)
+- AIPD : projet à venir de Stéphane, points techniques à compléter par Ben.
+- Nouvelle visite en 8 écrans plein écran : à intégrer au lot 9, avant le
+  pilote. Retirer la phrase « votre domicile reste “Domicile” »
+  (decouvrir.tsx).
+- Décision : tous les lots (0 à 17) faits avant le pilote. Gel une semaine
+  avant ; pilote de six semaines, un seul cercle.
+- Demande : estimation du nombre de paquets et des disponibilités de Ben.
+  Proposition : 8 paquets.
