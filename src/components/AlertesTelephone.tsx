@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { BellRing, Share, SquarePlus } from 'lucide-react'
+import { BellRing, Mail, Share, SquarePlus } from 'lucide-react'
 import { activerPush, desactiverPush, lireEtatPush } from '@/lib/push'
 import type { EtatPush } from '@/lib/push'
 import { messageErreur } from '@/lib/erreurs'
+import { supabase } from '@/lib/supabase'
 
 // Lot 0 (étape 2) : recevoir les notifications sur ce téléphone. Un
 // réglage par appareil, choisi par le parent, retirable d'un geste. Sur
@@ -126,6 +127,62 @@ export function AlertesTelephone() {
       )}
 
       {erreur && <p className="mt-2 text-red-700">{erreur}</p>}
+
+      <AlertesEmail />
     </section>
+  )
+}
+
+// Paquet 1 (0051) : les alertes importantes (demande reçue, place réservée
+// ou annulée, trajet annulé, conducteur manquant, proposition à valider)
+// partent aussi par e-mail. Le parent peut les couper, pour lui seul.
+function AlertesEmail() {
+  const [actif, setActif] = useState<boolean | null>(null)
+  const [erreur, setErreur] = useState<string | null>(null)
+
+  useEffect(() => {
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return
+      const { data: profil } = await supabase
+        .from('users')
+        .select('alertes_email')
+        .eq('id', data.user.id)
+        .maybeSingle()
+      setActif(profil?.alertes_email ?? true)
+    })
+  }, [])
+
+  async function changer(valeur: boolean) {
+    setErreur(null)
+    const { error } = await supabase.rpc('changer_alertes_email', {
+      p_actif: valeur,
+    })
+    if (error) {
+      setErreur(messageErreur(error))
+      return
+    }
+    setActif(valeur)
+  }
+
+  if (actif === null) return null
+
+  return (
+    <label className="mt-4 flex items-start gap-3 border-t border-[var(--bordure)] pt-3 text-gray-700">
+      <input
+        type="checkbox"
+        checked={actif}
+        onChange={(e) => void changer(e.target.checked)}
+        className="mt-1 h-4 w-4 accent-[var(--forest)]"
+      />
+      <span>
+        <span className="flex items-center gap-1.5 font-semibold text-[var(--forest)]">
+          <Mail aria-hidden className="h-4 w-4" />
+          Recevoir aussi les alertes importantes par e-mail
+        </span>
+        Une demande de place, une réservation, une annulation ou un trajet
+        sans conducteur.
+        {erreur && <span className="mt-1 block text-red-700">{erreur}</span>}
+      </span>
+    </label>
   )
 }

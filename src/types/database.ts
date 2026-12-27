@@ -2522,6 +2522,7 @@ export type Database = {
       }
       users: {
         Row: {
+          alertes_email: boolean
           avatar_url: string | null
           created_at: string
           first_name: string
@@ -2534,6 +2535,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          alertes_email?: boolean
           avatar_url?: string | null
           created_at?: string
           first_name: string
@@ -2545,6 +2547,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          alertes_email?: boolean
           avatar_url?: string | null
           created_at?: string
           first_name?: string
@@ -2730,6 +2733,7 @@ export type Database = {
         Returns: undefined
       }
       brussels_label: { Args: { ts: string }; Returns: string }
+      changer_alertes_email: { Args: { p_actif: boolean }; Returns: undefined }
       child_belongs_to_household: {
         Args: { p_child: string; p_household: string }
         Returns: boolean
@@ -2890,6 +2894,7 @@ export type Database = {
         Args: { p_result: string; p_trip: string }
         Returns: string
       }
+      notification_importante: { Args: { p_kind: string }; Returns: boolean }
       notify: {
         Args: {
           p_body: string

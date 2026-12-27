@@ -1,3 +1,34 @@
+# PLAN — Étape 2 : tous les lots avant le pilote (27/12/2026)
+
+Décision de Stéphane (26/12 soir) : les lots 0 à 17 du dossier étape 2
+(`docs/stephane-2026-12/dossier-etape2.txt`, l. 279-480) sont faits avant le
+pilote. Ordre et découpage laissés à Ben : 8 paquets, un compte rendu groupé
+par paquet. Gel une semaine avant le pilote.
+
+Fait : lot 0 (Web Push), lot 4 sauf bouton vocal, corrections 25-26/12,
+« l'essentiel d'abord » accueil + calendrier, Brevo créé et domaine authentifié.
+
+## Paquets (vérification = critère du dossier pour chaque lot)
+1. [x] Email des alertes (0051 en prod ; reste : Ben déploie send-email et pose BREVO_API_KEY)
+   [ ] Lot 1 vocabulaire et textes · [ ] Lot 2 partage WhatsApp · [ ] Lot 3 dépôt unique, Mooves au dépôt
+2. [ ] Lot 4 bouton vocal « Bientôt » · [ ] Lot 5 réservation en un appui, 1,35 m · [ ] Lot 6 « Je ne peux plus »
+3. [ ] Lot 7 notifications à deux niveaux · [ ] Lot 8 conducteur, voiture, mot de passe, écran assurance (texte à valider par le juriste)
+   [ ] Décision b : bloquer une famille annule le trajet réservé
+4. [ ] Lot 9 démarrage guidé + visite 8 écrans (PDF 26/12) · [ ] Lot 10 style des planches
+5. [ ] Lot 11 calendrier en couleurs, grille horaire · [ ] Lot 12 demande au foyer puis cercles · [ ] Lot 13 récap de la semaine
+6. [ ] Lot 14 zone de départ, itinéraires (aucune donnée nominative vers Google) · [ ] Lot 15 cercle de chemin
+7. [ ] Lot 16 cercle de proximité (élargissement toujours proposé) · [ ] Lot 17 tour de rôle
+8. [ ] « L'essentiel d'abord » partout · [ ] vérifs AIPD · [ ] corrections
+
+## Garde-fous à relire avant chaque lot
+- Les neuf interdits (CLAUDE.md), surtout 4 (jamais d'acceptation auto),
+  6 (aucune position enfant stockée), 7 (rien d'enfant vers une API externe).
+- Lot 3 : Mooves seulement au dépôt, rien sur une réservation annulée.
+- Lot 14 : vers Google, uniquement des coordonnées arrondies, jamais nom ni adresse.
+- Migrations : `ls supabase/migrations/` avant de numéroter.
+
+---
+
 # PLAN — Document unique de Stéphane (23/12/2026), étape 1
 
 Source : `docs/stephane-2026-12/Mooveee - Document unique FINAL pour Benjamin.pdf`.
