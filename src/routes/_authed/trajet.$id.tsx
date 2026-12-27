@@ -6,6 +6,8 @@ import {
   LIBELLE_EVENEMENT,
   LIBELLE_GARDE,
   enregistrerFiche,
+  libelleAccueil,
+  libelleBoutonDepot,
   lieuxAffiches,
   lireFicheLocale,
 } from '@/lib/fiche-trajet'
@@ -329,11 +331,9 @@ function FicheTrajetPage() {
                   <div className="flex items-start gap-3">
                     <Pastille icone={UserRound} teinte="menthe" taille="sm" />
                     <div>
-                      <dt className="text-xs text-gray-500">
-                        Adulte qui reçoit l’enfant
-                      </dt>
+                      <dt className="text-xs text-gray-500">À l’arrivée</dt>
                       <dd className="font-semibold text-[var(--forest)]">
-                        {a.receiver_name}
+                        {libelleAccueil(a)}
                       </dd>
                     </div>
                   </div>
@@ -447,7 +447,9 @@ function FicheTrajetPage() {
                       onClick={() => demander('remise_declaree', c.child_id)}
                       className={classeAction}
                     >
-                      J’ai remis l’enfant
+                      {libelleBoutonDepot(
+                        fiche.agreements.find((a) => a.child_id === c.child_id),
+                      )}
                     </button>
                   )}
                   {c.custody === 'conducteur' &&
@@ -476,9 +478,9 @@ function FicheTrajetPage() {
               )}
               {c.custody === 'conducteur' && (
                 <p className="px-1 text-xs text-gray-500">
-                  Tant que la famille n’a pas confirmé la remise, le conducteur
-                  reste responsable. Une remise déclarée seule reste « à
-                  confirmer ».
+                  Un seul geste suffit : le conducteur déclare le dépôt, ou la
+                  famille confirme avoir reçu l’enfant. La famille est prévenue
+                  aussitôt.
                 </p>
               )}
             </div>

@@ -72,6 +72,7 @@ interface Proposition {
   pickup_at: string
   dropoff_label: string
   receiver_name: string
+  dropoff_mode: string | null
   booster: string
   emergency: string
   note: string | null
@@ -222,7 +223,7 @@ function DemandePage() {
       supabase
         .from('trip_request_proposals')
         .select(
-          'id, version, author_id, pickup_label, pickup_at, dropoff_label, receiver_name, booster, emergency, note, created_at, relay_label, relay_at, relay_adult, rejected_at',
+          'id, version, author_id, pickup_label, pickup_at, dropoff_label, receiver_name, dropoff_mode, booster, emergency, note, created_at, relay_label, relay_at, relay_adult, rejected_at',
         )
         .eq('request_id', id)
         .order('version', { ascending: false }),
@@ -619,6 +620,33 @@ function EtatDemande({
   )
 }
 
+// Lot 3 (étape 2) : à qui ou où l'enfant est déposé.
+type ModeDepot = 'adulte' | 'lieu' | 'seul'
+
+function modeDepot(p: {
+  dropoff_mode: string | null
+  receiver_name: string
+}): ModeDepot {
+  if (p.dropoff_mode === 'lieu' || p.dropoff_mode === 'seul')
+    return p.dropoff_mode
+  if (p.dropoff_mode === 'adulte' || p.receiver_name.trim().length >= 2)
+    return 'adulte'
+  return 'lieu'
+}
+
+function libelleDepot(p: {
+  dropoff_mode: string | null
+  receiver_name: string
+}): string {
+  const mode = modeDepot(p)
+  if (mode === 'seul') return 'Il rentre seul, il a la clé'
+  if (mode === 'lieu')
+    return p.receiver_name.trim()
+      ? `Déposé au lieu convenu, accueilli par ${p.receiver_name}`
+      : 'Déposé au lieu convenu (club, école…)'
+  return `Remis à ${p.receiver_name}`
+}
+
 function RecapProposition({ p }: { p: Proposition }) {
   return (
     <dl className="mt-3 space-y-2 text-sm">
@@ -632,7 +660,7 @@ function RecapProposition({ p }: { p: Proposition }) {
         </Ligne>
       )}
       <Ligne titre="Arrivée">{p.dropoff_label}</Ligne>
-      <Ligne titre="Adulte qui reçoit l’enfant">{p.receiver_name}</Ligne>
+      <Ligne titre="Dépôt">{libelleDepot(p)}</Ligne>
       <Ligne titre="Siège">{LIBELLE_SIEGE[p.booster] ?? p.booster}</Ligne>
       <Ligne titre="En cas d’urgence">{p.emergency}</Ligne>
       {p.note && <Ligne titre="Note">{p.note}</Ligne>}
@@ -1018,6 +1046,7 @@ function FormulaireProposition({
       : lieuSansDomicile(trajet?.destination_label ?? null, null, null),
   )
   const [receveur, setReceveur] = useState(base?.receiver_name ?? '')
+  const [mode, setMode] = useState<ModeDepot>(base ? modeDepot(base) : 'adulte')
   const [siege, setSiege] = useState(base?.booster ?? 'non_requis')
   const [urgence, setUrgence] = useState(base?.emergency ?? '')
   const [note, setNote] = useState(base?.note ?? '')
@@ -1073,7 +1102,8 @@ function FormulaireProposition({
       p_pickup_label: pickupLabel,
       p_pickup_at: depuisChampLocal(pickupAt),
       p_dropoff_label: dropoff,
-      p_receiver_name: receveur,
+      p_receiver_name: mode === 'seul' ? '' : receveur,
+      p_dropoff_mode: mode,
       p_booster: siege,
       p_emergency: urgence,
       p_note: note,
@@ -1131,28 +1161,57 @@ function FormulaireProposition({
           className={champ}
         />
       </label>
-      <label className="block text-sm font-medium text-gray-700">
-        Adulte qui reçoit l’enfant à l’arrivée
-        <input
-          required
-          minLength={2}
-          list={autorises.length > 0 ? 'adultes-autorises' : undefined}
-          placeholder="Écrivez son prénom et son nom"
-          value={receveur}
-          onChange={(e) => setReceveur(e.target.value)}
-          className={champ}
-        />
-        <span className="mt-1 block text-xs font-normal text-gray-500">
-          {autorises.length > 0
-            ? 'Écrivez librement, ou choisissez un adulte que vous avez autorisé.'
-            : 'Écrivez librement le nom de l’adulte.'}
-        </span>
-        <datalist id="adultes-autorises">
-          {autorises.map((n) => (
-            <option key={n} value={n} />
-          ))}
-        </datalist>
-      </label>
+      <fieldset className="space-y-1.5">
+        <legend className="text-sm font-medium text-gray-700">
+          À l’arrivée, l’enfant est…
+        </legend>
+        {(
+          [
+            ['adulte', 'Remis à un adulte'],
+            ['lieu', 'Déposé à un lieu (club, école…)'],
+            ['seul', 'Il rentre seul, il a la clé'],
+          ] as const
+        ).map(([valeur, libelle]) => (
+          <label
+            key={valeur}
+            className="flex items-center gap-2 text-sm text-gray-700"
+          >
+            <input
+              type="radio"
+              name="mode-depot"
+              checked={mode === valeur}
+              onChange={() => setMode(valeur)}
+            />
+            {libelle}
+          </label>
+        ))}
+      </fieldset>
+      {mode !== 'seul' && (
+        <label className="block text-sm font-medium text-gray-700">
+          {mode === 'adulte'
+            ? 'Adulte qui reçoit l’enfant à l’arrivée'
+            : 'Qui l’accueille sur place (facultatif)'}
+          <input
+            required={mode === 'adulte'}
+            minLength={mode === 'adulte' ? 2 : undefined}
+            list={autorises.length > 0 ? 'adultes-autorises' : undefined}
+            placeholder="Écrivez son prénom et son nom"
+            value={receveur}
+            onChange={(e) => setReceveur(e.target.value)}
+            className={champ}
+          />
+          <span className="mt-1 block text-xs font-normal text-gray-500">
+            {autorises.length > 0
+              ? 'Écrivez librement, ou choisissez un adulte que vous avez autorisé.'
+              : 'Écrivez librement le nom de l’adulte.'}
+          </span>
+          <datalist id="adultes-autorises">
+            {autorises.map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
+        </label>
+      )}
       <label className="flex items-center gap-2 text-sm text-gray-700">
         <input
           type="checkbox"

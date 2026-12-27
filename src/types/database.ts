@@ -2209,6 +2209,7 @@ export type Database = {
           booster: string
           created_at: string
           dropoff_label: string
+          dropoff_mode: string | null
           emergency: string
           id: string
           note: string | null
@@ -2229,6 +2230,7 @@ export type Database = {
           booster: string
           created_at?: string
           dropoff_label: string
+          dropoff_mode?: string | null
           emergency: string
           id?: string
           note?: string | null
@@ -2248,6 +2250,7 @@ export type Database = {
           booster?: string
           created_at?: string
           dropoff_label?: string
+          dropoff_mode?: string | null
           emergency?: string
           id?: string
           note?: string | null
@@ -2920,6 +2923,7 @@ export type Database = {
         Args: {
           p_booster: string
           p_dropoff_label: string
+          p_dropoff_mode?: string
           p_emergency: string
           p_note?: string
           p_pickup_at: string

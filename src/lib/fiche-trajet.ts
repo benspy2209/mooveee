@@ -19,6 +19,8 @@ export interface FicheAccord {
   pickup_at: string
   dropoff_label: string
   receiver_name: string
+  dropoff_mode?: string | null
+  child_id?: string
   booster: string
   emergency: string
   note: string | null
@@ -55,7 +57,7 @@ export interface Fiche {
 export const LIBELLE_EVENEMENT: Record<string, string> = {
   arrive_rdv: 'Arrivé au rendez-vous',
   prise_en_charge: 'Prise en charge',
-  remise_declaree: 'Remise déclarée par le conducteur',
+  remise_declaree: 'Enfant déposé (déclaré par le conducteur)',
   remise_confirmee: 'Remise confirmée par la famille',
   arrivee_finale: 'Arrivée finale',
   retard: 'Retard annoncé',
@@ -68,7 +70,7 @@ export const LIBELLE_EVENEMENT: Record<string, string> = {
 export const LIBELLE_GARDE: Record<Custody, string> = {
   famille: 'Avec sa famille',
   conducteur: 'Pris en charge par le conducteur',
-  receveur: 'Remis à l’adulte qui le reçoit',
+  receveur: 'Déposé',
 }
 
 const PREFIXE = 'mooveee:fiche:'
@@ -118,4 +120,23 @@ export function lieuxAffiches(fiche: Fiche): {
     }
   }
   return { depart: accord.pickup_label, arrivee: accord.dropoff_label }
+}
+
+// Lot 3 (étape 2) : le bouton unique du conducteur reprend le dépôt convenu.
+export function libelleBoutonDepot(accord: FicheAccord | undefined): string {
+  if (!accord) return 'Enfant déposé'
+  if (accord.dropoff_mode === 'seul') return 'Déposé, il rentre seul'
+  if (accord.dropoff_mode === 'lieu') return `Déposé à ${accord.dropoff_label}`
+  return accord.receiver_name.trim()
+    ? `Remis à ${accord.receiver_name}`
+    : 'Enfant déposé'
+}
+
+export function libelleAccueil(accord: FicheAccord): string {
+  if (accord.dropoff_mode === 'seul') return 'Il rentre seul, il a la clé'
+  if (accord.dropoff_mode === 'lieu')
+    return accord.receiver_name.trim()
+      ? `Accueilli sur place par ${accord.receiver_name}`
+      : 'Déposé au lieu convenu'
+  return accord.receiver_name
 }
