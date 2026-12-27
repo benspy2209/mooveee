@@ -3,6 +3,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { ModerationHub } from '@/components/ModerationHub'
+import { ReservationDirecte, useOffre } from '@/components/ReservationDirecte'
 import {
   forgetInvitation,
   invitationLink,
@@ -1108,6 +1109,8 @@ function HubTripCard({
   onRequested: () => void
 }) {
   const [open, setOpen] = useState(false)
+  // Lot 5 (étape 2) : offre ferme du conducteur = réservation en un appui.
+  const offre = useOffre(existante ? null : trip.id)
   // Planches 11-12 : un ou plusieurs enfants ; s'ils sont plusieurs, on
   // demande s'ils voyagent ensemble. Une demande par enfant, chacune avec
   // son statut.
@@ -1224,14 +1227,27 @@ function HubTripCard({
           </Link>
         </div>
       )}
+      {!open && !sent && !existante && offre && trip.id && (
+        <ReservationDirecte
+          tripId={trip.id}
+          offre={offre}
+          destination={trip.destination_label}
+          direction={trip.direction}
+          enfants={myChildren}
+        />
+      )}
       {!open && !sent && !existante && (
         <div className="mt-3">
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="btn-lagoon w-full px-4 py-3 text-base font-semibold"
+            className={
+              offre
+                ? 'btn-ghost w-full px-4 py-2.5 text-sm font-semibold'
+                : 'btn-lagoon w-full px-4 py-3 text-base font-semibold'
+            }
           >
-            Demander une place
+            {offre ? 'Discuter d’abord' : 'Demander une place'}
           </button>
         </div>
       )}

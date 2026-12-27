@@ -319,7 +319,7 @@ function ChildRow({
       {child.birth_year
         ? `Né(e) en ${child.birth_year}`
         : 'Année de naissance non renseignée'}
-      {child.booster_seat && ' · Rehausseur'}
+      {child.booster_seat && ' · Moins de 1,35 m (rehausseur)'}
     </>
   )
 
@@ -601,15 +601,33 @@ function ChildForm({
         </p>
       </div>
 
-      <label className="flex items-center gap-2 text-sm text-gray-700">
-        <input
-          type="checkbox"
-          checked={boosterSeat}
-          onChange={(e) => setBoosterSeat(e.target.checked)}
-          className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-        />
-        Rehausseur nécessaire en voiture
-      </label>
+      {/* Lot 5 (étape 2) : sous 1,35 m, le rehausseur est obligatoire ;
+          aucune réservation ne passe tant que personne ne le fournit. */}
+      <fieldset className="text-sm text-gray-700">
+        <legend className="font-medium">Moins de 1,35 m ?</legend>
+        <div className="mt-1 flex gap-4">
+          {(
+            [
+              [true, 'Oui'],
+              [false, 'Non'],
+            ] as const
+          ).map(([valeur, libelle]) => (
+            <label key={libelle} className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="moins-135"
+                checked={boosterSeat === valeur}
+                onChange={() => setBoosterSeat(valeur)}
+              />
+              {libelle}
+            </label>
+          ))}
+        </div>
+        <span className="mt-1 block text-xs text-gray-500">
+          Sous 1,35 m, un rehausseur est obligatoire : Mooveee demandera qui le
+          fournit à chaque réservation.
+        </span>
+      </fieldset>
 
       <div>
         <label

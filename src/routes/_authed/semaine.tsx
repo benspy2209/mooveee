@@ -1776,6 +1776,17 @@ function PublishSection({
   >([])
   const [meetingPointId, setMeetingPointId] = useState('')
   const [zone, setZone] = useState<string | null>(trip.departure_zone)
+  // Lot 5 (étape 2) : offre remplie d'avance, réservation en un appui.
+  const heureTrajet = (() => {
+    const w = toBrusselsWallClock(new Date(trip.scheduled_at))
+    const p = (n: number) => String(n).padStart(2, '0')
+    return `${p(w.hh)}:${p(w.mm)}`
+  })()
+  const [offreFerme, setOffreFerme] = useState(true)
+  const [offreLieu, setOffreLieu] = useState('')
+  const [offreHeure, setOffreHeure] = useState(heureTrajet)
+  const [offreRehausseurs, setOffreRehausseurs] = useState('0')
+  const [offreUrgence, setOffreUrgence] = useState('')
 
   const publishedHub = myHubs.find((h) => h.id === trip.hub_id)
 
@@ -1858,6 +1869,22 @@ function PublishSection({
       setError(zoneErreur)
       return
     }
+    const lieuOffre =
+      offreLieu.trim() ||
+      meetingPoints.find((mp) => mp.id === meetingPointId)?.label ||
+      ''
+    if (offreFerme) {
+      if (lieuOffre.length < 3 || lieuOffre.toLowerCase() === 'domicile') {
+        setError(
+          'Indiquez le lieu précis de prise en charge (jamais « Domicile »).',
+        )
+        return
+      }
+      if (offreUrgence.trim().length < 3) {
+        setError('Indiquez un contact en cas d’urgence ou de retard.')
+        return
+      }
+    }
     setSubmitting(true)
 
     const patch = {
@@ -1880,6 +1907,29 @@ function PublishSection({
       return
     }
 
+    const offreErreur = offreFerme
+      ? (
+          await supabase.from('trip_offers').upsert({
+            trip_id: trip.id,
+            pickup_label: lieuOffre,
+            pickup_at: (() => {
+              const w = toBrusselsWallClock(new Date(trip.scheduled_at))
+              const [hh, mm] = offreHeure.split(':').map(Number)
+              return fromBrusselsWallClock({ ...w, hh, mm }).toISOString()
+            })(),
+            boosters: Math.max(0, Math.min(8, Number(offreRehausseurs) || 0)),
+            emergency: offreUrgence.trim(),
+            created_by: profile?.id ?? '',
+          })
+        ).error
+      : (await supabase.from('trip_offers').delete().eq('trip_id', trip.id))
+          .error
+    if (offreErreur) {
+      setError(messageErreur(offreErreur))
+      setSubmitting(false)
+      return
+    }
+
     setSubmitting(false)
     onPatched(patch)
     onChanged()
@@ -1888,6 +1938,7 @@ function PublishSection({
   async function unpublish() {
     setError(null)
     setSubmitting(true)
+    await supabase.from('trip_offers').delete().eq('trip_id', trip.id)
 
     const patch = {
       hub_id: null,
@@ -2056,6 +2107,70 @@ function PublishSection({
                 className="mt-1 w-24 field-lagoon px-3 py-2 text-sm"
               />
             </div>
+            <label className="flex items-start gap-2 text-sm text-gray-700">
+              <input
+                type="checkbox"
+                checked={offreFerme}
+                onChange={(e) => setOffreFerme(e.target.checked)}
+                className="mt-0.5"
+              />
+              <span>
+                <span className="font-medium">Réservation en un appui</span>
+                <span className="block text-xs text-gray-500">
+                  Les familles réservent directement sur votre offre ; la
+                  discussion reste possible. Décochez pour tout régler en
+                  discussion.
+                </span>
+              </span>
+            </label>
+            {offreFerme && (
+              <div className="grid gap-3 rounded-2xl bg-white/60 p-3">
+                <label className="block text-sm font-medium text-gray-700">
+                  Lieu de prise en charge
+                  <input
+                    value={offreLieu}
+                    onChange={(e) => setOffreLieu(e.target.value)}
+                    placeholder={
+                      meetingPoints.find((mp) => mp.id === meetingPointId)
+                        ?.label ?? 'Ex. : parking du club, côté entrée'
+                    }
+                    className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+                  />
+                </label>
+                <label className="block text-sm font-medium text-gray-700">
+                  Heure de prise en charge
+                  <input
+                    type="time"
+                    value={offreHeure}
+                    onChange={(e) => setOffreHeure(e.target.value)}
+                    className="mt-1 w-32 field-lagoon px-3 py-2 text-sm"
+                  />
+                </label>
+                <label className="block text-sm font-medium text-gray-700">
+                  Rehausseurs disponibles dans la voiture
+                  <input
+                    type="number"
+                    min={0}
+                    max={8}
+                    value={offreRehausseurs}
+                    onChange={(e) => setOffreRehausseurs(e.target.value)}
+                    className="mt-1 w-24 field-lagoon px-3 py-2 text-sm"
+                  />
+                </label>
+                <label className="block text-sm font-medium text-gray-700">
+                  Contact en cas d’urgence ou de retard
+                  <input
+                    value={offreUrgence}
+                    onChange={(e) => setOffreUrgence(e.target.value)}
+                    placeholder="Prénom et téléphone"
+                    className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+                  />
+                  <span className="mt-1 block text-xs font-normal text-gray-500">
+                    Remis seulement à la famille qui réserve, jamais au cercle.
+                  </span>
+                </label>
+              </div>
+            )}
           </div>
 
           {/* Planches 17, 27 et 36 : ce que verront les familles du hub,

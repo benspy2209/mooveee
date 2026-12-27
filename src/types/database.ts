@@ -2115,6 +2115,59 @@ export type Database = {
           },
         ]
       }
+      trip_offers: {
+        Row: {
+          boosters: number
+          created_at: string
+          created_by: string
+          emergency: string
+          pickup_at: string
+          pickup_label: string
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          boosters?: number
+          created_at?: string
+          created_by: string
+          emergency: string
+          pickup_at: string
+          pickup_label: string
+          trip_id: string
+        }
+        Update: {
+          boosters?: number
+          created_at?: string
+          created_by?: string
+          emergency?: string
+          pickup_at?: string
+          pickup_label?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_offers_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_offers_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: true
+            referencedRelation: "hub_trips_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_offers_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: true
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_private_notes: {
         Row: {
           household_id: string
@@ -2738,6 +2791,17 @@ export type Database = {
         Args: { p_request: string }
         Returns: undefined
       }
+      book_trip_offer: {
+        Args: {
+          p_booster?: string
+          p_child: string
+          p_dropoff_label: string
+          p_dropoff_mode: string
+          p_receiver_name?: string
+          p_trip: string
+        }
+        Returns: string
+      }
       brussels_label: { Args: { ts: string }; Returns: string }
       changer_alertes_email: { Args: { p_actif: boolean }; Returns: undefined }
       child_belongs_to_household: {
@@ -3026,6 +3090,14 @@ export type Database = {
       trip_meeting_point_in_hub: {
         Args: { p_hub: string; p_mp: string }
         Returns: boolean
+      }
+      trip_offer_preview: {
+        Args: { p_trip: string }
+        Returns: {
+          boosters: number
+          pickup_at: string
+          pickup_label: string
+        }[]
       }
       trip_open_in_my_hubs: { Args: { p_trip: string }; Returns: boolean }
       trip_participant_households: {
