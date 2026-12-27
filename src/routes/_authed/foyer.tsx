@@ -427,6 +427,10 @@ function HouseholdScreen({
           </li>
         </ul>
 
+        {/* L'essentiel d'abord : ce qui attend une réponse avant les
+            réglages. */}
+        <MesToursDeRole />
+
         <RelationsFamilles />
 
         <ReglagesAffichageCarte />
@@ -461,21 +465,32 @@ function HouseholdScreen({
           </>
         )}
 
-        <NiveauNotifications />
-        {currentUserId && (
-          <>
-            <MaVoiture userId={currentUserId} />
-            <MotDePasseFamille
-              householdId={household.id}
-              userId={currentUserId}
-            />
-            <ZoneDepart userId={currentUserId} />
-            <ReglagesProximite userId={currentUserId} />
-            <MesToursDeRole />
-            <RecapReglages householdId={household.id} />
-            <Suspension userId={currentUserId} />
-          </>
-        )}
+        {/* L'essentiel d'abord : les réglages sont repliés. */}
+        <details className="group rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4">
+          <summary className="cursor-pointer font-bold text-[var(--forest)]">
+            Mes réglages
+            <span className="block text-sm font-normal text-gray-600">
+              Notifications, voiture, mot de passe, zone, récapitulatif,
+              absences
+            </span>
+          </summary>
+          <div className="mt-4 space-y-4">
+            <NiveauNotifications />
+            {currentUserId && (
+              <>
+                <MaVoiture userId={currentUserId} />
+                <MotDePasseFamille
+                  householdId={household.id}
+                  userId={currentUserId}
+                />
+                <ZoneDepart userId={currentUserId} />
+                <ReglagesProximite userId={currentUserId} />
+                <RecapReglages householdId={household.id} />
+                <Suspension userId={currentUserId} />
+              </>
+            )}
+          </div>
+        </details>
         <LienAssurance />
 
         {household.members.length > 1 && (
