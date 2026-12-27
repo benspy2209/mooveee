@@ -9,7 +9,7 @@ Fait : lot 0 (Web Push), lot 4 sauf bouton vocal, corrections 25-26/12,
 « l'essentiel d'abord » accueil + calendrier, Brevo créé et domaine authentifié.
 
 ## Paquets (vérification = critère du dossier pour chaque lot)
-1. [x] Email des alertes (0051 en prod ; reste : Ben déploie send-email et pose BREVO_API_KEY)
+1. [x] Email des alertes (0051 en prod, send-email déployée, essai reçu le 27/12)
    [x] Lot 1 vocabulaire et textes (hub et messages techniques : étape 1 ; « Proposition à valider », activité dans les demandes envoyées) · [x] Lot 2 partage WhatsApp (0052 en prod) · [x] Lot 3 dépôt unique, Mooves au dépôt (0053 en prod)
 2. [ ] Lot 4 bouton vocal « Bientôt » · [ ] Lot 5 réservation en un appui, 1,35 m · [ ] Lot 6 « Je ne peux plus »
 3. [ ] Lot 7 notifications à deux niveaux · [ ] Lot 8 conducteur, voiture, mot de passe, écran assurance (texte à valider par le juriste)

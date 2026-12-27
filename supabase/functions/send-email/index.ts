@@ -124,7 +124,12 @@ Deno.serve(async (req) => {
 
   if (!reponse || !reponse.ok) {
     await admin.from('notifications').update({ email_status: 'echec' }).eq('id', notif.id)
-    console.log(JSON.stringify({ evenement: 'email_echec', statut: reponse?.status ?? null }))
+    // Motif renvoyé par Brevo (ex. « Key not found », « unrecognised IP
+    // address ») : jamais la clé ni le contenu du mail.
+    const motif = reponse
+      ? await reponse.json().then((j) => `${j?.code ?? ''} ${j?.message ?? ''}`.slice(0, 200)).catch(() => null)
+      : null
+    console.log(JSON.stringify({ evenement: 'email_echec', statut: reponse?.status ?? null, motif }))
     return json({ envoye: false })
   }
   return json({ envoye: true })
