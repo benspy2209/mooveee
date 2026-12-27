@@ -1315,6 +1315,40 @@ export type Database = {
         }
         Relationships: []
       }
+      meeting_point_choices: {
+        Row: {
+          created_at: string
+          household_id: string
+          meeting_point_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          household_id: string
+          meeting_point_id: string
+        }
+        Update: {
+          created_at?: string
+          household_id?: string
+          meeting_point_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_point_choices_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meeting_point_choices_meeting_point_id_fkey"
+            columns: ["meeting_point_id"]
+            isOneToOne: false
+            referencedRelation: "meeting_points"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meeting_points: {
         Row: {
           created_at: string
@@ -1326,6 +1360,10 @@ export type Database = {
           lat: number | null
           lng: number | null
           photo_url: string | null
+          place_id: string | null
+          proposed_by: string | null
+          proposed_household: string | null
+          statut: string
         }
         ComputedFields: never
         Insert: {
@@ -1338,6 +1376,10 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           photo_url?: string | null
+          place_id?: string | null
+          proposed_by?: string | null
+          proposed_household?: string | null
+          statut?: string
         }
         Update: {
           created_at?: string
@@ -1349,6 +1391,10 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           photo_url?: string | null
+          place_id?: string | null
+          proposed_by?: string | null
+          proposed_household?: string | null
+          statut?: string
         }
         Relationships: [
           {
@@ -1356,6 +1402,27 @@ export type Database = {
             columns: ["hub_id"]
             isOneToOne: false
             referencedRelation: "hubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meeting_points_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meeting_points_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meeting_points_proposed_household_fkey"
+            columns: ["proposed_household"]
+            isOneToOne: false
+            referencedRelation: "households"
             referencedColumns: ["id"]
           },
         ]
@@ -1780,6 +1847,9 @@ export type Database = {
       }
       places: {
         Row: {
+          address: string | null
+          coords_at: string | null
+          coords_source: string | null
           created_at: string
           created_by: string | null
           external_place_id: string | null
@@ -1792,6 +1862,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          address?: string | null
+          coords_at?: string | null
+          coords_source?: string | null
           created_at?: string
           created_by?: string | null
           external_place_id?: string | null
@@ -1803,6 +1876,9 @@ export type Database = {
           postal_code?: string | null
         }
         Update: {
+          address?: string | null
+          coords_at?: string | null
+          coords_source?: string | null
           created_at?: string
           created_by?: string | null
           external_place_id?: string | null
@@ -3471,6 +3547,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      distance_km: {
+        Args: { a_lat: number; a_lng: number; b_lat: number; b_lng: number }
+        Returns: number
+      }
       driver_visible_to_me: { Args: { p_driver: string }; Returns: boolean }
       driver_withdraw: {
         Args: { p_reason?: string; p_trip: string }
@@ -3508,6 +3588,10 @@ export type Database = {
         Args: { p_a: string; p_b: string }
         Returns: boolean
       }
+      hub_create_first_meeting_point: {
+        Args: { p_hub: string }
+        Returns: string
+      }
       hub_for_join_code: {
         Args: { p_code: string }
         Returns: {
@@ -3524,6 +3608,24 @@ export type Database = {
           relation_id: string
           sens: string
           statut: string
+        }[]
+      }
+      hub_meeting_points_for_me: {
+        Args: { p_hub: string }
+        Returns: {
+          description: string
+          distance_km: number
+          familles: number
+          id: string
+          is_default: boolean
+          label: string
+          lat: number
+          lng: number
+          mien: boolean
+          photo_url: string
+          rayon_km: number
+          statut: string
+          suggere: boolean
         }[]
       }
       hub_member_profiles: {
@@ -3550,6 +3652,7 @@ export type Database = {
       }
       jour_bxl: { Args: { ts: string }; Returns: string }
       leave_household: { Args: { p_household: string }; Returns: undefined }
+      libelle_avec_numero_maison: { Args: { p: string }; Returns: boolean }
       mark_notifications_seen: { Args: { p_ids: string[] }; Returns: undefined }
       mark_week_filled: {
         Args: { p_household: string; p_week_start: string }
@@ -3683,6 +3786,18 @@ export type Database = {
       propose_hub_link: {
         Args: { p_from: string; p_join_code: string }
         Returns: string
+      }
+      propose_meeting_point: {
+        Args: {
+          p_description?: string
+          p_force?: boolean
+          p_hub: string
+          p_label: string
+          p_lat?: number
+          p_lng?: number
+          p_place?: string
+        }
+        Returns: Json
       }
       propose_rotation: {
         Args: {
@@ -3969,6 +4084,7 @@ export type Database = {
         Args: { p_from: string; p_to: string; p_user: string }
         Returns: boolean
       }
+      validate_meeting_point: { Args: { p_mp: string }; Returns: undefined }
       weekly_recap_tick: { Args: { p_now?: string }; Returns: number }
       withdraw_trip_request: { Args: { p_request: string }; Returns: undefined }
       withdraw_trip_request_approval: {

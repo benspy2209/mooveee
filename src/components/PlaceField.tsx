@@ -1,4 +1,5 @@
-// Champ lieu avec autocomplete Photon et favoris du foyer (Doc v4 §7).
+// Champ lieu avec recherche Google (Photon en secours) et favoris du
+// foyer (Doc v4 §7, demande de Stéphane du 27/12/2026).
 // Le texte libre reste possible : si Photon ne répond pas ou que le lieu
 // n'existe pas dans OSM, le label saisi est conservé sans place_id —
 // aucune régression par rapport au champ texte historique.
@@ -10,9 +11,10 @@ import {
   centreDeRecherche,
   ensurePlace,
   fetchFavoritePlaces,
+  rechercherLieux,
   removeFavoritePlace,
-  searchPlaces,
 } from '@/lib/places'
+import { REFUS_NUMERO } from '@/lib/lieux-regles'
 
 import type { FavoritePlace, PlaceSuggestion } from '@/lib/places'
 import type { Point } from '@/lib/zone'
@@ -28,17 +30,21 @@ export function PlaceField({
   value,
   onChange,
   placeholder,
+  aide = "Le lieu de l'activité (école, club, salle) — jamais votre domicile.",
 }: {
   id: string
   householdId: string
   value: PlaceValue
   onChange: (next: PlaceValue) => void
   placeholder?: string
+  aide?: string
 }) {
   const [suggestions, setSuggestions] = useState<Array<PlaceSuggestion>>([])
   const [favorites, setFavorites] = useState<Array<FavoritePlace>>([])
   const [open, setOpen] = useState(false)
   const [resolving, setResolving] = useState(false)
+  const [adresse, setAdresse] = useState(false)
+  const [erreur, setErreur] = useState<string | null>(null)
   const debounceRef = useRef<number | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -89,29 +95,39 @@ export function PlaceField({
   function scheduleSearch(query: string) {
     if (debounceRef.current) window.clearTimeout(debounceRef.current)
     abortRef.current?.abort()
+    setErreur(null)
     if (query.trim().length < 2) {
       setSuggestions([])
+      setAdresse(false)
       return
     }
     debounceRef.current = window.setTimeout(() => {
       const controller = new AbortController()
       abortRef.current = controller
-      searchPlaces(query, controller.signal, centre)
-        .then(setSuggestions)
-        .catch(() => {
-          // Photon indisponible : le texte libre suffit, pas d'erreur bloquante.
+      rechercherLieux(query, centre, controller.signal)
+        .then((r) => {
+          if (controller.signal.aborted) return
+          setSuggestions(r.suggestions)
+          setAdresse(r.adresse)
         })
-    }, 300)
+        .catch(() => {
+          // Recherche indisponible : le texte libre suffit, pas d'erreur bloquante.
+        })
+    }, 350)
   }
 
   async function pickSuggestion(suggestion: PlaceSuggestion) {
     setOpen(false)
     setResolving(true)
+    setErreur(null)
     try {
       const placeId = await ensurePlace(suggestion)
       onChange({ placeId, label: suggestion.label })
-    } catch {
+    } catch (e) {
       onChange({ placeId: null, label: suggestion.label })
+      if (e instanceof Error && e.message.includes('adresse de maison')) {
+        setErreur(e.message)
+      }
     } finally {
       setResolving(false)
     }
@@ -238,9 +254,15 @@ export function PlaceField({
         </ul>
       )}
 
-      <p className="mt-1 text-xs text-gray-500">
-        Le lieu de l'activité (école, club, salle) — jamais votre domicile.
-      </p>
+      {adresse && (
+        <p className="mt-1 text-xs font-semibold text-[#b45309]">
+          {REFUS_NUMERO} Tapez plutôt le nom du lieu.
+        </p>
+      )}
+      {erreur && (
+        <p className="mt-1 text-xs font-semibold text-[#b45309]">{erreur}</p>
+      )}
+      <p className="mt-1 text-xs text-gray-500">{aide}</p>
     </div>
   )
 }

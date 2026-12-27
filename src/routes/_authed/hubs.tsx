@@ -49,6 +49,17 @@ import { messageErreur } from '@/lib/erreurs'
 import { labelMatch } from '@/lib/rendezvous'
 import { lireApercuInvitation } from '@/lib/apercuInvitation'
 import { BoutonVocal } from '@/components/BoutonVocal'
+import { PlaceField } from '@/components/PlaceField'
+import { lireLieu } from '@/lib/places'
+import type { LieuComplet } from '@/lib/places'
+import type { PlaceValue } from '@/components/PlaceField'
+import {
+  REFUS_NUMERO,
+  RAPPEL_POINT,
+  adresseDeMaison,
+  distanceLisible,
+  pointsDuQuartier,
+} from '@/lib/lieux-regles'
 
 type HubKind = Database['public']['Enums']['hub_kind']
 type HubStatus = Database['public']['Enums']['hub_status']
@@ -1133,8 +1144,9 @@ function HubDetail({
 
       <MeetingPointsSection
         hubId={hubId}
+        hubKind={hub.kind}
         isAdmin={isAdmin}
-        meetingPoints={meetingPoints}
+        householdId={householdId}
         photoUrls={mpPhotoUrls}
         onChanged={load}
       />
@@ -1648,112 +1660,203 @@ function HubTripCard({
 }
 
 // ---------------------------------------------------------------------
-// Meeting Points (Doc1 §12.1) : définis par les admins du hub, visibles
-// par tous les membres validés. Le conducteur peut en choisir un à la
-// publication d'un trajet (modale de /semaine). Un seul point par
-// défaut par hub, garanti par un index partiel en base.
+// Points de rendez-vous (Doc1 §12.1, demande de Stéphane du 27/12/2026).
+// Club : l'adresse du club est le premier point ; un membre propose un
+// deuxième point, le responsable du cercle le valide.
+// Quartier : les points dans le rayon du parent, du plus proche au plus
+// loin (trois, puis « Voir plus ») ; tout membre propose un point, utilisable
+// tout de suite par son foyer, suggéré aux autres après un vrai trajet ou
+// le choix d'une deuxième famille. Jamais de numéro de maison (règle en
+// base). Un point à moins de 100 m est proposé à la place.
 // ---------------------------------------------------------------------
+// Les types générés déclarent ces colonnes jamais vides : en réalité un
+// point peut n'avoir ni position ni description, et la zone du parent
+// peut être inconnue (pas de distance).
+type PointCercle = Omit<
+  Database['public']['Functions']['hub_meeting_points_for_me']['Returns'][number],
+  'description' | 'photo_url' | 'lat' | 'lng' | 'distance_km' | 'rayon_km'
+> & {
+  description: string | null
+  photo_url: string | null
+  lat: number | null
+  lng: number | null
+  distance_km: number | null
+  rayon_km: number | null
+}
+
 function MeetingPointsSection({
   hubId,
+  hubKind,
   isAdmin,
-  meetingPoints,
+  householdId,
   photoUrls,
   onChanged,
 }: {
   hubId: string
+  hubKind: HubKind
   isAdmin: boolean
-  meetingPoints: Array<MeetingPoint>
+  householdId: string
   photoUrls: Record<string, string>
   onChanged: () => void
 }) {
+  const quartier = hubKind === 'quartier'
+  const [points, setPoints] = useState<Array<PointCercle>>([])
+  const [voirPlus, setVoirPlus] = useState(false)
   const [adding, setAdding] = useState(false)
+  const [lieu, setLieu] = useState<PlaceValue>({ placeId: null, label: '' })
+  const [lieuComplet, setLieuComplet] = useState<LieuComplet | null>(null)
   const [label, setLabel] = useState('')
   const [description, setDescription] = useState('')
   const [photoFile, setPhotoFile] = useState<File | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [info, setInfo] = useState<string | null>(null)
+  const [existant, setExistant] = useState<{
+    label: string
+    metres: number
+  } | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
-  async function addPoint(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError(null)
+  const charger = useCallback(async () => {
+    const { data } = await supabase.rpc('hub_meeting_points_for_me', {
+      p_hub: hubId,
+    })
+    setPoints(data ?? [])
+  }, [hubId])
 
+  useEffect(() => {
+    void charger()
+  }, [charger])
+
+  function rafraichir() {
+    void charger()
+    onChanged()
+  }
+
+  function choisirLieu(next: PlaceValue) {
+    setLieu(next)
+    setExistant(null)
+    setLabel(next.label)
+    if (!next.placeId) {
+      setLieuComplet(null)
+      return
+    }
+    void lireLieu(next.placeId).then(setLieuComplet)
+  }
+
+  function fermerFormulaire() {
+    setAdding(false)
+    setLieu({ placeId: null, label: '' })
+    setLieuComplet(null)
+    setLabel('')
+    setDescription('')
+    setPhotoFile(null)
+    setExistant(null)
+  }
+
+  async function proposer(force: boolean) {
+    setError(null)
+    setInfo(null)
+    const nom = label.trim()
+    if (nom === '') return
+    if (adresseDeMaison(nom)) {
+      setError(REFUS_NUMERO)
+      return
+    }
     if (photoFile && photoFile.size > 5 * 1024 * 1024) {
       setError('La photo dépasse 5 Mo.')
       return
     }
     setSubmitting(true)
-
-    // Le premier point du hub devient le point par défaut.
-    const { data: created, error: insertError } = await supabase
-      .from('meeting_points')
-      .insert({
-        hub_id: hubId,
-        label: label.trim(),
-        description: description.trim() === '' ? null : description.trim(),
-        is_default: meetingPoints.length === 0,
-      })
-      .select('id')
-      .single()
-
-    if (insertError) {
-      setError(messageErreur(insertError))
+    const { data, error: rpcError } = await supabase.rpc(
+      'propose_meeting_point',
+      {
+        p_hub: hubId,
+        p_label: nom,
+        p_description: description.trim() || undefined,
+        p_lat: lieuComplet?.lat ?? undefined,
+        p_lng: lieuComplet?.lng ?? undefined,
+        p_place: lieuComplet?.id ?? undefined,
+        p_force: force,
+      },
+    )
+    if (rpcError) {
+      setError(messageErreur(rpcError))
+      setSubmitting(false)
+      return
+    }
+    const r = data as {
+      statut: 'cree' | 'existant'
+      id: string
+      etat?: 'propose' | 'valide'
+      label?: string
+      metres?: number
+    }
+    if (r.statut === 'existant') {
+      setExistant({ label: r.label ?? '', metres: r.metres ?? 0 })
       setSubmitting(false)
       return
     }
 
-    if (photoFile) {
+    if (photoFile && isAdmin) {
       const ext = photoFile.name.split('.').pop()?.toLowerCase() ?? 'jpg'
-      const path = `${hubId}/${created.id}.${ext}`
+      const path = `${hubId}/${r.id}.${ext}`
       const { error: uploadError } = await supabase.storage
         .from(MP_PHOTO_BUCKET)
         .upload(path, photoFile, { upsert: true })
-
-      if (uploadError) {
+      if (!uploadError) {
+        await supabase
+          .from('meeting_points')
+          .update({ photo_url: path })
+          .eq('id', r.id)
+      } else {
         setError(
           `Le point est créé mais la photo n’a pas pu être enregistrée : ${messageErreur(uploadError)}`,
         )
-      } else {
-        const { error: updateError } = await supabase
-          .from('meeting_points')
-          .update({ photo_url: path })
-          .eq('id', created.id)
-        if (updateError) {
-          setError(
-            `Le point est créé mais la photo n’a pas pu être liée : ${messageErreur(updateError)}`,
-          )
-        }
       }
     }
 
+    if (r.etat === 'propose') {
+      setInfo(
+        quartier
+          ? 'Point ajouté. Vous pouvez l’utiliser tout de suite ; il sera suggéré aux autres familles après un premier trajet ou quand une deuxième famille l’aura choisi.'
+          : 'Proposition envoyée. Vous pouvez l’utiliser tout de suite ; elle sera visible par tous quand un responsable du cercle l’aura validée.',
+      )
+    }
     setSubmitting(false)
-    setAdding(false)
-    setLabel('')
-    setDescription('')
-    setPhotoFile(null)
-    onChanged()
+    fermerFormulaire()
+    rafraichir()
+  }
+
+  async function valider(id: string) {
+    setError(null)
+    const { error: rpcError } = await supabase.rpc('validate_meeting_point', {
+      p_mp: id,
+    })
+    if (rpcError) {
+      setError(messageErreur(rpcError))
+      return
+    }
+    rafraichir()
   }
 
   async function setDefault(id: string) {
     setError(null)
     const { error: rpcError } = await supabase.rpc(
       'meeting_point_set_default',
-      {
-        p_meeting_point: id,
-      },
+      { p_meeting_point: id },
     )
     if (rpcError) {
       setError(messageErreur(rpcError))
       return
     }
-    onChanged()
+    rafraichir()
   }
 
-  async function deletePoint(mp: MeetingPoint) {
+  async function deletePoint(mp: PointCercle) {
     setError(null)
     // Suppression Storage EXPLICITE avant la ligne : le cascade SQL ne
-    // supprime jamais les objets Storage (même règle que les photos
-    // d'enfants).
+    // supprime jamais les objets Storage.
     if (mp.photo_url) {
       const { error: removeError } = await supabase.storage
         .from(MP_PHOTO_BUCKET)
@@ -1774,11 +1877,106 @@ function MeetingPointsSection({
       return
     }
     setConfirmDeleteId(null)
-    onChanged()
+    rafraichir()
   }
 
-  if (!isAdmin && meetingPoints.length === 0) {
-    return null
+  // Club : points validés, plus les propositions (en attente) pour le
+  // responsable et pour leur auteur. Quartier : suggérés ou à moi.
+  const enAttente = points.filter((p) => p.statut === 'propose' && !p.suggere)
+  const affichables = points.filter((p) => p.suggere || p.mien)
+  const { visibles, autres } = quartier
+    ? pointsDuQuartier(affichables)
+    : { visibles: affichables, autres: [] as Array<PointCercle> }
+  const listes = voirPlus ? [...visibles, ...autres] : visibles
+  const validesClub = points.filter((p) => p.statut === 'valide').length
+
+  function ligne(mp: PointCercle) {
+    const attente = mp.statut === 'propose' && !mp.suggere
+    return (
+      <li
+        key={mp.id}
+        className="flex flex-wrap items-center gap-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5"
+      >
+        {photoUrls[mp.id] ? (
+          <img
+            src={photoUrls[mp.id]}
+            alt={`Photo du point de rendez-vous ${mp.label}`}
+            className="h-12 w-12 shrink-0 rounded-full object-cover"
+          />
+        ) : (
+          <Pastille icone={MapPinned} teinte="creme" />
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="font-bold leading-snug text-[var(--forest)]">
+            {mp.label}
+            {mp.is_default && (
+              <Etiquette className="ml-2 align-middle">Par défaut</Etiquette>
+            )}
+            {attente && (
+              <Etiquette className="ml-2 align-middle">
+                {quartier ? 'Votre point' : 'En attente de validation'}
+              </Etiquette>
+            )}
+          </p>
+          {(mp.description || mp.distance_km != null) && (
+            <p className="text-sm text-gray-600">
+              {mp.description}
+              {mp.description && mp.distance_km != null ? ' · ' : ''}
+              {mp.distance_km != null &&
+                distanceLisible(Number(mp.distance_km) * 1000)}
+            </p>
+          )}
+        </div>
+        {isAdmin && (
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {attente && (
+              <button
+                type="button"
+                onClick={() => void valider(mp.id)}
+                className="rounded-md bg-[var(--forest)] px-2 py-1 text-xs font-semibold text-white"
+              >
+                Valider
+              </button>
+            )}
+            {!attente && !mp.is_default && (
+              <button
+                type="button"
+                onClick={() => void setDefault(mp.id)}
+                className="rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
+              >
+                Définir par défaut
+              </button>
+            )}
+            {confirmDeleteId === mp.id ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void deletePoint(mp)}
+                  className="rounded-md bg-red-600 px-2 py-1 text-xs font-medium text-white hover:bg-red-700"
+                >
+                  Confirmer
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteId(null)}
+                  className="rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
+                >
+                  Annuler
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteId(mp.id)}
+                className="rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
+              >
+                {attente ? 'Refuser' : 'Supprimer'}
+              </button>
+            )}
+          </div>
+        )}
+      </li>
+    )
   }
 
   return (
@@ -1786,114 +1984,108 @@ function MeetingPointsSection({
       <h3 className="mt-7 text-lg font-bold text-[var(--forest)]">
         Points de rendez-vous
       </h3>
-      {meetingPoints.length === 0 ? (
+      {listes.length === 0 && (!isAdmin || enAttente.length === 0) ? (
         <p className="text-sm text-gray-600">
-          Aucun point de rendez-vous défini. Un lieu connu de tous simplifie les
-          dépôts et les récupérations.
+          {quartier
+            ? 'Aucun point de rendez-vous près de chez vous pour l’instant. Proposez un parking, une école, un croisement ou un arrêt de bus.'
+            : 'Aucun point de rendez-vous défini. Un lieu connu de tous simplifie les dépôts et les récupérations.'}
         </p>
       ) : (
-        <ul className="space-y-3">
-          {meetingPoints.map((mp) => (
-            <li
-              key={mp.id}
-              className="flex flex-wrap items-center gap-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5"
-            >
-              {photoUrls[mp.id] ? (
-                <img
-                  src={photoUrls[mp.id]}
-                  alt={`Photo du point de rendez-vous ${mp.label}`}
-                  className="h-12 w-12 shrink-0 rounded-full object-cover"
-                />
-              ) : (
-                <Pastille icone={MapPinned} teinte="creme" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="font-bold leading-snug text-[var(--forest)]">
-                  {mp.label}
-                  {mp.is_default && (
-                    <Etiquette className="ml-2 align-middle">
-                      Par défaut
-                    </Etiquette>
-                  )}
-                </p>
-                {mp.description && (
-                  <p className="text-sm text-gray-600">{mp.description}</p>
-                )}
-              </div>
-              {isAdmin && (
-                <div className="flex shrink-0 gap-2">
-                  {!mp.is_default && (
-                    <button
-                      type="button"
-                      onClick={() => void setDefault(mp.id)}
-                      className="rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
-                    >
-                      Définir par défaut
-                    </button>
-                  )}
-                  {confirmDeleteId === mp.id ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => void deletePoint(mp)}
-                        className="rounded-md bg-red-600 px-2 py-1 text-xs font-medium text-white hover:bg-red-700"
-                      >
-                        Confirmer
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(null)}
-                        className="rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
-                      >
-                        Annuler
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteId(mp.id)}
-                      className="rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
-                    >
-                      Supprimer
-                    </button>
-                  )}
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
+        <ul className="space-y-3">{listes.map(ligne)}</ul>
       )}
-
-      {isAdmin && !adding && (
+      {quartier && autres.length > 0 && (
         <button
           type="button"
-          onClick={() => setAdding(true)}
+          onClick={() => setVoirPlus((v) => !v)}
+          className="text-sm font-semibold text-[var(--lagoon-deep)] underline"
+        >
+          {voirPlus ? 'Voir moins' : `Voir plus (${autres.length})`}
+        </button>
+      )}
+      {isAdmin && enAttente.filter((p) => !p.mien).length > 0 && (
+        <>
+          <p className="text-sm font-semibold text-gray-700">
+            Propositions à valider
+          </p>
+          <ul className="space-y-3">
+            {enAttente.filter((p) => !p.mien).map(ligne)}
+          </ul>
+        </>
+      )}
+
+      {info && (
+        <p className="rounded-md bg-[var(--carte)] p-3 text-sm text-gray-700">
+          {info}
+        </p>
+      )}
+
+      {!adding && (isAdmin || quartier || validesClub < 2) && (
+        <button
+          type="button"
+          onClick={() => {
+            setAdding(true)
+            setInfo(null)
+          }}
           className="btn-ghost px-3.5 py-2 text-sm font-semibold"
         >
-          Ajouter un point de rendez-vous
+          {quartier
+            ? 'Proposer un autre point de rendez-vous'
+            : isAdmin
+              ? 'Ajouter un point de rendez-vous'
+              : 'Proposer un point de rendez-vous'}
         </button>
       )}
 
-      {isAdmin && adding && (
+      {adding && (
         <form
-          onSubmit={(e) => void addPoint(e)}
+          onSubmit={(e) => {
+            e.preventDefault()
+            void proposer(false)
+          }}
           className="space-y-3 rounded-2xl border border-[var(--bordure)] bg-white p-4"
         >
+          <p className="text-sm font-semibold text-[var(--forest)]">
+            {RAPPEL_POINT}
+          </p>
+          <div>
+            <label
+              htmlFor="mp-lieu"
+              className="block text-sm font-medium text-gray-700"
+            >
+              Rechercher le lieu
+            </label>
+            <PlaceField
+              id="mp-lieu"
+              householdId={householdId}
+              value={lieu}
+              onChange={choisirLieu}
+              placeholder="Parking, école, arrêt de bus, croisement…"
+              aide="Écoles, parkings, places, commerces, croisements de deux rues, arrêts de bus, repères connus. Jamais de numéro de maison."
+            />
+            {lieuComplet?.address && (
+              <p className="mt-1 text-xs text-gray-600">
+                📍 {lieuComplet.address}
+              </p>
+            )}
+          </div>
           <div>
             <label
               htmlFor="mp-label"
               className="block text-sm font-medium text-gray-700"
             >
-              Libellé
+              Nom affiché
             </label>
             <input
               id="mp-label"
               type="text"
               required
               value={label}
-              onChange={(e) => setLabel(e.target.value)}
+              onChange={(e) => {
+                setLabel(e.target.value)
+                setExistant(null)
+              }}
               className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
-              placeholder="Parking de l’école, entrée rue des Tilleuls"
+              placeholder="Coin rue des Lilas et avenue des Tilleuls"
             />
           </div>
           <div>
@@ -1901,7 +2093,7 @@ function MeetingPointsSection({
               htmlFor="mp-description"
               className="block text-sm font-medium text-gray-700"
             >
-              Description (optionnelle)
+              Précision (optionnelle)
             </label>
             <textarea
               id="mp-description"
@@ -1909,39 +2101,75 @@ function MeetingPointsSection({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+              placeholder="Devant la grille, côté parking"
             />
           </div>
-          <div>
-            <label
-              htmlFor="mp-photo"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Photo (optionnelle)
-            </label>
-            <input
-              id="mp-photo"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
-              className="mt-1 w-full text-sm text-gray-700"
-            />
-          </div>
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => setAdding(false)}
-              className="w-full btn-ghost px-4 py-2 text-sm"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              disabled={submitting || label.trim() === ''}
-              className="w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
-            >
-              {submitting ? 'Enregistrement…' : 'Ajouter'}
-            </button>
-          </div>
+          {isAdmin && (
+            <div>
+              <label
+                htmlFor="mp-photo"
+                className="block text-sm font-medium text-gray-700"
+              >
+                Photo (optionnelle)
+              </label>
+              <input
+                id="mp-photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
+                className="mt-1 w-full text-sm text-gray-700"
+              />
+            </div>
+          )}
+
+          {existant && (
+            <div className="rounded-xl bg-[var(--carte)] p-3 text-sm text-gray-800">
+              <p>
+                « {existant.label} » existe déjà,{' '}
+                {distanceLisible(existant.metres)}. Mieux vaut utiliser
+                celui-là.
+              </p>
+              <div className="mt-2 flex gap-2">
+                <button
+                  type="button"
+                  onClick={fermerFormulaire}
+                  className="btn-lagoon px-3 py-1.5 text-xs font-semibold"
+                >
+                  Utiliser « {existant.label} »
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void proposer(true)}
+                  className="btn-ghost px-3 py-1.5 text-xs"
+                >
+                  Créer quand même
+                </button>
+              </div>
+            </div>
+          )}
+
+          {!existant && (
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={fermerFormulaire}
+                className="w-full btn-ghost px-4 py-2 text-sm"
+              >
+                Annuler
+              </button>
+              <button
+                type="submit"
+                disabled={submitting || label.trim() === ''}
+                className="w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
+              >
+                {submitting
+                  ? 'Enregistrement…'
+                  : isAdmin
+                    ? 'Ajouter'
+                    : 'Proposer'}
+              </button>
+            </div>
+          )}
         </form>
       )}
 
@@ -2784,9 +3012,26 @@ function CreateHubForm({
   const [name, setName] = useState('')
   // Document unique (D) : aucun type présélectionné.
   const [kind, setKind] = useState<HubKind | ''>('')
-  const [placeLabel, setPlaceLabel] = useState('')
+  // Stéphane, 27/12 : un seul champ « Rechercher le club ou le lieu ».
+  // Le nom, l'adresse, la commune et la position se remplissent seuls ;
+  // sans résultat, la commune se tape à la main.
+  const [lieu, setLieu] = useState<PlaceValue>({ placeId: null, label: '' })
+  const [lieuComplet, setLieuComplet] = useState<LieuComplet | null>(null)
   const [municipality, setMunicipality] = useState('')
   const [pactAccepted, setPactAccepted] = useState(false)
+
+  function choisirLieu(next: PlaceValue) {
+    setLieu(next)
+    if (!next.placeId) {
+      setLieuComplet(null)
+      return
+    }
+    void lireLieu(next.placeId).then((l) => {
+      setLieuComplet(l)
+      if (l?.municipality) setMunicipality(l.municipality)
+      setName((n) => (n.trim() === '' && l ? l.label : n))
+    })
+  }
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -2809,8 +3054,10 @@ function CreateHubForm({
         .insert({
           name: name.trim(),
           kind: hubKind,
-          place_label: placeLabel.trim(),
+          place_label: (lieuComplet?.address ?? lieu.label).trim(),
           municipality: municipality.trim(),
+          place_lat: lieuComplet?.lat ?? null,
+          place_lng: lieuComplet?.lng ?? null,
           owner_id: userId,
           join_code: generateJoinCode(),
         })
@@ -2858,10 +3105,15 @@ function CreateHubForm({
       return
     }
 
+    // Club, école… : l'adresse du lieu devient le premier point de
+    // rendez-vous, visible tout de suite. Un échec ici ne bloque rien.
+    await supabase.rpc('hub_create_first_meeting_point', { p_hub: hubId })
+
     setOpen(false)
     setSubmitting(false)
     setName('')
-    setPlaceLabel('')
+    setLieu({ placeId: null, label: '' })
+    setLieuComplet(null)
     setMunicipality('')
     setPactAccepted(false)
     onCreated(hubId)
@@ -2882,24 +3134,6 @@ function CreateHubForm({
           onSubmit={handleSubmit}
           className="space-y-4 rounded-3xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4"
         >
-          <div>
-            <label
-              htmlFor="hub-name"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Nom du cercle
-            </label>
-            <input
-              id="hub-name"
-              type="text"
-              required
-              placeholder="Par exemple : École Saint-Joseph — primaires"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
-            />
-          </div>
-
           <div>
             <label
               htmlFor="hub-kind"
@@ -2930,33 +3164,59 @@ function CreateHubForm({
               htmlFor="hub-place"
               className="block text-sm font-medium text-gray-700"
             >
-              Lieu
+              {kind === 'quartier'
+                ? 'Rechercher le quartier ou un lieu connu'
+                : 'Rechercher le club ou le lieu'}
             </label>
-            <input
+            <PlaceField
               id="hub-place"
-              type="text"
-              required
-              placeholder="Par exemple : rue de l’Église 12"
-              value={placeLabel}
-              onChange={(e) => setPlaceLabel(e.target.value)}
-              className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+              householdId={householdId}
+              value={lieu}
+              onChange={choisirLieu}
+              placeholder="Par exemple : TC Waterloo"
+              aide="Tapez le nom du club, de l'école ou de la salle : l'adresse et la commune se remplissent seules."
             />
+            {lieuComplet?.address && (
+              <p className="mt-1 text-sm text-gray-700">
+                📍 {lieuComplet.address}
+              </p>
+            )}
           </div>
+
+          {(!lieuComplet || !lieuComplet.municipality) && (
+            <div>
+              <label
+                htmlFor="hub-municipality"
+                className="block text-sm font-medium text-gray-700"
+              >
+                Commune
+              </label>
+              <input
+                id="hub-municipality"
+                type="text"
+                required
+                placeholder="Par exemple : Waterloo"
+                value={municipality}
+                onChange={(e) => setMunicipality(e.target.value)}
+                className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+              />
+            </div>
+          )}
 
           <div>
             <label
-              htmlFor="hub-municipality"
+              htmlFor="hub-name"
               className="block text-sm font-medium text-gray-700"
             >
-              Commune
+              Nom du cercle (modifiable)
             </label>
             <input
-              id="hub-municipality"
+              id="hub-name"
               type="text"
               required
-              placeholder="Par exemple : Waterloo"
-              value={municipality}
-              onChange={(e) => setMunicipality(e.target.value)}
+              placeholder="Par exemple : École Saint-Joseph — primaires"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
             />
           </div>
@@ -2991,7 +3251,13 @@ function CreateHubForm({
             </button>
             <button
               type="submit"
-              disabled={submitting || !pactAccepted || name.trim() === ''}
+              disabled={
+                submitting ||
+                !pactAccepted ||
+                name.trim() === '' ||
+                lieu.label.trim() === '' ||
+                municipality.trim() === ''
+              }
               className="w-full btn-lagoon px-4 py-2.5 text-sm font-semibold"
             >
               {submitting ? 'Création…' : 'Créer le cercle'}

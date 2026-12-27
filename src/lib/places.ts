@@ -1,5 +1,6 @@
-// Lieux intelligents (Doc v4 §7) — autocomplete Photon (OSM, serveurs UE,
-// sans clé) + référentiel partagé `places` + favoris de foyer.
+// Lieux intelligents (Doc v4 §7) — recherche Google des lieux par la
+// fonction Edge « lieux » (27/12/2026), Photon (OSM, serveurs UE, sans
+// clé) en secours, + référentiel partagé `places` + favoris de foyer.
 //
 // Règle absolue : ne géocoder que des lieux PUBLICS (écoles, clubs,
 // salles). Jamais un domicile — le domicile reste le label « Domicile »
@@ -7,6 +8,7 @@
 import { supabase } from '@/lib/supabase'
 import { messageErreur } from '@/lib/erreurs'
 import { bboxRecherche, trierParDistance } from '@/lib/zone'
+import { adresseDeMaison } from '@/lib/lieux-regles'
 import type { Point } from '@/lib/zone'
 
 export interface PlaceSuggestion {
@@ -17,6 +19,26 @@ export interface PlaceSuggestion {
   municipality: string | null
   lat: number | null
   lng: number | null
+  address?: string | null
+  source?: 'google' | 'osm'
+}
+
+/** Résultat d'une recherche : suggestions, ou saisie refusée (adresse). */
+export interface RechercheLieux {
+  suggestions: Array<PlaceSuggestion>
+  adresse: boolean
+}
+
+// Jeton de session Google : une session va de la première frappe au choix
+// du lieu. Les frappes d'une session terminée par un choix ne sont pas
+// facturées, seule la fiche du lieu l'est.
+let jetonSession: string | null = null
+function jeton(): string {
+  jetonSession ??= crypto.randomUUID()
+  return jetonSession
+}
+function finDeSession() {
+  jetonSession = null
 }
 
 export interface FavoritePlace {
@@ -48,7 +70,7 @@ interface PhotonFeature {
 // environs du centre (zone du parent, lieux du foyer, ou position du
 // téléphone s'il l'accepte), puis s'élargit à la Belgique et aux pays
 // voisins à mesure que la saisie s'allonge. Jamais le reste du monde.
-export async function searchPlaces(
+async function searchPhoton(
   query: string,
   signal?: AbortSignal,
   centre: Point = CENTRE_BELGIQUE,
@@ -83,6 +105,97 @@ export async function searchPlaces(
     })
   }
   return trierParDistance(suggestions, centre).slice(0, 6)
+}
+
+// Google d'abord (fonction Edge « lieux »), Photon si Google n'est pas
+// disponible (clé sans le service, plafond mensuel atteint, réseau).
+// Une saisie qui ressemble à une adresse de maison n'est envoyée nulle
+// part : le parent est invité à taper un nom de lieu public.
+export async function rechercherLieux(
+  query: string,
+  centre: Point = CENTRE_BELGIQUE,
+  signal?: AbortSignal,
+): Promise<RechercheLieux> {
+  if (adresseDeMaison(query)) return { suggestions: [], adresse: true }
+  try {
+    const { data, error } = await supabase.functions.invoke<{
+      source: string
+      adresse?: boolean
+      suggestions?: Array<{
+        placeId: string
+        label: string
+        detail: string | null
+      }>
+    }>('lieux', {
+      body: { action: 'suggest', input: query, sessionToken: jeton(), centre },
+    })
+    if (!error && data?.source === 'google') {
+      return {
+        adresse: data.adresse === true,
+        suggestions: (data.suggestions ?? []).map((g) => ({
+          externalId: `google:${g.placeId}`,
+          label: g.label,
+          detail: g.detail,
+          postalCode: null,
+          municipality: null,
+          lat: null,
+          lng: null,
+          source: 'google' as const,
+        })),
+      }
+    }
+  } catch {
+    // Fonction indisponible : secours OpenStreetMap.
+  }
+  return {
+    suggestions: await searchPhoton(query, signal, centre),
+    adresse: false,
+  }
+}
+
+/** Compatibilité : suggestions seules. */
+export async function searchPlaces(
+  query: string,
+  signal?: AbortSignal,
+  centre: Point = CENTRE_BELGIQUE,
+): Promise<Array<PlaceSuggestion>> {
+  return (await rechercherLieux(query, centre, signal)).suggestions
+}
+
+// Fiche d'un lieu Google choisi : adresse, commune, code postal, position.
+async function completerGoogle(
+  suggestion: PlaceSuggestion,
+): Promise<PlaceSuggestion> {
+  const placeId = suggestion.externalId.replace(/^google:/, '')
+  const { data, error } = await supabase.functions.invoke<{
+    source: string
+    refuse?: boolean
+    lieu?: {
+      address: string | null
+      lat: number | null
+      lng: number | null
+      postalCode: string | null
+      municipality: string | null
+    }
+  }>('lieux', {
+    body: { action: 'details', placeId, sessionToken: jeton() },
+  })
+  finDeSession()
+  if (error || !data) throw new Error('Lieu indisponible pour le moment.')
+  if (data.refuse) {
+    throw new Error(
+      'Ce résultat est une adresse de maison : choisissez un lieu public.',
+    )
+  }
+  if (!data.lieu) return suggestion
+  return {
+    ...suggestion,
+    address: data.lieu.address,
+    lat: data.lieu.lat,
+    lng: data.lieu.lng,
+    postalCode: data.lieu.postalCode,
+    municipality: data.lieu.municipality,
+  }
 }
 
 /** Centre de recherche : zone du parent, sinon lieux favoris du foyer. */
@@ -126,7 +239,19 @@ export async function ensurePlace(
     .eq('external_place_id', suggestion.externalId)
     .maybeSingle()
   if (existing.error) throw new Error(messageErreur(existing.error))
-  if (existing.data) return existing.data.id
+  if (existing.data) {
+    finDeSession()
+    return existing.data.id
+  }
+
+  // Lieu Google pas encore connu : une seule fiche demandée, puis le lieu
+  // est partagé par tous (plus aucun appel pour ce lieu).
+  if (
+    suggestion.source === 'google' ||
+    suggestion.externalId.startsWith('google:')
+  ) {
+    suggestion = await completerGoogle(suggestion)
+  }
 
   const { data: auth } = await supabase.auth.getUser()
   const inserted = await supabase
@@ -138,6 +263,14 @@ export async function ensurePlace(
       lng: suggestion.lng,
       postal_code: suggestion.postalCode,
       municipality: suggestion.municipality,
+      address: suggestion.address ?? null,
+      coords_source:
+        suggestion.lat == null
+          ? null
+          : suggestion.externalId.startsWith('google:')
+            ? 'google'
+            : 'osm',
+      coords_at: suggestion.lat == null ? null : new Date().toISOString(),
       created_by: auth.user?.id ?? null,
     })
     .select('id')
@@ -194,4 +327,33 @@ export async function removeFavoritePlace(
     .eq('household_id', householdId)
     .eq('place_id', placeId)
   if (error) throw new Error(messageErreur(error))
+}
+
+export interface LieuComplet {
+  id: string
+  label: string
+  address: string | null
+  municipality: string | null
+  postalCode: string | null
+  lat: number | null
+  lng: number | null
+}
+
+/** Lieu partagé complet (création d'un cercle, point de rendez-vous). */
+export async function lireLieu(placeId: string): Promise<LieuComplet | null> {
+  const { data } = await supabase
+    .from('places')
+    .select('id, label, address, municipality, postal_code, lat, lng')
+    .eq('id', placeId)
+    .maybeSingle()
+  if (!data) return null
+  return {
+    id: data.id,
+    label: data.label,
+    address: data.address,
+    municipality: data.municipality,
+    postalCode: data.postal_code,
+    lat: data.lat == null ? null : Number(data.lat),
+    lng: data.lng == null ? null : Number(data.lng),
+  }
 }

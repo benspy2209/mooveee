@@ -41,6 +41,27 @@ le foyer, rattachement à un trajet réservé).
 - Dates de suspension d'un parent (sans motif), réglages d'heure du
   récapitulatif. Visibles par le foyer seulement.
 
+## Recherche Google des lieux et points de rendez-vous (27/12, 0068)
+- Ce qui part chez Google pendant la recherche : le texte tapé (100
+  caractères au plus) et un centre arrondi à deux décimales (un
+  kilomètre), via la fonction Edge `lieux`, jamais depuis le navigateur.
+  Aucun nom, aucun enfant, aucun foyer. Journaux : longueur et statut,
+  jamais le texte. Google voit l'IP de Supabase, pas celle du parent.
+- Une saisie qui ressemble à une adresse de maison (« rue des Lilas 12 »)
+  n'est envoyée nulle part. Les résultats Google de type adresse précise
+  sont écartés. La base refuse tout point de rendez-vous avec un numéro
+  de maison (trigger), quel que soit le chemin d'écriture.
+- Conservé : place_id Google, adresse publique du lieu, position, date.
+  Les conditions Google limitent la conservation des coordonnées (30
+  jours dans la version consultée) : rafraîchissement à prévoir ou
+  coordonnées OpenStreetMap. [À trancher.]
+- Points de rendez-vous : auteur et foyer de l'auteur gardés pour la
+  modération ; choix des familles (point × foyer) gardés pour décider
+  quand suggérer un point. Lisibles par le foyer seulement.
+- Secours sans Google : Photon (OpenStreetMap, §3.3 de l'inventaire).
+- Plafond mensuel dans la fonction (8 000 recherches, 4 000 fiches) :
+  au-delà, retour automatique sur OpenStreetMap.
+
 ## Durées de conservation à fixer
 - Relations entre cercles, accords de tour de rôle terminés, compteur
   d'appels mensuel : proposer une purge (par exemple 12 mois après la fin).

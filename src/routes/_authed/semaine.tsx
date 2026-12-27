@@ -1913,7 +1913,12 @@ function PublishSection({
   const [error, setError] = useState<string | null>(null)
   const [needsCount, setNeedsCount] = useState<number | null>(null)
   const [meetingPoints, setMeetingPoints] = useState<
-    Array<{ id: string; label: string; is_default: boolean }>
+    Array<{
+      id: string
+      label: string
+      is_default: boolean
+      distance_km?: number | null
+    }>
   >([])
   const [meetingPointId, setMeetingPointId] = useState('')
   const [zone, setZone] = useState<string | null>(trip.departure_zone)
@@ -1940,13 +1945,20 @@ function PublishSection({
       return
     }
     let cancelled = false
+    // 27/12 : seulement les points suggérés au parent (validés, ou ayant
+    // servi) et ceux de son foyer, du plus proche au plus loin.
     void supabase
-      .from('meeting_points')
-      .select('id, label, is_default')
-      .eq('hub_id', targetHubId)
-      .order('created_at')
-      .then(({ data }) => {
-        if (cancelled || !data) return
+      .rpc('hub_meeting_points_for_me', { p_hub: targetHubId })
+      .then(({ data: tous }) => {
+        if (cancelled || !tous) return
+        const data = tous
+          .filter((mp) => mp.suggere || mp.mien)
+          .map((mp) => ({
+            id: mp.id,
+            label: mp.label,
+            is_default: mp.is_default,
+            distance_km: mp.distance_km,
+          }))
         setMeetingPoints(data)
         setMeetingPointId(
           trip.meeting_point_id ??
@@ -2219,6 +2231,9 @@ function PublishSection({
                     <option key={mp.id} value={mp.id}>
                       {mp.label}
                       {mp.is_default ? ' (par défaut)' : ''}
+                      {mp.distance_km != null
+                        ? ` · ${String(mp.distance_km).replace('.', ',')} km`
+                        : ''}
                     </option>
                   ))}
                 </select>
