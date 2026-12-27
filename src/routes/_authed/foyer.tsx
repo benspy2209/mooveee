@@ -46,6 +46,7 @@ import {
 } from '@/lib/affichage'
 import type { ReglagesAffichage } from '@/lib/affichage'
 import { messageErreur } from '@/lib/erreurs'
+import { NiveauNotifications } from '@/components/NiveauNotifications'
 
 type HouseholdRole = Database['public']['Enums']['household_role']
 
@@ -449,6 +450,8 @@ function HouseholdScreen({
             </BoutonBas>
           </>
         )}
+
+        <NiveauNotifications />
 
         {household.members.length > 1 && (
           <QuitterFoyer householdId={household.id} onLeft={onChanged} />

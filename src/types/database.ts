@@ -2115,6 +2115,47 @@ export type Database = {
           },
         ]
       }
+      trip_follows: {
+        Row: {
+          created_at: string
+          trip_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          trip_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          trip_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_follows_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "hub_trips_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_follows_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_follows_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_offers: {
         Row: {
           boosters: number
@@ -2641,6 +2682,7 @@ export type Database = {
           id: string
           last_name: string | null
           locale: string
+          niveau_notifications: string
           phone: string | null
           postal_code: string | null
           testeur_vocal_at: string | null
@@ -2655,6 +2697,7 @@ export type Database = {
           id: string
           last_name?: string | null
           locale?: string
+          niveau_notifications?: string
           phone?: string | null
           postal_code?: string | null
           testeur_vocal_at?: string | null
@@ -2668,6 +2711,7 @@ export type Database = {
           id?: string
           last_name?: string | null
           locale?: string
+          niveau_notifications?: string
           phone?: string | null
           postal_code?: string | null
           testeur_vocal_at?: string | null
@@ -2860,6 +2904,10 @@ export type Database = {
       }
       brussels_label: { Args: { ts: string }; Returns: string }
       changer_alertes_email: { Args: { p_actif: boolean }; Returns: undefined }
+      changer_niveau_notifications: {
+        Args: { p_niveau: string }
+        Returns: string
+      }
       child_belongs_to_household: {
         Args: { p_child: string; p_household: string }
         Returns: boolean
@@ -3119,6 +3167,10 @@ export type Database = {
           annules: number
           conserves: number
         }[]
+      }
+      suivre_trajet: {
+        Args: { p_actif: boolean; p_trip: string }
+        Returns: boolean
       }
       texte_cercle: { Args: { p: string }; Returns: string }
       trip_arrival_margin: { Args: { p_trip: string }; Returns: number }

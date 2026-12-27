@@ -12,7 +12,7 @@ Fait : lot 0 (Web Push), lot 4 sauf bouton vocal, corrections 25-26/12,
 1. [x] Email des alertes (0051 en prod, send-email déployée, essai reçu le 27/12)
    [x] Lot 1 vocabulaire et textes (hub et messages techniques : étape 1 ; « Proposition à valider », activité dans les demandes envoyées) · [x] Lot 2 partage WhatsApp (0052 en prod) · [x] Lot 3 dépôt unique, Mooves au dépôt (0053 en prod)
 2. [x] Lot 4 bouton vocal « Bientôt » (0054) · [x] Lot 5 réservation en un appui, 1,35 m (0055) · [x] Lot 6 « Je ne peux plus » (0056 ; Ben redéploie send-email)
-3. [ ] Lot 7 notifications à deux niveaux · [ ] Lot 8 conducteur, voiture, mot de passe, écran assurance (texte à valider par le juriste)
+3. [x] Lot 7 notifications à deux niveaux (0057) · [ ] Lot 8 conducteur, voiture, mot de passe, écran assurance (texte à valider par le juriste)
    [ ] Décision b : bloquer une famille annule le trajet réservé
 4. [ ] Lot 9 démarrage guidé + visite 8 écrans (PDF 26/12) · [ ] Lot 10 style des planches
 5. [ ] Lot 11 calendrier en couleurs, grille horaire · [ ] Lot 12 demande au foyer puis cercles · [ ] Lot 13 récap de la semaine
