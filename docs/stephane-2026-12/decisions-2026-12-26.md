@@ -73,3 +73,13 @@ Texte complet : `whatsapp-2026-12-26-soir.txt`. Pièce : `Mooveee Visite applica
 - DNS actuel : SPF `-all` sans Brevo, DMARC `p=quarantine`. Avant le
   premier envoi Brevo : authentifier le domaine dans Brevo (code TXT +
   DKIM) et ajouter Brevo au SPF, sinon les alertes partent en spam.
+
+## 27/12 : Brevo
+
+- Compte Brevo créé par Ben avec contact@mooveee.app (plan gratuit).
+- Domaine authentifié : TXT `brevo-code` sur @, CNAME `brevo1._domainkey`
+  et `brevo2._domainkey` vers `b1/b2.mooveee-app.dkim.brevo.com`, ajoutés
+  dans la zone LWS. DMARC existant (`p=quarantine`) gardé, accepté par Brevo.
+- Expéditeur : alertes@mooveee.app, nom « Mooveee ».
+- Reste : clé API Brevo, posée par Ben dans les secrets Supabase (jamais
+  dans le chat ni le dépôt), au moment de brancher l'email des alertes.
