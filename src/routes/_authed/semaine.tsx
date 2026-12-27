@@ -60,6 +60,7 @@ import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
 import { lieuPourLeFoyer, pointParDefaut } from '@/lib/rendezvous'
 import { BoutonVocal } from '@/components/BoutonVocal'
+import { BoutonSemaineRemplie } from '@/components/RecapSemaine'
 import { BoutonJeNePeuxPlus } from '@/components/Desistement'
 
 type TripStatus = Database['public']['Enums']['trip_status']
@@ -838,6 +839,13 @@ function WeekScreen({
             )}
           </div>
           <LegendeFeux />
+          {vue === 'semaine' && userId && (
+            <BoutonSemaineRemplie
+              householdId={householdId}
+              userId={userId}
+              weekStart={`${weekStart.y}-${String(weekStart.m).padStart(2, '0')}-${String(weekStart.d).padStart(2, '0')}`}
+            />
+          )}
 
           {/* Semaine visible vide alors que des trajets existent plus
               loin : guider vers la bonne semaine plutôt que laisser une

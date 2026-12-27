@@ -53,6 +53,7 @@ import {
   MotDePasseFamille,
 } from '@/components/Confiance'
 import { IllustrationPicto, PictoFoyer } from '@/components/Pictos'
+import { RecapReglages, Suspension } from '@/components/RecapSemaine'
 
 type HouseholdRole = Database['public']['Enums']['household_role']
 
@@ -465,6 +466,8 @@ function HouseholdScreen({
               householdId={household.id}
               userId={currentUserId}
             />
+            <RecapReglages householdId={household.id} />
+            <Suspension userId={currentUserId} />
           </>
         )}
         <LienAssurance />

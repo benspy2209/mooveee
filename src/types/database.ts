@@ -681,12 +681,52 @@ export type Database = {
           },
         ]
       }
+      household_week_responses: {
+        Row: {
+          household_id: string
+          responded_at: string
+          user_id: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          household_id: string
+          responded_at?: string
+          user_id: string
+          week_start: string
+        }
+        Update: {
+          household_id?: string
+          responded_at?: string
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "household_week_responses_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "household_week_responses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       households: {
         Row: {
           created_at: string
           created_by: string
           id: string
           name: string
+          rappel_heure: number
+          recap_heure: number
+          recap_jour: number
           updated_at: string
         }
         ComputedFields: never
@@ -695,6 +735,9 @@ export type Database = {
           created_by: string
           id?: string
           name: string
+          rappel_heure?: number
+          recap_heure?: number
+          recap_jour?: number
           updated_at?: string
         }
         Update: {
@@ -702,6 +745,9 @@ export type Database = {
           created_by?: string
           id?: string
           name?: string
+          rappel_heure?: number
+          recap_heure?: number
+          recap_jour?: number
           updated_at?: string
         }
         Relationships: [
@@ -2815,6 +2861,39 @@ export type Database = {
           },
         ]
       }
+      user_suspensions: {
+        Row: {
+          created_at: string
+          date_from: string
+          date_to: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          date_from: string
+          date_to: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          date_from?: string
+          date_to?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_suspensions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       users: {
         Row: {
           alertes_email: boolean
@@ -3172,6 +3251,10 @@ export type Database = {
       jour_bxl: { Args: { ts: string }; Returns: string }
       leave_household: { Args: { p_household: string }; Returns: undefined }
       mark_notifications_seen: { Args: { p_ids: string[] }; Returns: undefined }
+      mark_week_filled: {
+        Args: { p_household: string; p_week_start: string }
+        Returns: undefined
+      }
       meeting_point_set_default: {
         Args: { p_meeting_point: string }
         Returns: undefined
@@ -3322,6 +3405,15 @@ export type Database = {
         Args: { p_request: string }
         Returns: number
       }
+      set_household_recap: {
+        Args: {
+          p_heure: number
+          p_household: string
+          p_jour: number
+          p_rappel: number
+        }
+        Returns: undefined
+      }
       share_link_preview: {
         Args: { p_token: string }
         Returns: {
@@ -3421,6 +3513,11 @@ export type Database = {
         Args: { p_trip: string; p_user: string }
         Returns: string
       }
+      user_suspended: {
+        Args: { p_from: string; p_to: string; p_user: string }
+        Returns: boolean
+      }
+      weekly_recap_tick: { Args: { p_now?: string }; Returns: number }
       withdraw_trip_request: { Args: { p_request: string }; Returns: undefined }
       withdraw_trip_request_approval: {
         Args: { p_proposal: string }
