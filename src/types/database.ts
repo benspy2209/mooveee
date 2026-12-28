@@ -1848,6 +1848,7 @@ export type Database = {
       places: {
         Row: {
           address: string | null
+          aliases: string[]
           coords_at: string | null
           coords_source: string | null
           created_at: string
@@ -1863,6 +1864,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           address?: string | null
+          aliases?: string[]
           coords_at?: string | null
           coords_source?: string | null
           created_at?: string
@@ -1877,6 +1879,7 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          aliases?: string[]
           coords_at?: string | null
           coords_source?: string | null
           created_at?: string
@@ -3439,6 +3442,10 @@ export type Database = {
         Returns: string
       }
       accept_trip_request: { Args: { p_request: string }; Returns: undefined }
+      add_place_alias: {
+        Args: { p_place: string; p_surnom: string }
+        Returns: string[]
+      }
       approve_trip_request_proposal: {
         Args: { p_proposal: string }
         Returns: string
@@ -3722,6 +3729,7 @@ export type Database = {
         }[]
       }
       next_school_holiday: { Args: { p_from: string }; Returns: string }
+      normaliser_lieu: { Args: { p: string }; Returns: string }
       note_call_attempt: {
         Args: { p_result: string; p_trip: string }
         Returns: string
@@ -3861,6 +3869,20 @@ export type Database = {
       purge_donnees_expirees: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      rechercher_annuaire: {
+        Args: { p_lat?: number; p_lng?: number; p_texte: string }
+        Returns: {
+          address: string
+          external_place_id: string
+          id: string
+          label: string
+          lat: number
+          lng: number
+          municipality: string
+          postal_code: string
+          surnom: string
+        }[]
       }
       reconcile_activity_trips: {
         Args: {

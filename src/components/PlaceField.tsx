@@ -1,5 +1,5 @@
-// Champ lieu avec recherche Google (Photon en secours) et favoris du
-// foyer (Doc v4 §7, demande de Stéphane du 27/12/2026).
+// Champ lieu : annuaire Mooveee (noms et surnoms) puis Photon, favoris du
+// foyer et surnoms (Doc v4 §7, Stéphane 27-28/12/2026).
 // Le texte libre reste possible : si Photon ne répond pas ou que le lieu
 // n'existe pas dans OSM, le label saisi est conservé sans place_id —
 // aucune régression par rapport au champ texte historique.
@@ -8,6 +8,7 @@ import { LocateFixed, Star } from 'lucide-react'
 import {
   CENTRE_BELGIQUE,
   addFavoritePlace,
+  ajouterSurnom,
   centreDeRecherche,
   ensurePlace,
   fetchFavoritePlaces,
@@ -53,6 +54,10 @@ export function PlaceField({
   // mémoire le temps de la saisie : jamais enregistrée.
   const [centre, setCentre] = useState<Point>(CENTRE_BELGIQUE)
   const [autourDeMoi, setAutourDeMoi] = useState(false)
+  // Surnom du lieu choisi (0069) : « Watducks », « le Wim ».
+  const [surnomOuvert, setSurnomOuvert] = useState(false)
+  const [surnom, setSurnom] = useState('')
+  const [surnomInfo, setSurnomInfo] = useState<string | null>(null)
 
   useEffect(() => {
     void centreDeRecherche(householdId)
@@ -149,6 +154,27 @@ export function PlaceField({
       await addFavoritePlace(householdId, value.placeId)
     }
     setFavorites(await fetchFavoritePlaces(householdId))
+  }
+
+  async function enregistrerSurnom() {
+    if (!value.placeId || surnom.trim().length < 2) return
+    setSurnomInfo(null)
+    try {
+      // Le surnom est réservé aux parents qui utilisent le lieu : il
+      // rejoint d'abord les favoris du foyer.
+      if (!isFavorite) {
+        await addFavoritePlace(householdId, value.placeId)
+        setFavorites(await fetchFavoritePlaces(householdId))
+      }
+      await ajouterSurnom(value.placeId, surnom)
+      setSurnomInfo(
+        `« ${surnom.trim()} » ajouté : les autres familles trouveront aussi ce lieu sous ce nom.`,
+      )
+      setSurnom('')
+      setSurnomOuvert(false)
+    } catch (e) {
+      setSurnomInfo(e instanceof Error ? e.message : 'Surnom non enregistré.')
+    }
   }
 
   const matchingFavorites = favorites.filter((f) =>
@@ -263,6 +289,42 @@ export function PlaceField({
         <p className="mt-1 text-xs font-semibold text-[#b45309]">{erreur}</p>
       )}
       <p className="mt-1 text-xs text-gray-500">{aide}</p>
+      {value.placeId && !surnomOuvert && (
+        <button
+          type="button"
+          onClick={() => {
+            setSurnomOuvert(true)
+            setSurnomInfo(null)
+          }}
+          className="mt-1 text-xs font-semibold"
+          style={{ color: 'var(--turquoise)' }}
+        >
+          Ce lieu a un autre nom ? Ajouter un surnom
+        </button>
+      )}
+      {value.placeId && surnomOuvert && (
+        <div className="mt-1 flex items-center gap-2">
+          <input
+            type="text"
+            value={surnom}
+            maxLength={40}
+            onChange={(e) => setSurnom(e.target.value)}
+            placeholder="Par exemple : Watducks"
+            aria-label="Surnom du lieu"
+            className="w-full field-lagoon px-3 py-1.5 text-sm"
+          />
+          <button
+            type="button"
+            onClick={() => void enregistrerSurnom()}
+            disabled={surnom.trim().length < 2}
+            className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+            style={{ background: 'var(--turquoise)' }}
+          >
+            Ajouter
+          </button>
+        </div>
+      )}
+      {surnomInfo && <p className="mt-1 text-xs text-gray-600">{surnomInfo}</p>}
     </div>
   )
 }

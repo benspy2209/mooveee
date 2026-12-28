@@ -113,39 +113,47 @@ async function searchPhoton(
 const GOOGLE_LIEUX = import.meta.env.VITE_LIEUX_GOOGLE === 'on'
 
 // Lieux déjà enregistrés dans Mooveee (clubs, écoles, points connus),
-// les plus proches d'abord. Aucun appel extérieur.
+// par nom ou surnom (0069), les plus proches d'abord. Aucun appel extérieur.
 async function chercherAnnuaire(
   query: string,
   centre: Point,
 ): Promise<Array<PlaceSuggestion>> {
-  const motif = query.trim().replace(/[%_,()]/g, ' ')
-  if (motif.length < 2) return []
-  const { data } = await supabase
-    .from('places')
-    .select(
-      'external_place_id, label, postal_code, municipality, address, lat, lng',
-    )
-    .ilike('label', `%${motif}%`)
-    .not('external_place_id', 'like', 'google:%')
-    .limit(20)
-  const lieux = (data ?? [])
-    .flatMap((p) =>
-      p.external_place_id == null
-        ? []
-        : [{ ...p, external_place_id: p.external_place_id }],
-    )
-    .map((p) => ({
-      externalId: p.external_place_id,
-      label: p.label,
-      detail: [p.postal_code, p.municipality].filter(Boolean).join(' ') || null,
-      postalCode: p.postal_code,
-      municipality: p.municipality,
-      address: p.address,
-      lat: p.lat == null ? null : Number(p.lat),
-      lng: p.lng == null ? null : Number(p.lng),
-      source: 'osm' as const,
-    }))
-  return trierParDistance(lieux, centre).slice(0, 4)
+  if (query.trim().length < 2) return []
+  const { data } = await supabase.rpc('rechercher_annuaire', {
+    p_texte: query,
+    p_lat: centre.lat,
+    p_lng: centre.lng,
+  })
+  return (data ?? []).slice(0, 4).map((p) => ({
+    externalId: p.external_place_id,
+    label: p.label,
+    detail:
+      [
+        p.surnom ? `aussi appelé « ${p.surnom} »` : null,
+        p.postal_code,
+        p.municipality,
+      ]
+        .filter(Boolean)
+        .join(' · ') || null,
+    postalCode: p.postal_code,
+    municipality: p.municipality,
+    address: p.address,
+    lat: p.lat,
+    lng: p.lng,
+    source: 'osm' as const,
+  }))
+}
+
+/** Surnom d'un lieu (« Watducks », « le Wim ») : retrouvé ensuite par tous. */
+export async function ajouterSurnom(
+  placeId: string,
+  surnom: string,
+): Promise<void> {
+  const { error } = await supabase.rpc('add_place_alias', {
+    p_place: placeId,
+    p_surnom: surnom,
+  })
+  if (error) throw new Error(messageErreur(error))
 }
 
 // Annuaire Mooveee, puis OpenStreetMap. Google seulement si activé.
