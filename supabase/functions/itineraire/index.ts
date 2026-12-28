@@ -23,6 +23,9 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 const SEUIL_KM = 40
+// Plafond mensuel d'appels Google Routes (alerte budget à 5 € posée sur
+// le compte Google). Au-delà : estimation, aucun appel.
+const PLAFOND_ROUTES = 4000
 
 interface Point {
   lat: number
@@ -102,6 +105,18 @@ Deno.serve(async (req) => {
   const cle = Deno.env.get('GOOGLE_MAPS_KEY')
   if (!cle) {
     console.log(JSON.stringify({ from, to, km, appel: false, raison: 'sans_cle' }))
+    return json({ km, ...estimation(km) })
+  }
+
+  const mois = new Date().toISOString().slice(0, 7) + '-01'
+  const { data: compte } = await admin
+    .from('api_calls_monthly')
+    .select('calls')
+    .eq('month', mois)
+    .eq('service', 'google_routes')
+    .maybeSingle()
+  if ((compte?.calls ?? 0) >= PLAFOND_ROUTES) {
+    console.log(JSON.stringify({ from, to, km, appel: false, raison: 'plafond' }))
     return json({ km, ...estimation(km) })
   }
 
