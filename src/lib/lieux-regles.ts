@@ -74,3 +74,47 @@ export function distanceLisible(metres: number): string {
   if (metres < 1000) return `à ${Math.round(metres / 10) * 10} m`
   return `à ${(metres / 1000).toFixed(1).replace('.', ',')} km`
 }
+
+interface SuggestionPosee {
+  externalId: string
+  label: string
+  lat: number | null
+  lng: number | null
+}
+
+function metresEntre(a: SuggestionPosee, b: SuggestionPosee): number {
+  if (a.lat == null || a.lng == null || b.lat == null || b.lng == null)
+    return Number.POSITIVE_INFINITY
+  const R = 6371000
+  const dLat = ((b.lat - a.lat) * Math.PI) / 180
+  const dLng = ((b.lng - a.lng) * Math.PI) / 180
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((a.lat * Math.PI) / 180) *
+      Math.cos((b.lat * Math.PI) / 180) *
+      Math.sin(dLng / 2) ** 2
+  return 2 * R * Math.asin(Math.sqrt(s))
+}
+
+/**
+ * Dossier budget de Stéphane (27/12/2026) : l'annuaire Mooveee d'abord,
+ * OpenStreetMap ensuite. Un résultat OSM déjà dans l'annuaire (même
+ * identifiant, ou même nom à moins de 150 m) n'est pas répété.
+ */
+export function fusionnerSuggestions<T extends SuggestionPosee>(
+  annuaire: Array<T>,
+  osm: Array<T>,
+  max = 6,
+): Array<T> {
+  const nom = (s: T) => s.label.trim().toLowerCase()
+  const resultat: Array<T> = [...annuaire]
+  for (const s of osm) {
+    const doublon = resultat.some(
+      (r) =>
+        r.externalId === s.externalId ||
+        (nom(r) === nom(s) && metresEntre(r, s) < 150),
+    )
+    if (!doublon) resultat.push(s)
+  }
+  return resultat.slice(0, max)
+}

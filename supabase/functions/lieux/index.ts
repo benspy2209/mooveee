@@ -92,6 +92,11 @@ Deno.serve(async (req) => {
       ? body.sessionToken
       : undefined
 
+  // Dossier budget du 27/12 : recherche Google coupée tant que les
+  // conditions Google (EEE) ne sont pas confirmées par la juriste.
+  if (Deno.env.get('LIEUX_GOOGLE') !== 'on') {
+    return json({ source: 'indisponible', raison: 'coupe' })
+  }
   const cle = Deno.env.get('GOOGLE_MAPS_KEY')
   if (!cle) return json({ source: 'indisponible', raison: 'sans_cle' })
 

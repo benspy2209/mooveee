@@ -41,6 +41,17 @@ le foyer, rattachement à un trajet réservé).
 - Dates de suspension d'un parent (sans motif), réglages d'heure du
   récapitulatif. Visibles par le foyer seulement.
 
+## Recherche des lieux : Google coupé (28/12, dossier budget de Stéphane)
+
+Suite au dossier « Estimation des coûts techniques » du 27/12 : la recherche
+de lieux passe par l'annuaire Mooveee (table `places`), puis OpenStreetMap
+(Photon). Google est coupé côté application (`VITE_LIEUX_GOOGLE`) et côté
+serveur (`LIEUX_GOOGLE` dans la fonction `lieux`) tant que la juriste n'a
+pas confirmé les conditions Google EEE. Aucun lieu Google n'a jamais été
+enregistré en prod (vérifié le 28/12 : 0 ligne `coords_source = google`).
+La fonction `itineraire` (Google Routes) n'est appelée par aucun écran :
+2 appels de test en décembre.
+
 ## Recherche Google des lieux et points de rendez-vous (27/12, 0068)
 - Ce qui part chez Google pendant la recherche : le texte tapé (100
   caractères au plus) et un centre arrondi à deux décimales (un

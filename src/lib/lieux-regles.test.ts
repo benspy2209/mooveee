@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   adresseDeMaison,
   distanceLisible,
+  fusionnerSuggestions,
   pointsDuQuartier,
 } from './lieux-regles.ts'
 
@@ -57,4 +58,27 @@ test('quartier : trois plus proches dans le rayon, le reste derrière Voir plus'
 test('distance lisible', () => {
   assert.equal(distanceLisible(48), 'à 50 m')
   assert.equal(distanceLisible(1234), 'à 1,2 km')
+})
+
+test('annuaire Mooveee avant OpenStreetMap, sans doublon', () => {
+  const annuaire = [
+    { externalId: 'way:1', label: 'Waterloo Tennis', lat: 50.71, lng: 4.4 },
+  ]
+  const osm = [
+    { externalId: 'way:1', label: 'Waterloo Tennis', lat: 50.71, lng: 4.4 },
+    {
+      externalId: 'node:2',
+      label: 'waterloo tennis',
+      lat: 50.7105,
+      lng: 4.4005,
+    },
+    { externalId: 'node:3', label: 'Watducks', lat: 50.72, lng: 4.41 },
+    { externalId: 'node:4', label: 'Waterloo Tennis', lat: 51.2, lng: 4.4 },
+  ]
+  const r = fusionnerSuggestions(annuaire, osm, 6)
+  assert.deepEqual(
+    r.map((s) => s.externalId),
+    ['way:1', 'node:3', 'node:4'],
+  )
+  assert.equal(fusionnerSuggestions(annuaire, osm, 2).length, 2)
 })

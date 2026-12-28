@@ -1,6 +1,9 @@
-// Lieux intelligents (Doc v4 §7) — recherche Google des lieux par la
-// fonction Edge « lieux » (27/12/2026), Photon (OSM, serveurs UE, sans
-// clé) en secours, + référentiel partagé `places` + favoris de foyer.
+// Lieux intelligents (Doc v4 §7) — annuaire Mooveee (`places`) d'abord,
+// puis Photon (OSM, serveurs UE, sans clé), + favoris de foyer.
+// Dossier budget de Stéphane (27/12/2026) : les lieux enregistrés ne
+// viennent pas de Google (conditions EEE : coordonnées 30 jours, pas de
+// test « dans la zone »). La recherche Google (fonction Edge « lieux »)
+// reste dans le code, coupée tant que VITE_LIEUX_GOOGLE ne vaut pas « on ».
 //
 // Règle absolue : ne géocoder que des lieux PUBLICS (écoles, clubs,
 // salles). Jamais un domicile — le domicile reste le label « Domicile »
@@ -8,7 +11,7 @@
 import { supabase } from '@/lib/supabase'
 import { messageErreur } from '@/lib/erreurs'
 import { bboxRecherche, trierParDistance } from '@/lib/zone'
-import { adresseDeMaison } from '@/lib/lieux-regles'
+import { adresseDeMaison, fusionnerSuggestions } from '@/lib/lieux-regles'
 import type { Point } from '@/lib/zone'
 
 export interface PlaceSuggestion {
@@ -107,8 +110,45 @@ async function searchPhoton(
   return trierParDistance(suggestions, centre).slice(0, 6)
 }
 
-// Google d'abord (fonction Edge « lieux »), Photon si Google n'est pas
-// disponible (clé sans le service, plafond mensuel atteint, réseau).
+const GOOGLE_LIEUX = import.meta.env.VITE_LIEUX_GOOGLE === 'on'
+
+// Lieux déjà enregistrés dans Mooveee (clubs, écoles, points connus),
+// les plus proches d'abord. Aucun appel extérieur.
+async function chercherAnnuaire(
+  query: string,
+  centre: Point,
+): Promise<Array<PlaceSuggestion>> {
+  const motif = query.trim().replace(/[%_,()]/g, ' ')
+  if (motif.length < 2) return []
+  const { data } = await supabase
+    .from('places')
+    .select(
+      'external_place_id, label, postal_code, municipality, address, lat, lng',
+    )
+    .ilike('label', `%${motif}%`)
+    .not('external_place_id', 'like', 'google:%')
+    .limit(20)
+  const lieux = (data ?? [])
+    .flatMap((p) =>
+      p.external_place_id == null
+        ? []
+        : [{ ...p, external_place_id: p.external_place_id }],
+    )
+    .map((p) => ({
+      externalId: p.external_place_id,
+      label: p.label,
+      detail: [p.postal_code, p.municipality].filter(Boolean).join(' ') || null,
+      postalCode: p.postal_code,
+      municipality: p.municipality,
+      address: p.address,
+      lat: p.lat == null ? null : Number(p.lat),
+      lng: p.lng == null ? null : Number(p.lng),
+      source: 'osm' as const,
+    }))
+  return trierParDistance(lieux, centre).slice(0, 4)
+}
+
+// Annuaire Mooveee, puis OpenStreetMap. Google seulement si activé.
 // Une saisie qui ressemble à une adresse de maison n'est envoyée nulle
 // part : le parent est invité à taper un nom de lieu public.
 export async function rechercherLieux(
@@ -117,6 +157,13 @@ export async function rechercherLieux(
   signal?: AbortSignal,
 ): Promise<RechercheLieux> {
   if (adresseDeMaison(query)) return { suggestions: [], adresse: true }
+  if (!GOOGLE_LIEUX) {
+    const [annuaire, osm] = await Promise.all([
+      chercherAnnuaire(query, centre).catch(() => []),
+      searchPhoton(query, signal, centre),
+    ])
+    return { suggestions: fusionnerSuggestions(annuaire, osm), adresse: false }
+  }
   try {
     const { data, error } = await supabase.functions.invoke<{
       source: string
