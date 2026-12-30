@@ -186,3 +186,54 @@ export function lienItineraire(
 export function lienTelephone(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, '')}`
 }
+
+// Parcours simplifié du 29/12, point 3 : le jour même, un seul grand bouton
+// par enfant, qui change à chaque étape. Il reprend les déclarations
+// existantes (mêmes conditions que les anciens boutons) : prise en charge,
+// puis remise (déclarée par le conducteur, ou confirmée par la famille).
+// Le prénom n'est affiché que si trip_day_sheet le renvoie.
+export interface EtapeJour {
+  kind:
+    | 'prise_en_charge'
+    | 'remise_declaree'
+    | 'remise_confirmee'
+    | 'arrivee_finale'
+  childId: string
+  libelle: string
+}
+
+export function etapesDuJour(fiche: Fiche): Array<EtapeJour> {
+  const etapes: Array<EtapeJour> = []
+  for (const c of fiche.children) {
+    if (!(c.mine || fiche.driver_household)) continue
+    const prenom = c.first_name ?? 'L’enfant'
+    const etape = (kind: EtapeJour['kind'], libelle: string) =>
+      etapes.push({ kind, childId: c.child_id, libelle })
+    if (
+      c.custody === 'famille' &&
+      !(c.mine && fiche.driver_household) &&
+      (fiche.i_am_driver || c.mine)
+    ) {
+      etape('prise_en_charge', `${prenom} est à bord`)
+    } else if (c.custody === 'conducteur' && fiche.i_am_driver) {
+      etape('remise_declaree', `${prenom} est remis(e)`)
+    } else if (
+      c.custody === 'conducteur' &&
+      c.mine &&
+      !fiche.driver_household
+    ) {
+      etape('remise_confirmee', `${prenom} est remis(e)`)
+    } else if (
+      c.mine &&
+      fiche.driver_household &&
+      c.custody !== 'conducteur' &&
+      !fiche.events.some(
+        (e) =>
+          e.kind === 'arrivee_finale' && e.child_id === c.child_id && e.active,
+      )
+    ) {
+      etape('arrivee_finale', `${prenom} est arrivé(e)`)
+    }
+  }
+  return etapes
+}

@@ -11,9 +11,11 @@ import { messageErreur } from '@/lib/erreurs'
 export function BoutonJeNePeuxPlus({
   tripId,
   onFait,
+  libelle = 'Je ne peux plus',
 }: {
   tripId: string
   onFait: () => void
+  libelle?: string
 }) {
   const [ouvert, setOuvert] = useState(false)
   const [motif, setMotif] = useState('')
@@ -43,7 +45,7 @@ export function BoutonJeNePeuxPlus({
         onClick={() => setOuvert(true)}
         className="block w-full rounded-2xl border-[1.5px] border-red-300 bg-red-50 px-4 py-3 text-base font-semibold text-red-800"
       >
-        Je ne peux plus
+        {libelle}
       </button>
     )
   }

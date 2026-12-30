@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { Heart, House, Inbox, Users } from 'lucide-react'
+import { Heart, Inbox } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { ceQuiVousAttend } from '@/lib/accueil'
@@ -35,6 +35,7 @@ interface Trajet {
   status: string
   driver_id: string | null
   published_to_hub: boolean
+  covered_by_trip_id: string | null
   activities: { label: string } | null
   trip_children: Array<{ child_id: string }>
 }
@@ -76,7 +77,6 @@ function AccueilPage() {
   })
   const [attente, setAttente] = useState<CeQuiVousAttend>({ type: 'rien' })
   const [nbDemandes, setNbDemandes] = useState(0)
-  const [nbAValider, setNbAValider] = useState(0)
   const nbBesoinsCercle = useNbDemandesCercle()
 
   const charger = useCallback(async () => {
@@ -115,7 +115,7 @@ function AccueilPage() {
       supabase
         .from('trips')
         .select(
-          'id, activity_id, direction, scheduled_at, status, driver_id, published_to_hub, activities(label), trip_children(child_id)',
+          'id, activity_id, direction, scheduled_at, status, driver_id, published_to_hub, covered_by_trip_id, activities(label), trip_children(child_id)',
         )
         .eq('household_id', monFoyer)
         .not('activity_id', 'is', null)
@@ -277,26 +277,6 @@ function AccueilPage() {
         libelle: `${r.trips.activities?.label ?? 'Trajet'}, ${sensDe(r.trips.direction)}`,
       }))
 
-    // Mes cercles : adhésions à valider dans les cercles que j'anime, et
-    // tours de rôle proposés qui attendent ma réponse.
-    const { data: mesAdmins } = await supabase
-      .from('hub_members')
-      .select('hub_id')
-      .eq('user_id', userId)
-      .eq('is_admin', true)
-      .not('validated_at', 'is', null)
-    const hubsAdmin = (mesAdmins ?? []).map((m) => m.hub_id)
-    let aValider = 0
-    if (hubsAdmin.length > 0) {
-      const { count } = await supabase
-        .from('hub_members')
-        .select('id', { count: 'exact', head: true })
-        .in('hub_id', hubsAdmin)
-        .is('validated_at', null)
-      aValider = count ?? 0
-    }
-    setNbAValider(aValider)
-
     const maintenant = new Date()
     const aVenir = (iso: string) =>
       new Date(iso).getTime() > maintenant.getTime()
@@ -316,6 +296,8 @@ function AccueilPage() {
           statut: statutTrajet({
             annule: t.status === 'annule',
             conducteurId: t.driver_id,
+            // Trouver quelqu'un (0070) : couvert par le trajet d'une autre famille.
+            couvertParAutre: !!t.covered_by_trip_id,
             mesUserIds: membres,
             publieAuHub: t.published_to_hub,
             demandesEnAttente: parTrajet.get(t.id) ?? 0,
@@ -365,50 +347,43 @@ function AccueilPage() {
           <CarteAttente attente={attente} />
         )}
 
-        {/* Quatre grandes tuiles sous la carte du prochain trajet
-            (maquette de navigation du 28/12). */}
-        <nav
-          aria-label="Que voulez-vous faire ?"
-          className="grid grid-cols-2 gap-3"
-        >
-          <Tuile
-            to="/semaine"
-            titre="J’ai besoin d’un trajet"
-            sousTitre="Trouver quelqu’un"
-            icone={<PictoTrouver className="h-9 w-9" />}
-            principale
-          />
-          <Tuile
-            to="/hubs"
-            titre="Je peux emmener un enfant"
-            sousTitre={
-              nbBesoinsCercle > 0
-                ? `${nbBesoinsCercle} famille${nbBesoinsCercle > 1 ? 's cherchent' : ' cherche'} quelqu’un`
-                : 'Voir qui cherche'
-            }
-            icone={<PictoEmmener className="h-9 w-9" />}
-          />
-          <Tuile
-            to="/hubs"
-            titre="Mes cercles"
-            sousTitre={
-              nbAValider > 0
-                ? `${nbAValider} demande${nbAValider > 1 ? 's' : ''} à valider`
-                : 'Club, école, quartier'
-            }
-            icone={
-              <Users aria-hidden className="h-8 w-8 text-[var(--forest)]" />
-            }
-            pastille={nbAValider}
-          />
-          <Tuile
-            to="/foyer"
-            titre="Mon foyer"
-            sousTitre="Enfants, adultes, réglages"
-            icone={
-              <House aria-hidden className="h-8 w-8 text-[var(--forest)]" />
-            }
-          />
+        {/* Parcours simplifié (Stéphane, 29/12) : on garde DEUX tuiles.
+            « Mes cercles » et « Mon foyer » sont dans la barre du bas. */}
+        <nav aria-label="Que voulez-vous faire ?" className="grid gap-3">
+          <Link
+            to="/trouver"
+            className="flex items-center gap-4 rounded-3xl btn-lagoon px-5 py-5 no-underline"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/90">
+              <PictoTrouver className="h-9 w-9" />
+            </span>
+            <span>
+              <span className="block text-lg font-bold">
+                J’ai besoin d’un trajet
+              </span>
+              <span className="block text-sm opacity-90">
+                Trouver quelqu’un
+              </span>
+            </span>
+          </Link>
+          <Link
+            to="/aider"
+            className="flex items-center gap-4 rounded-3xl btn-ghost px-5 py-5 no-underline"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white">
+              <PictoEmmener className="h-9 w-9" />
+            </span>
+            <span>
+              <span className="block text-lg font-bold">
+                Je peux emmener un enfant
+              </span>
+              <span className="block text-sm text-gray-600">
+                {nbBesoinsCercle > 0
+                  ? `${nbBesoinsCercle} famille${nbBesoinsCercle > 1 ? 's cherchent' : ' cherche'} quelqu’un`
+                  : 'Où allez-vous ?'}
+              </span>
+            </span>
+          </Link>
         </nav>
 
         {/* Demandes : sur l'accueil, avec une pastille (quatre onglets). */}
@@ -417,10 +392,10 @@ function AccueilPage() {
           icone={Inbox}
           teinte="menthe"
           actif={nbDemandes > 0}
-          titre="Demandes"
+          titre="À répondre"
           sousTitre={
             nbDemandes === 0
-              ? 'Rien n’attend votre réponse'
+              ? 'Rien pour le moment'
               : nbDemandes === 1
                 ? 'Une demande attend votre réponse'
                 : `${nbDemandes} demandes attendent votre réponse`
@@ -510,14 +485,8 @@ function CarteAttente({ attente }: { attente: CeQuiVousAttend }) {
           </div>
         </div>
         <Link
-          to="/semaine"
-          search={{
-            trajet: t.id,
-            // Ouvre la semaine du trajet, pas la semaine en cours.
-            jour: new Date(t.scheduled_at).toLocaleDateString('sv-SE', {
-              timeZone: 'Europe/Brussels',
-            }),
-          }}
+          to="/trouver"
+          search={{ trajet: t.id }}
           className="mt-4 block btn-lagoon px-4 py-3 text-center text-base font-semibold"
         >
           Trouver quelqu’un
@@ -532,50 +501,5 @@ function CarteAttente({ attente }: { attente: CeQuiVousAttend }) {
         Vos prochains trajets sont organisés.
       </p>
     </CarteVedette>
-  )
-}
-
-function Tuile({
-  to,
-  titre,
-  sousTitre,
-  icone,
-  principale = false,
-  pastille = 0,
-}: {
-  to: '/semaine' | '/hubs' | '/foyer'
-  titre: string
-  sousTitre: string
-  icone: React.ReactNode
-  principale?: boolean
-  pastille?: number
-}) {
-  return (
-    <Link
-      to={to}
-      className={`relative flex min-h-36 flex-col justify-between gap-3 rounded-3xl px-4 py-4 no-underline ${
-        principale ? 'btn-lagoon' : 'btn-ghost'
-      }`}
-    >
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/90">
-        {icone}
-      </span>
-      <span>
-        <span className="block text-base font-bold leading-tight">{titre}</span>
-        <span
-          className={`mt-0.5 block text-xs ${principale ? 'opacity-90' : 'text-gray-600'}`}
-        >
-          {sousTitre}
-        </span>
-      </span>
-      {pastille > 0 && (
-        <span
-          aria-hidden
-          className="absolute right-3 top-3 min-w-6 rounded-full bg-red-600 px-2 text-center text-xs font-bold leading-6 text-white"
-        >
-          {pastille > 9 ? '9+' : pastille}
-        </span>
-      )}
-    </Link>
   )
 }

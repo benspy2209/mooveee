@@ -16,6 +16,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RejoindreRouteImport } from './routes/rejoindre'
 import { Route as AuthedAccueilRouteImport } from './routes/_authed/accueil'
 import { Route as AuthedActivitesRouteImport } from './routes/_authed/activites'
+import { Route as AuthedAiderRouteImport } from './routes/_authed/aider'
 import { Route as AuthedAssuranceRouteImport } from './routes/_authed/assurance'
 import { Route as AuthedBienvenueRouteImport } from './routes/_authed/bienvenue'
 import { Route as AuthedDecouvrirRouteImport } from './routes/_authed/decouvrir'
@@ -28,6 +29,7 @@ import { Route as AuthedNotificationsRouteImport } from './routes/_authed/notifi
 import { Route as AuthedQuiVoitQuoiRouteImport } from './routes/_authed/qui-voit-quoi'
 import { Route as AuthedSemaineRouteImport } from './routes/_authed/semaine'
 import { Route as AuthedSignalerRouteImport } from './routes/_authed/signaler'
+import { Route as AuthedTrouverRouteImport } from './routes/_authed/trouver'
 import { Route as AuthedDemandeIdRouteImport } from './routes/_authed/demande.$id'
 import { Route as AuthedTrajetIdRouteImport } from './routes/_authed/trajet.$id'
 
@@ -63,6 +65,11 @@ const AuthedAccueilRoute = AuthedAccueilRouteImport.update({
 const AuthedActivitesRoute = AuthedActivitesRouteImport.update({
   id: '/activites',
   path: '/activites',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedAiderRoute = AuthedAiderRouteImport.update({
+  id: '/aider',
+  path: '/aider',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedAssuranceRoute = AuthedAssuranceRouteImport.update({
@@ -125,6 +132,11 @@ const AuthedSignalerRoute = AuthedSignalerRouteImport.update({
   path: '/signaler',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedTrouverRoute = AuthedTrouverRouteImport.update({
+  id: '/trouver',
+  path: '/trouver',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedDemandeIdRoute = AuthedDemandeIdRouteImport.update({
   id: '/demande/$id',
   path: '/demande/$id',
@@ -143,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/rejoindre': typeof RejoindreRoute
   '/accueil': typeof AuthedAccueilRoute
   '/activites': typeof AuthedActivitesRoute
+  '/aider': typeof AuthedAiderRoute
   '/assurance': typeof AuthedAssuranceRoute
   '/bienvenue': typeof AuthedBienvenueRoute
   '/decouvrir': typeof AuthedDecouvrirRoute
@@ -155,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/qui-voit-quoi': typeof AuthedQuiVoitQuoiRoute
   '/semaine': typeof AuthedSemaineRoute
   '/signaler': typeof AuthedSignalerRoute
+  '/trouver': typeof AuthedTrouverRoute
   '/demande/$id': typeof AuthedDemandeIdRoute
   '/trajet/$id': typeof AuthedTrajetIdRoute
 }
@@ -165,6 +179,7 @@ export interface FileRoutesByTo {
   '/rejoindre': typeof RejoindreRoute
   '/accueil': typeof AuthedAccueilRoute
   '/activites': typeof AuthedActivitesRoute
+  '/aider': typeof AuthedAiderRoute
   '/assurance': typeof AuthedAssuranceRoute
   '/bienvenue': typeof AuthedBienvenueRoute
   '/decouvrir': typeof AuthedDecouvrirRoute
@@ -177,6 +192,7 @@ export interface FileRoutesByTo {
   '/qui-voit-quoi': typeof AuthedQuiVoitQuoiRoute
   '/semaine': typeof AuthedSemaineRoute
   '/signaler': typeof AuthedSignalerRoute
+  '/trouver': typeof AuthedTrouverRoute
   '/demande/$id': typeof AuthedDemandeIdRoute
   '/trajet/$id': typeof AuthedTrajetIdRoute
 }
@@ -189,6 +205,7 @@ export interface FileRoutesById {
   '/rejoindre': typeof RejoindreRoute
   '/_authed/accueil': typeof AuthedAccueilRoute
   '/_authed/activites': typeof AuthedActivitesRoute
+  '/_authed/aider': typeof AuthedAiderRoute
   '/_authed/assurance': typeof AuthedAssuranceRoute
   '/_authed/bienvenue': typeof AuthedBienvenueRoute
   '/_authed/decouvrir': typeof AuthedDecouvrirRoute
@@ -201,6 +218,7 @@ export interface FileRoutesById {
   '/_authed/qui-voit-quoi': typeof AuthedQuiVoitQuoiRoute
   '/_authed/semaine': typeof AuthedSemaineRoute
   '/_authed/signaler': typeof AuthedSignalerRoute
+  '/_authed/trouver': typeof AuthedTrouverRoute
   '/_authed/demande/$id': typeof AuthedDemandeIdRoute
   '/_authed/trajet/$id': typeof AuthedTrajetIdRoute
 }
@@ -213,6 +231,7 @@ export interface FileRouteTypes {
     | '/rejoindre'
     | '/accueil'
     | '/activites'
+    | '/aider'
     | '/assurance'
     | '/bienvenue'
     | '/decouvrir'
@@ -225,6 +244,7 @@ export interface FileRouteTypes {
     | '/qui-voit-quoi'
     | '/semaine'
     | '/signaler'
+    | '/trouver'
     | '/demande/$id'
     | '/trajet/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -235,6 +255,7 @@ export interface FileRouteTypes {
     | '/rejoindre'
     | '/accueil'
     | '/activites'
+    | '/aider'
     | '/assurance'
     | '/bienvenue'
     | '/decouvrir'
@@ -247,6 +268,7 @@ export interface FileRouteTypes {
     | '/qui-voit-quoi'
     | '/semaine'
     | '/signaler'
+    | '/trouver'
     | '/demande/$id'
     | '/trajet/$id'
   id:
@@ -258,6 +280,7 @@ export interface FileRouteTypes {
     | '/rejoindre'
     | '/_authed/accueil'
     | '/_authed/activites'
+    | '/_authed/aider'
     | '/_authed/assurance'
     | '/_authed/bienvenue'
     | '/_authed/decouvrir'
@@ -270,6 +293,7 @@ export interface FileRouteTypes {
     | '/_authed/qui-voit-quoi'
     | '/_authed/semaine'
     | '/_authed/signaler'
+    | '/_authed/trouver'
     | '/_authed/demande/$id'
     | '/_authed/trajet/$id'
   fileRoutesById: FileRoutesById
@@ -331,6 +355,13 @@ declare module '@tanstack/react-router' {
       path: '/activites'
       fullPath: '/activites'
       preLoaderRoute: typeof AuthedActivitesRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/aider': {
+      id: '/_authed/aider'
+      path: '/aider'
+      fullPath: '/aider'
+      preLoaderRoute: typeof AuthedAiderRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/assurance': {
@@ -417,6 +448,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedSignalerRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/trouver': {
+      id: '/_authed/trouver'
+      path: '/trouver'
+      fullPath: '/trouver'
+      preLoaderRoute: typeof AuthedTrouverRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/demande/$id': {
       id: '/_authed/demande/$id'
       path: '/demande/$id'
@@ -437,6 +475,7 @@ declare module '@tanstack/react-router' {
 interface AuthedRouteChildren {
   AuthedAccueilRoute: typeof AuthedAccueilRoute
   AuthedActivitesRoute: typeof AuthedActivitesRoute
+  AuthedAiderRoute: typeof AuthedAiderRoute
   AuthedAssuranceRoute: typeof AuthedAssuranceRoute
   AuthedBienvenueRoute: typeof AuthedBienvenueRoute
   AuthedDecouvrirRoute: typeof AuthedDecouvrirRoute
@@ -449,6 +488,7 @@ interface AuthedRouteChildren {
   AuthedQuiVoitQuoiRoute: typeof AuthedQuiVoitQuoiRoute
   AuthedSemaineRoute: typeof AuthedSemaineRoute
   AuthedSignalerRoute: typeof AuthedSignalerRoute
+  AuthedTrouverRoute: typeof AuthedTrouverRoute
   AuthedDemandeIdRoute: typeof AuthedDemandeIdRoute
   AuthedTrajetIdRoute: typeof AuthedTrajetIdRoute
 }
@@ -456,6 +496,7 @@ interface AuthedRouteChildren {
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAccueilRoute: AuthedAccueilRoute,
   AuthedActivitesRoute: AuthedActivitesRoute,
+  AuthedAiderRoute: AuthedAiderRoute,
   AuthedAssuranceRoute: AuthedAssuranceRoute,
   AuthedBienvenueRoute: AuthedBienvenueRoute,
   AuthedDecouvrirRoute: AuthedDecouvrirRoute,
@@ -468,6 +509,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedQuiVoitQuoiRoute: AuthedQuiVoitQuoiRoute,
   AuthedSemaineRoute: AuthedSemaineRoute,
   AuthedSignalerRoute: AuthedSignalerRoute,
+  AuthedTrouverRoute: AuthedTrouverRoute,
   AuthedDemandeIdRoute: AuthedDemandeIdRoute,
   AuthedTrajetIdRoute: AuthedTrajetIdRoute,
 }

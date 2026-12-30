@@ -6,6 +6,7 @@ import {
   LIBELLE_EVENEMENT,
   LIBELLE_GARDE,
   enregistrerFiche,
+  etapesDuJour,
   libelleAccueil,
   libelleBoutonDepot,
   lieuxAffiches,
@@ -104,6 +105,8 @@ function FicheTrajetPage() {
   const [marge, setMarge] = useState<number | null>(null)
   // Planche 91 : noter un appel tenté, résultat en liste fermée (0039).
   const [appelOuvert, setAppelOuvert] = useState(false)
+  // Parcours simplifié du 29/12 : les imprévus derrière « Un problème ? ».
+  const [problemeOuvert, setProblemeOuvert] = useState(false)
 
   const charger = useCallback(async () => {
     const { data, error } = await supabase.rpc('trip_day_sheet', {
@@ -148,7 +151,7 @@ function FicheTrajetPage() {
   }, [charger])
 
   // Document unique (C), décision de Stéphane du 24/12 : rien ne se
-  // déclare avant le jour du trajet (boutons grisés, la base refuse aussi,
+  // déclare avant le jour du trajet (boutons masqués, la base refuse aussi,
   // 0046), et une arrivée ou une prise en charge plus de 15 min avant
   // l'heure demande une confirmation.
   const [aConfirmer, setAConfirmer] = useState<{
@@ -230,6 +233,19 @@ function FicheTrajetPage() {
     .reverse()
     .find((e) => e.kind === 'retard' && e.active)
 
+  const etapes = etapesDuJour(fiche)
+  const arriveDeclaree = fiche.events.some(
+    (e) => e.kind === 'arrive_rdv' && e.active,
+  )
+  const itineraire = lienItineraire(
+    fiche.meeting_point,
+    fiche.meeting_point_lat,
+    fiche.meeting_point_lng,
+  )
+  const contacts = fiche.contacts ?? []
+  const nomContact = (c: (typeof contacts)[number]) =>
+    c.first_name ?? (c.role === 'conducteur' ? 'le conducteur' : 'le parent')
+
   const Direction = fiche.direction === 'aller' ? 'Aller' : 'Retour'
   const classeAction = 'btn-lagoon px-4 py-2 text-sm font-semibold'
 
@@ -299,6 +315,8 @@ function FicheTrajetPage() {
             de fiche pour être trouvé (retour client du 29/12). */}
         <ProposerTourDeRole tripId={id} />
 
+        {/* Parcours simplifié du 29/12, point 3 : avant le jour, seulement
+            qui, où, quand. Le jour même, un grand bouton et « Un problème ? ». */}
         <LigneCarte
           icone={UserRound}
           teinte="menthe"
@@ -315,42 +333,31 @@ function FicheTrajetPage() {
         {/* Supplément du 29/12, point 2 : la fiche réunit le point de
             rendez-vous (Itinéraire) et le contact (Appeler), visibles
             seulement par les familles du trajet confirmé. */}
-        {(() => {
-          const itineraire = lienItineraire(
-            fiche.meeting_point,
-            fiche.meeting_point_lat,
-            fiche.meeting_point_lng,
-          )
-          const contacts = fiche.contacts ?? []
-          if (!itineraire && contacts.length === 0) return null
-          return (
-            <div className="flex flex-wrap gap-2">
-              {itineraire && (
-                <a
-                  href={itineraire}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-ghost inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold no-underline"
-                >
-                  <MapPin aria-hidden className="h-4 w-4" />
-                  Itinéraire
-                </a>
-              )}
-              {contacts.map((c) => (
-                <a
-                  key={c.phone}
-                  href={lienTelephone(c.phone)}
-                  className="btn-lagoon inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold no-underline"
-                >
-                  <PhoneCall aria-hidden className="h-4 w-4" />
-                  Appeler{' '}
-                  {c.first_name ??
-                    (c.role === 'conducteur' ? 'le conducteur' : 'le parent')}
-                </a>
-              ))}
-            </div>
-          )
-        })()}
+        {(itineraire || contacts.length > 0) && (
+          <div className="flex flex-wrap gap-2">
+            {itineraire && (
+              <a
+                href={itineraire}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold no-underline"
+              >
+                <MapPin aria-hidden className="h-4 w-4" />
+                Itinéraire
+              </a>
+            )}
+            {contacts.map((c) => (
+              <a
+                key={c.phone}
+                href={lienTelephone(c.phone)}
+                className="btn-lagoon inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold no-underline"
+              >
+                <PhoneCall aria-hidden className="h-4 w-4" />
+                Appeler {nomContact(c)}
+              </a>
+            ))}
+          </div>
+        )}
         {fiche.covered_by_trip_id && (
           <Link
             to="/trajet/$id"
@@ -368,19 +375,6 @@ function FicheTrajetPage() {
             carte={fiche.driver_card}
           />
         )}
-        <LienAssurance />
-
-        {/* Lot 6 (étape 2) : désistement et suivi du remplaçant. */}
-        <SuivreEnDirect tripId={id} />
-        <SuiviRemplacement
-          key={`suivi-${fiche.driver_first_name ?? ''}`}
-          tripId={id}
-        />
-        {fiche.i_am_driver &&
-          fiche.status !== 'annule' &&
-          new Date(fiche.scheduled_at).getTime() > Date.now() - 3600_000 && (
-            <BoutonJeNePeuxPlus tripId={id} onFait={() => void charger()} />
-          )}
 
         {fiche.agreements.length > 0 && (
           <section className="space-y-3">
@@ -451,339 +445,372 @@ function FicheTrajetPage() {
           </section>
         )}
 
-        {actif && avantLeJour && (
-          <p className="rounded-2xl bg-[var(--carte)] p-4 text-sm text-gray-700">
-            Ce trajet a lieu le {dateLongue(fiche.scheduled_at)}. L’arrivée au
-            rendez-vous, la prise en charge et la remise se déclarent le jour
-            même.
-          </p>
-        )}
-
-        {aConfirmer && (
-          <div
-            role="alertdialog"
-            aria-label="Confirmer la déclaration"
-            className="space-y-3 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900"
-          >
-            <p>
-              Le trajet est prévu à {heure(fiche.scheduled_at)}, il est{' '}
-              {heure(new Date().toISOString())}. Vous déclarez plus de 15
-              minutes avant l’heure : est-ce bien le cas ?
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={envoi}
-                onClick={() => {
-                  const a = aConfirmer
-                  setAConfirmer(null)
-                  void declarer(a.kind, a.childId)
-                }}
-                className={classeAction}
-              >
-                Oui, confirmer
-              </button>
-              <button
-                type="button"
-                onClick={() => setAConfirmer(null)}
-                className="btn-ghost px-4 py-2 text-sm"
-              >
-                Annuler
-              </button>
-            </div>
-          </div>
-        )}
-
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[var(--forest)]">
-            Enfants à bord
-          </h2>
+          <h2 className="text-lg font-bold text-[var(--forest)]">Enfants</h2>
           {enfantsAffiches.length === 0 && (
             <p className="text-sm text-gray-500">
               Aucun de vos enfants sur ce trajet.
             </p>
           )}
           {enfantsAffiches.map((c) => (
-            <div key={c.child_id} className="space-y-3">
-              <LigneCarte
-                initiale={(c.first_name ?? 'U').slice(0, 1).toUpperCase()}
-                teinte="peche"
-                titre={`${c.first_name ?? 'Un enfant'}${c.booster ? ' · rehausseur' : ''}`}
-                sousTitre={
+            <LigneCarte
+              key={c.child_id}
+              initiale={(c.first_name ?? 'U').slice(0, 1).toUpperCase()}
+              teinte="peche"
+              titre={`${c.first_name ?? 'Un enfant'}${c.booster ? ' · rehausseur' : ''}`}
+              sousTitre={
+                avantLeJour ? null : (
                   <>
                     Responsable maintenant :{' '}
                     <strong>{LIBELLE_GARDE[c.custody]}</strong>
                   </>
-                }
-                actif={c.custody === 'conducteur'}
-                statut={c.custody === 'conducteur' ? 'info' : undefined}
-                libelleStatut="avec le conducteur"
-              />
-              {/* L'enfant du foyer conducteur reste avec son propre parent :
-                  pas de transfert à déclarer, seulement l'arrivée. */}
-              {actif && (
-                <div className="flex flex-wrap gap-2 px-1">
-                  {c.custody === 'famille' &&
-                    !(c.mine && fiche.driver_household) &&
-                    (fiche.i_am_driver || c.mine) && (
-                      <button
-                        type="button"
-                        disabled={bloque}
-                        onClick={() => demander('prise_en_charge', c.child_id)}
-                        className={classeAction}
-                      >
-                        {fiche.i_am_driver
-                          ? 'J’ai pris l’enfant en charge'
-                          : 'J’ai confié l’enfant au conducteur'}
-                      </button>
-                    )}
-                  {c.custody === 'conducteur' && fiche.i_am_driver && (
-                    <button
-                      type="button"
-                      disabled={bloque}
-                      onClick={() => demander('remise_declaree', c.child_id)}
-                      className={classeAction}
-                    >
-                      <PictoDepot className="mr-2 inline h-7 w-7 align-middle" />
-                      {libelleBoutonDepot(
-                        fiche.agreements.find((a) => a.child_id === c.child_id),
-                      )}
-                    </button>
-                  )}
-                  {c.custody === 'conducteur' &&
-                    c.mine &&
-                    !fiche.driver_household && (
-                      <button
-                        type="button"
-                        disabled={bloque}
-                        onClick={() => demander('remise_confirmee', c.child_id)}
-                        className={classeAction}
-                      >
-                        J’ai bien reçu l’enfant
-                      </button>
-                    )}
-                  {c.custody !== 'conducteur' && fiche.driver_household && (
-                    <button
-                      type="button"
-                      disabled={bloque}
-                      onClick={() => demander('arrivee_finale', c.child_id)}
-                      className="btn-ghost px-4 py-2 text-sm"
-                    >
-                      Arrivé à destination
-                    </button>
-                  )}
-                </div>
-              )}
-              {c.custody === 'conducteur' && (
-                <p className="px-1 text-xs text-gray-500">
-                  Un seul geste suffit : le conducteur déclare le dépôt, ou la
-                  famille confirme avoir reçu l’enfant. La famille est prévenue
-                  aussitôt.
-                </p>
-              )}
-            </div>
+                )
+              }
+              actif={c.custody === 'conducteur'}
+              statut={c.custody === 'conducteur' ? 'info' : undefined}
+              libelleStatut="avec le conducteur"
+            />
           ))}
         </section>
 
-        {actif && (
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[var(--forest)]">
-              Pendant le trajet
-            </h2>
-            {/* Tests du 25/12 : chaque geste n'apparaît qu'à qui il
-                concerne. Le conducteur arrive, prévient d'un retard,
-                signale une absence. */}
-            {fiche.i_am_driver && (
-              <LigneBouton
-                icone={MapPin}
-                teinte="menthe"
-                titre="Je suis au rendez-vous"
-                disabled={bloque}
-                onClick={() => demander('arrive_rdv', null)}
-              />
-            )}
-            {fiche.driver_household && (
-              <LigneBouton
-                icone={Clock3}
-                teinte="soleil"
-                titre="Annoncer un retard"
-                disabled={avantLeJour}
-                onClick={() => setSaisie({ kind: 'retard' })}
-              />
-            )}
-            {fiche.driver_household && (
-              <LigneBouton
-                icone={UserX}
-                teinte="creme"
-                titre="Quelqu’un est absent"
-                disabled={avantLeJour}
-                onClick={() => {
-                  setTexte('')
-                  setSaisie({ kind: 'absence' })
-                }}
-              />
-            )}
-            <LigneBouton
-              icone={PhoneCall}
-              teinte="menthe"
-              titre="J’ai tenté d’appeler"
-              onClick={() => setAppelOuvert(!appelOuvert)}
-              droite={
-                <ChevronDown
-                  aria-hidden
-                  className={`h-5 w-5 ${appelOuvert ? 'rotate-180' : ''}`}
-                />
-              }
-            />
-            {appelOuvert && (
-              <div
-                role="group"
-                aria-label="Résultat de l’appel"
-                className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4"
-              >
-                <p className="text-sm text-gray-700">
-                  Résultat de l’appel (noté au journal, les autres adultes du
-                  trajet sont prévenus) :
-                </p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {RESULTATS_APPEL.map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      disabled={envoi}
-                      onClick={() => void noterAppel(r)}
-                      className="btn-ghost px-3 py-1.5 text-sm"
-                    >
-                      {r}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-            <LigneBouton
-              icone={TriangleAlert}
-              teinte="blanc"
-              titre="Incident"
-              statut="alerte"
-              libelleStatut="à signaler"
-              onClick={() => setSaisie({ kind: 'incident' })}
-            />
-            <p className="px-1 text-xs text-gray-500">
-              Une absence ne change jamais l’adulte responsable : on attend, on
-              appelle, on contacte l’adulte de secours. Si l’enfant est déjà à
-              bord, le trajet ne peut pas être annulé ; convenez d’un lieu sûr.
-              Urgence :{' '}
-              <a href="tel:112" className="underline">
-                112
-              </a>
-              .
-            </p>
+        {actif && avantLeJour && (
+          <p className="rounded-2xl bg-[var(--carte)] p-4 text-sm text-gray-700">
+            Ce trajet a lieu le {dateLongue(fiche.scheduled_at)}. Le jour même,
+            un seul bouton vous guidera : à bord, puis remis.
+          </p>
+        )}
 
-            {saisie && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  void declarer(saisie.kind, null, {
-                    note: texte,
-                    // Heure saisie = heure bruxelloise, le jour du trajet.
-                    eta:
-                      saisie.kind === 'retard' && eta
-                        ? fromBrusselsWallClock({
-                            ...toBrusselsWallClock(
-                              new Date(fiche.scheduled_at),
-                            ),
-                            hh: Number(eta.split(':')[0]),
-                            mm: Number(eta.split(':')[1]),
-                          }).toISOString()
-                        : undefined,
-                    corrects: saisie.corrects,
-                  })
-                }}
-                className="space-y-3 rounded-2xl border-[1.5px] border-[var(--turquoise)] bg-[var(--carte)] p-4"
+        {actif && !avantLeJour && (
+          <section aria-label="Étape du trajet" className="space-y-3">
+            {aConfirmer && (
+              <div
+                role="alertdialog"
+                aria-label="Confirmer la déclaration"
+                className="space-y-3 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900"
               >
-                <p className="text-sm font-bold text-[var(--forest)]">
-                  {saisie.kind === 'retard'
-                    ? 'Annoncer un retard'
-                    : saisie.kind === 'absence'
-                      ? 'Signaler une absence'
-                      : saisie.kind === 'incident'
-                        ? 'Signaler un incident'
-                        : 'Corriger le journal'}
+                <p>
+                  Le trajet est prévu à {heure(fiche.scheduled_at)}, il est{' '}
+                  {heure(new Date().toISOString())}. Vous déclarez plus de 15
+                  minutes avant l’heure : est-ce bien le cas ?
                 </p>
-                {saisie.kind === 'retard' && (
-                  <label className="block text-sm text-gray-700">
-                    Nouvelle heure estimée
-                    <input
-                      type="time"
-                      required
-                      value={eta}
-                      onChange={(e) => setEta(e.target.value)}
-                      className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
-                    />
-                    <LectureDuRetard
-                      direction={fiche.direction}
-                      prevu={fiche.scheduled_at}
-                      eta={eta}
-                      marge={marge}
-                    />
-                  </label>
-                )}
-                {saisie.kind === 'absence' ? (
-                  // Motif fermé (dossier RGPD, planche 60) : un texte libre
-                  // invite à écrire « malade », donnée de santé.
-                  <label className="block text-sm text-gray-700">
-                    Motif
-                    <select
-                      required
-                      value={texte}
-                      onChange={(e) => setTexte(e.target.value)}
-                      className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
-                    >
-                      <option value="">Choisir…</option>
-                      {MOTIFS_ABSENCE.map((m) => (
-                        <option key={m} value={m}>
-                          {m}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ) : (
-                  <label className="block text-sm text-gray-700">
-                    {saisie.kind === 'retard'
-                      ? 'Précision (facultatif)'
-                      : 'Ce qui se passe'}
-                    <input
-                      required={saisie.kind !== 'retard'}
-                      value={texte}
-                      maxLength={500}
-                      onChange={(e) => setTexte(e.target.value)}
-                      className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
-                    />
-                    <span className="mt-1 block text-xs text-gray-500">
-                      Pas d’information médicale ni de diagnostic : décrivez
-                      seulement ce qui se passe pour le trajet.
-                    </span>
-                  </label>
-                )}
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => setSaisie(null)}
-                    className="w-full btn-ghost px-3 py-2 text-sm"
+                    disabled={envoi}
+                    onClick={() => {
+                      const a = aConfirmer
+                      setAConfirmer(null)
+                      void declarer(a.kind, a.childId)
+                    }}
+                    className={classeAction}
+                  >
+                    Oui, confirmer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAConfirmer(null)}
+                    className="btn-ghost px-4 py-2 text-sm"
                   >
                     Annuler
                   </button>
-                  <button
-                    type="submit"
-                    disabled={envoi}
-                    className="w-full btn-lagoon px-3 py-2 text-sm font-semibold"
-                  >
-                    Envoyer
-                  </button>
                 </div>
-              </form>
+              </div>
+            )}
+            {fiche.i_am_driver &&
+              !arriveDeclaree &&
+              etapes.some((e) => e.kind === 'prise_en_charge') && (
+                <button
+                  type="button"
+                  disabled={bloque}
+                  onClick={() => demander('arrive_rdv', null)}
+                  className="btn-ghost inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold"
+                >
+                  <MapPin aria-hidden className="h-4 w-4" />
+                  Je suis au rendez-vous
+                </button>
+              )}
+            {etapes.map((e) => {
+              const depot =
+                e.kind === 'remise_declaree'
+                  ? libelleBoutonDepot(
+                      fiche.agreements.find((a) => a.child_id === e.childId),
+                    )
+                  : null
+              return (
+                <button
+                  key={`${e.childId}-${e.kind}`}
+                  type="button"
+                  disabled={bloque}
+                  onClick={() => demander(e.kind, e.childId)}
+                  className="btn-lagoon block w-full px-5 py-5 text-center text-xl font-bold"
+                >
+                  {e.kind === 'remise_declaree' && (
+                    <PictoDepot className="mr-2 inline h-8 w-8 align-middle" />
+                  )}
+                  {e.libelle}
+                  {depot && depot !== 'Enfant déposé' && (
+                    <span className="mt-1 block text-sm font-normal">
+                      {depot}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+            {etapes.length > 0 && (
+              <p className="px-1 text-xs text-gray-500">
+                Un seul geste suffit. Les autres adultes du trajet sont prévenus
+                aussitôt.
+              </p>
             )}
           </section>
+        )}
+
+        <SuiviRemplacement
+          key={`suivi-${fiche.driver_first_name ?? ''}`}
+          tripId={id}
+        />
+
+        {actif && (
+          <section className="space-y-3">
+            <button
+              type="button"
+              aria-expanded={problemeOuvert}
+              onClick={() => setProblemeOuvert(!problemeOuvert)}
+              className="flex w-full items-center justify-center gap-2 btn-ghost px-4 py-3 text-base font-semibold"
+            >
+              Un problème ?
+              <ChevronDown
+                aria-hidden
+                className={`h-5 w-5 ${problemeOuvert ? 'rotate-180' : ''}`}
+              />
+            </button>
+            {problemeOuvert && (
+              <div className="space-y-3">
+                {/* Tests du 25/12 : chaque geste n'apparaît qu'à qui il
+                    concerne, et seulement le jour du trajet. */}
+                {!avantLeJour && fiche.driver_household && (
+                  <LigneBouton
+                    icone={Clock3}
+                    teinte="soleil"
+                    titre="J’ai du retard"
+                    onClick={() => setSaisie({ kind: 'retard' })}
+                  />
+                )}
+                {!avantLeJour && fiche.driver_household && (
+                  <LigneBouton
+                    icone={UserX}
+                    teinte="creme"
+                    titre="L’enfant n’est pas là"
+                    onClick={() => {
+                      setTexte('')
+                      setSaisie({ kind: 'absence' })
+                    }}
+                  />
+                )}
+                {fiche.i_am_driver &&
+                  new Date(fiche.scheduled_at).getTime() >
+                    Date.now() - 3600_000 && (
+                    <BoutonJeNePeuxPlus
+                      tripId={id}
+                      libelle="Je ne peux plus conduire"
+                      onFait={() => void charger()}
+                    />
+                  )}
+                {!avantLeJour && (
+                  <LigneBouton
+                    icone={TriangleAlert}
+                    teinte="blanc"
+                    titre="Incident"
+                    statut="alerte"
+                    libelleStatut="à signaler"
+                    onClick={() => setSaisie({ kind: 'incident' })}
+                  />
+                )}
+                {!avantLeJour && (
+                  <LigneBouton
+                    icone={PhoneCall}
+                    teinte="menthe"
+                    titre="J’ai tenté d’appeler"
+                    onClick={() => setAppelOuvert(!appelOuvert)}
+                    droite={
+                      <ChevronDown
+                        aria-hidden
+                        className={`h-5 w-5 ${appelOuvert ? 'rotate-180' : ''}`}
+                      />
+                    }
+                  />
+                )}
+                {!avantLeJour && appelOuvert && (
+                  <div
+                    role="group"
+                    aria-label="Résultat de l’appel"
+                    className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4"
+                  >
+                    <p className="text-sm text-gray-700">
+                      Résultat de l’appel (noté au journal, les autres adultes
+                      du trajet sont prévenus) :
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {RESULTATS_APPEL.map((r) => (
+                        <button
+                          key={r}
+                          type="button"
+                          disabled={envoi}
+                          onClick={() => void noterAppel(r)}
+                          className="btn-ghost px-3 py-1.5 text-sm"
+                        >
+                          {r}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {contacts.map((c) => (
+                  <a
+                    key={c.phone}
+                    href={lienTelephone(c.phone)}
+                    className="flex w-full items-center justify-center gap-2 btn-lagoon px-4 py-3 text-base font-semibold no-underline"
+                  >
+                    <PhoneCall aria-hidden className="h-5 w-5" />
+                    Appeler {nomContact(c)}
+                  </a>
+                ))}
+                <a
+                  href="tel:112"
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl border-[1.5px] border-red-300 bg-red-50 px-4 py-3 text-base font-bold text-red-800 no-underline"
+                >
+                  <ShieldAlert aria-hidden className="h-5 w-5" />
+                  Danger : 112
+                </a>
+                {!avantLeJour && (
+                  <p className="px-1 text-xs text-gray-500">
+                    Une absence ne change jamais l’adulte responsable : on
+                    attend, on appelle, on contacte l’adulte de secours. Si
+                    l’enfant est déjà à bord, le trajet ne peut pas être annulé
+                    ; convenez d’un lieu sûr.
+                  </p>
+                )}
+                <Link
+                  to="/signaler"
+                  search={{ trajet: fiche.id }}
+                  className="flex w-full items-center gap-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5 text-left no-underline hover:border-[var(--turquoise)]"
+                >
+                  <Pastille icone={ShieldAlert} teinte="peche" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold leading-snug text-[var(--forest)]">
+                      Signaler un problème sur ce trajet
+                    </span>
+                    <span className="mt-0.5 block text-sm text-gray-600">
+                      Confidentiel, lu par une personne de l’équipe
+                    </span>
+                  </span>
+                </Link>
+              </div>
+            )}
+          </section>
+        )}
+
+        {actif && saisie && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              void declarer(saisie.kind, null, {
+                note: texte,
+                // Heure saisie = heure bruxelloise, le jour du trajet.
+                eta:
+                  saisie.kind === 'retard' && eta
+                    ? fromBrusselsWallClock({
+                        ...toBrusselsWallClock(new Date(fiche.scheduled_at)),
+                        hh: Number(eta.split(':')[0]),
+                        mm: Number(eta.split(':')[1]),
+                      }).toISOString()
+                    : undefined,
+                corrects: saisie.corrects,
+              })
+            }}
+            className="space-y-3 rounded-2xl border-[1.5px] border-[var(--turquoise)] bg-[var(--carte)] p-4"
+          >
+            <p className="text-sm font-bold text-[var(--forest)]">
+              {saisie.kind === 'retard'
+                ? 'Annoncer un retard'
+                : saisie.kind === 'absence'
+                  ? 'Signaler une absence'
+                  : saisie.kind === 'incident'
+                    ? 'Signaler un incident'
+                    : 'Corriger le journal'}
+            </p>
+            {saisie.kind === 'retard' && (
+              <label className="block text-sm text-gray-700">
+                Nouvelle heure estimée
+                <input
+                  type="time"
+                  required
+                  value={eta}
+                  onChange={(e) => setEta(e.target.value)}
+                  className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+                />
+                <LectureDuRetard
+                  direction={fiche.direction}
+                  prevu={fiche.scheduled_at}
+                  eta={eta}
+                  marge={marge}
+                />
+              </label>
+            )}
+            {saisie.kind === 'absence' ? (
+              // Motif fermé (dossier RGPD, planche 60) : un texte libre
+              // invite à écrire « malade », donnée de santé.
+              <label className="block text-sm text-gray-700">
+                Motif
+                <select
+                  required
+                  value={texte}
+                  onChange={(e) => setTexte(e.target.value)}
+                  className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+                >
+                  <option value="">Choisir…</option>
+                  {MOTIFS_ABSENCE.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <label className="block text-sm text-gray-700">
+                {saisie.kind === 'retard'
+                  ? 'Précision (facultatif)'
+                  : 'Ce qui se passe'}
+                <input
+                  required={saisie.kind !== 'retard'}
+                  value={texte}
+                  maxLength={500}
+                  onChange={(e) => setTexte(e.target.value)}
+                  className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+                />
+                <span className="mt-1 block text-xs text-gray-500">
+                  Pas d’information médicale ni de diagnostic : décrivez
+                  seulement ce qui se passe pour le trajet.
+                </span>
+              </label>
+            )}
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setSaisie(null)}
+                className="w-full btn-ghost px-3 py-2 text-sm"
+              >
+                Annuler
+              </button>
+              <button
+                type="submit"
+                disabled={envoi}
+                className="w-full btn-lagoon px-3 py-2 text-sm font-semibold"
+              >
+                Envoyer
+              </button>
+            </div>
+          </form>
         )}
 
         {erreurAction && (
@@ -792,31 +819,22 @@ function FicheTrajetPage() {
           </p>
         )}
 
-        <Chronologie
-          evenements={fiche.events}
-          nomEnfant={nomEnfant}
-          actif={actif}
-          onCorriger={(e) => {
-            setSaisie({ kind: 'correction', corrects: e.id })
-            setTexte('')
-          }}
-        />
+        {/* Suivi en direct et assurance restent, plus bas. */}
+        <SuivreEnDirect tripId={id} />
+        <LienAssurance />
 
-        <Link
-          to="/signaler"
-          search={{ trajet: fiche.id }}
-          className="flex w-full items-center gap-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5 text-left no-underline hover:border-[var(--turquoise)]"
-        >
-          <Pastille icone={ShieldAlert} teinte="peche" />
-          <span className="min-w-0 flex-1">
-            <span className="block font-bold leading-snug text-[var(--forest)]">
-              Signaler un problème sur ce trajet
-            </span>
-            <span className="mt-0.5 block text-sm text-gray-600">
-              Confidentiel, lu par une personne de l’équipe
-            </span>
-          </span>
-        </Link>
+        {/* Le journal n'a de sens que le jour même ou après. */}
+        {(!avantLeJour || fiche.events.length > 0) && (
+          <Chronologie
+            evenements={fiche.events}
+            nomEnfant={nomEnfant}
+            actif={actif}
+            onCorriger={(e) => {
+              setSaisie({ kind: 'correction', corrects: e.id })
+              setTexte('')
+            }}
+          />
+        )}
       </div>
     </main>
   )

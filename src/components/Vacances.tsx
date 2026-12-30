@@ -31,18 +31,32 @@ export async function chargerVacances(
 
 /** Vacances du foyer connecté (vide tant que rien n'est chargé). */
 export function useVacancesFoyer(householdId: string | null, cle = '') {
+  return useVacancesFoyerEtat(householdId, cle).periodes
+}
+
+/** Même chose, avec `pret` : faux tant que les vacances du foyer ne sont
+ * pas chargées (parcours simplifié du 29/12 : le calendrier attend avant
+ * d'afficher les couleurs d'état). Un échec de chargement compte comme
+ * chargé, pour ne jamais bloquer le calendrier. */
+export function useVacancesFoyerEtat(householdId: string | null, cle = '') {
   const [periodes, setPeriodes] = useState<Array<PeriodeVacances>>([])
+  const [charge, setCharge] = useState<string | null>(null)
+  const cleChargement = `${householdId ?? ''}|${cle}`
   useEffect(() => {
     if (!householdId) return
     let actif = true
-    void chargerVacances(householdId).then((p) => {
-      if (actif) setPeriodes(p)
-    })
+    void chargerVacances(householdId)
+      .catch(() => [] as Array<PeriodeVacances>)
+      .then((p) => {
+        if (!actif) return
+        setPeriodes(p)
+        setCharge(cleChargement)
+      })
     return () => {
       actif = false
     }
-  }, [householdId, cle])
-  return periodes
+  }, [householdId, cle, cleChargement])
+  return { periodes, pret: !householdId || charge === cleChargement }
 }
 
 const FORMAT_JOUR = new Intl.DateTimeFormat('fr-BE', {

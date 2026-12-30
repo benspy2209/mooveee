@@ -42,7 +42,7 @@ import {
   statutTrajet,
 } from '@/lib/parcours'
 import { periodeDe } from '@/lib/vacances'
-import { useVacancesFoyer } from '@/components/Vacances'
+import { useVacancesFoyerEtat } from '@/components/Vacances'
 import {
   BoutonJeConduis,
   CarteReservation,
@@ -774,7 +774,10 @@ function WeekScreen({
   )
   const estAdulteDuFoyer =
     userId !== null && members.some((m) => m.user_id === userId)
-  const vacances = useVacancesFoyer(householdId)
+  // Parcours simplifié du 29/12 : sans les vacances chargées, un trajet
+  // de vacances s'afficherait « À organiser » un instant. On attend.
+  const { periodes: vacances, pret: vacancesPretes } =
+    useVacancesFoyerEtat(householdId)
   const statutDe = (trip: Trip) =>
     statutTrajet({
       annule: trip.status === 'annule',
@@ -791,6 +794,14 @@ function WeekScreen({
         trip.activity_id !== null &&
         periodeDe(trip.scheduled_at, vacances) !== null,
     })
+
+  if (!vacancesPretes) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p className="text-sm text-gray-500">Chargement…</p>
+      </div>
+    )
+  }
 
   return (
     <main className="min-h-screen px-4 py-6">
@@ -1283,24 +1294,27 @@ function zoneInvalide(zone: string | null): string | null {
   return null
 }
 
-function PassageModal({
+export function PassageModal({
   userId,
   householdId,
   myHubs,
+  initial,
   onCreated,
   onClose,
 }: {
   userId: string
   householdId: string
   myHubs: Array<HubOption>
+  // Écran /aider, « Je pars maintenant » : date et heure pré-remplies.
+  initial?: { date: string; time: string }
   onCreated: () => void
   onClose: () => void
 }) {
   const [hubId, setHubId] = useState(myHubs[0].id)
   const [place, setPlace] = useState<PlaceValue>({ placeId: null, label: '' })
   const [direction, setDirection] = useState<TripDirection>('aller')
-  const [date, setDate] = useState('')
-  const [time, setTime] = useState('')
+  const [date, setDate] = useState(initial?.date ?? '')
+  const [time, setTime] = useState(initial?.time ?? '')
   const [seats, setSeats] = useState(1)
   const [zone, setZone] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -1957,7 +1971,7 @@ function DeplacerDate({
 // lu que via hub_trips_view — jamais private_note, prénom d'enfant ou
 // contact). La dépublication ramène le trajet dans le cercle intime.
 // ---------------------------------------------------------------------
-function PublishSection({
+export function PublishSection({
   trip,
   myHubs,
   onPatched,

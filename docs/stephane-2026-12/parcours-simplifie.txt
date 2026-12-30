@@ -1,0 +1,230 @@
+Le parcours le plus simple
+Test de mooveee.app du 29 décembre 2026 · prénoms fictifs dans les dessins
+
+ Constat : l’application est déjà riche et soignée. Le problème n’est pas le manque de
+ fonctions, mais le chemin pour y arriver. Les deux grands boutons de l’accueil ne font pas
+ encore ce qu’ils annoncent.
+ Proposition : deux chemins, un pour chercher, un pour aider. Tout le reste apparaît seulement
+ quand on en a besoin.
+
+
+Ce que j’ai vu dans l’application
+Où                   Ce qui coince                                           Le plus simple
+
+« J’ai besoin d’un Ouvre la liste des cercles. Aucune demande Ouvre les trajets sans conducteur,
+trajet »           n’y est possible.                          puis « Trouver quelqu’un ».
+
+« Je peux            Ouvre le calendrier. Il faut se désigner                Ouvre « Où allez-vous ? ».
+emmener un           conducteur, puis partager.
+enfant »
+
+« Chercher une       Montre seulement les offres déjà publiées.              « Trouver quelqu’un » envoie la
+place »              Sinon, il reste WhatsApp : le parent ne peut            demande.
+                     pas publier son besoin.
+
+Détail d’un trajet   « Chercher une place » et « Demander dans               Un seul bouton. WhatsApp vient en
+                     un groupe WhatsApp » ouvrent le même                    dernier recours.
+                     écran.
+
+Fiche du trajet      Des jours avant, on voit déjà retard, absent,           Avant : qui, où, quand. Le jour même :
+                     incident et journal, en partie grisés.                  un grand bouton et « Un problème ? ».
+
+Ajouter une          Jusqu’à 11 réponses sur un seul écran, et               Enfant, activité, lieu, jour, heures.
+activité             « Ponctuelle » coché d’office.                          « Chaque semaine » d’office. Le reste
+                                                                             sous « Plus d’options ».
+
+Mon foyer            Texte plus grand, contraste et animations               Enfants, adultes et activités d’abord.
+                     passent avant « Inviter un adulte                       L’affichage va dans « Mes réglages ».
+                     responsable ».
+
+Calendrier           À l’ouverture, les trajets de vacances                  Attendre le calendrier scolaire avant
+                     s’affichent « À organiser » un court instant.           d’afficher les couleurs.
+
+Les mots changent aussi : « Maison » ou « Domicile », « à couvrir » ou « à organiser », « chercher
+une place » ou « trouver quelqu’un ». Un seul mot pour chaque chose.
+
+
+Ce que ça change dans les envois précédents
+Sujet                            Maintenant
+
+Accueil                          On garde les deux tuiles actuelles, au lieu des quatre de la maquette.
+                                 « Mes cercles » et « Mon foyer » sont déjà dans la barre du bas.
+
+Limite d’attente                 Toujours 30 min. Si personne d’autre n’est trouvé, l’application peut
+                                 proposer un léger dépassement, à accepter pour cette fois.
+
+
+
+
+                                          Mooveee · Parcours simplifié · 1
+Chemin 1 : je cherche quelqu’un
+Trois touches : « Trouver quelqu’un », « Demander », « Accepter ».
+
+    Mooveee                                                        ← Mooveee
+
+    Bonjour Julie !                                                Trouver quelqu’un
+
+       À organiser                                                   Emma · Tennis
+      Emma · Tennis, aller                                           Lundi 4 janvier · 14 h 09
+      Lundi 4 janvier · départ 14 h 09                               Rendez-vous : Arrêt Chenois
+
+                 Trouver quelqu’un
+                                                                         Aller
+                                                                         Retour aussi
+      J’ai besoin d’un trajet
+                                                                     On demande d’abord à votre foyer, puis à
+                                                                     vos amis et à vos cercles. Prénom caché
+      Je peux emmener un enfant
+                                                                     jusqu’à l’accord.
+
+
+      À répondre
+                                                                                     Demander
+      Rien pour le moment
+
+
+
+  1. Le prochain trajet sans conducteur est déjà                 2. Tout est rempli. Le parent vérifie, puis
+  là.                                                            demande.
+
+
+    ← Mooveee                                                      ← Mooveee
+
+    2 réponses                                                     Emma · Tennis
+
+                Marc Ami                                              Confirmé
+                Attente 5 min · détour 4   85 %                      Marc conduit Emma
+                min                                                  Lundi 14 h 09 · Arrêt Chenois
+                                                                     Peugeot grise
+                     Accepter Marc
+                                                                                    Appeler Marc
+
+                Karim Même club
+                Attente 5 min · détour 3   76 %                          Trajet confirmé
+                min
+                                                                         Enfant à bord
+
+                     Accepter Karim                                      Enfant remis
+
+                                                                         Prévoir un remplaçant (facultatif)
+               Écrire avant de décider
+
+
+  3. Le macaron aide à choisir. Le lien est                      4. Le parent peut oublier. Il est prévenu à
+  toujours écrit.                                                chaque étape.
+
+
+
+
+                                           Mooveee · Parcours simplifié · 2
+Chemin 2 : je peux aider
+« Partage au cercle », « Je passe par là » et « Je pars maintenant » deviennent une seule entrée.
+
+    ← Mooveee                                                        ← Mooveee
+
+    Où allez-vous ?                                                  Sur votre chemin
+
+     Lundi 14 h 09 · Tennis                                                       1 enfant Ami
+     Votre trajet avec Léo                                                        Arrêt Chenois · 14 h 12   78 %
+                                                                                  4 min de détour
+
+     Je pars maintenant
+                                                                                  Je peux l’emmener
+
+     Un autre trajet
+     Courses, travail…                                                 Aucune autre demande pour le moment.
+
+                                                                                Laisser ma place visible
+
+
+
+
+  1. Une seule question. Ses trajets connus sont                   2. D’abord les demandes. Sinon, sa place
+  proposés.                                                        reste visible.
+
+
+    ← Mooveee                                                        ← Mooveee
+
+    Aujourd’hui · Tennis                                             Un problème ?
+
+     Emma · Arrêt Chenois · 14 h 12                                    J’ai du retard
+     Rehausseur : apporté par Julie
+
+                                                                       L’enfant n’est pas là
+
+             Emma est à bord
+                                                                       Je ne peux plus conduire
+
+
+     Ensuite, ce bouton devient « Emma est                             Incident
+     remise ».
+
+                                                                                      Appeler Julie
+                  Un problème ?
+                                                                                        Danger : 112
+
+
+
+
+  3. Le jour même : un seul grand bouton, qui                      4. Les imprévus sont rangés ici. On ne les voit
+  change à chaque étape.                                           qu’en cas de besoin.
+
+
+
+
+                                             Mooveee · Parcours simplifié · 3
+Où ranger tout ce qu’on a imaginé
+Aucun nouvel onglet. Chaque fonction arrive au moment où elle sert.
+
+Fonction           Quand le parent la rencontre                Déjà dans l’application ?
+
+Amis               En haut de « Mes cercles »                  Non
+
+Ami d’un ami       Dans les réponses, avec « Ami de            En partie : « Un peu plus loin ? », familles
+                   Ludivine »                                  reliées par quelqu’un de connu
+
+Macaron            Dans les réponses. Un toucher               Non
+                   ouvre les trois cotes
+
+Statuts            Sur la carte du trajet                      En partie : prise en charge et remise se
+                                                               déclarent le jour même
+
+Personne de        À la première demande hors du               En partie : « Adultes autorisés », et la fiche
+confiance          foyer                                       parle d’un « adulte de secours »
+
+Remplaçant         Une ligne facultative après la              Non vu
+                   confirmation
+
+Échange aller-     Une carte dans « À répondre »,              En partie : tour de rôle
+retour             seulement s’il y en a un
+
+Imprévus           Derrière « Un problème ? », le jour         En partie : retard, absent, incident, 112
+                   même
+
+Suivi du trajet    Automatique au premier trajet               Oui : « Suivre ce trajet en direct », étape par
+                   avec une nouvelle famille                   étape
+
+
+Ce qu’on ne demande jamais au départ
+Attente 30 min, détour 10 min, rayons 3 et 10 km, macaron « équilibré ». Ces valeurs sont déjà
+choisies. Quand une limite empêche de trouver, l’application le propose au bon moment : « Un
+conducteur est possible avec 35 min d’attente. Accepter pour cette fois ? »
+
+
+Dans quel ordre
+1. Faire marcher les deux boutons de l’accueil, avec la vraie demande « Trouver quelqu’un ».
+2. Réunir les trois façons d’aider en une seule.
+3. Alléger la fiche du trajet et le formulaire d’activité.
+4. Ensuite seulement : amis, macaron, remplaçant.
+
+
+Ce que je n’ai pas testé
+Les échanges entre deux familles (demander, accepter, annuler, remettre l’enfant), le démarrage
+d’un compte neuf et les notifications. Rien n’a été envoyé, modifié ou supprimé pendant ce test.
+L’affichage a été vu dans un navigateur, pas sur un vrai téléphone.
+
+
+
+
+                                       Mooveee · Parcours simplifié · 4
+

@@ -386,6 +386,16 @@ function HouseholdScreen({
           ))}
         </ul>
 
+        {/* Parcours simplifié du 29/12 : « Inviter un adulte responsable »
+            juste sous les adultes, avant les réglages (l'illustration qui
+            l'accompagnait en bas de page est retirée : elle repoussait les
+            enfants et les activités). */}
+        {isAdmin && !inviteOpen && (
+          <BoutonBas icone={UserPlus} onClick={() => setInviteOpen(true)}>
+            Inviter un adulte responsable
+          </BoutonBas>
+        )}
+
         {isAdmin && inviteOpen && (
           <InviteForm
             householdId={household.id}
@@ -435,8 +445,6 @@ function HouseholdScreen({
 
         <RelationsFamilles />
 
-        <ReglagesAffichageCarte />
-
         <ul className="space-y-3">
           <li>
             <LigneLien
@@ -458,22 +466,19 @@ function HouseholdScreen({
           </li>
         </ul>
 
-        {isAdmin && !inviteOpen && (
-          <>
-            <IllustrationPicto picto={PictoFoyer} teinte="menthe" />
-            <BoutonBas icone={UserPlus} onClick={() => setInviteOpen(true)}>
-              Inviter un adulte responsable
-            </BoutonBas>
-          </>
+        <LienAssurance />
+
+        {household.members.length > 1 && (
+          <QuitterFoyer householdId={household.id} onLeft={onChanged} />
         )}
 
-        {/* L'essentiel d'abord : les réglages sont repliés. */}
+        {/* L'essentiel d'abord : les réglages sont repliés, tout en bas. */}
         <details className="group rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4">
           <summary className="cursor-pointer font-bold text-[var(--forest)]">
             Mes réglages
             <span className="block text-sm font-normal text-gray-600">
               Notifications, alertes par e-mail, vacances scolaires, voiture,
-              mot de passe, zone, récapitulatif, absences
+              mot de passe, zone, récapitulatif, absences, affichage
             </span>
           </summary>
           <div className="mt-4 space-y-4">
@@ -493,13 +498,11 @@ function HouseholdScreen({
                 <Suspension userId={currentUserId} />
               </>
             )}
+            {/* Parcours simplifié du 29/12 : texte plus grand, contraste
+                et animations tout en bas, dans « Mes réglages ». */}
+            <ReglagesAffichageCarte />
           </div>
         </details>
-        <LienAssurance />
-
-        {household.members.length > 1 && (
-          <QuitterFoyer householdId={household.id} onLeft={onChanged} />
-        )}
 
         <button
           type="button"

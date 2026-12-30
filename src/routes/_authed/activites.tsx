@@ -771,7 +771,11 @@ function ActivityForm({
   const [distanceBand, setDistanceBand] = useState<DistanceBand>(
     activity?.distance_band ?? 'courte',
   )
-  const [weekly, setWeekly] = useState(Boolean(activity?.rrule))
+  // Parcours simplifié du 29/12 : « Chaque semaine » d'office pour une
+  // nouvelle activité ; une activité existante garde sa récurrence.
+  const [weekly, setWeekly] = useState(
+    activity ? Boolean(activity.rrule) : true,
+  )
   const [days, setDays] = useState<Array<string>>(
     activity?.rrule ? parseRruleDays(activity.rrule) : [],
   )
@@ -912,7 +916,14 @@ function ActivityForm({
   const idPrefix = activity ? `activity-${activity.id}` : 'activity-new'
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form
+      onSubmit={handleSubmit}
+      onInvalidCapture={(e) => {
+        const replie = (e.target as HTMLElement).closest('details')
+        if (replie) replie.open = true
+      }}
+      className="space-y-4"
+    >
       <h2 className="display-title text-xl">
         {activity ? 'Modifier l’activité' : 'Ajouter une activité'}
       </h2>
@@ -972,31 +983,6 @@ function ActivityForm({
         />
       </div>
 
-      <div>
-        <label
-          htmlFor={`${idPrefix}-distance`}
-          className="block text-sm font-medium text-gray-700"
-        >
-          Distance du trajet depuis le domicile
-        </label>
-        <select
-          id={`${idPrefix}-distance`}
-          value={distanceBand}
-          onChange={(e) => setDistanceBand(e.target.value as DistanceBand)}
-          className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
-        >
-          {DISTANCE_BANDS.map((band) => (
-            <option key={band.value} value={band.value}>
-              {band.label}
-            </option>
-          ))}
-        </select>
-        <p className="mt-1 text-xs text-gray-500">
-          Une simple tranche, sans adresse : elle sert à reconnaître l’aide
-          apportée sur les trajets partagés.
-        </p>
-      </div>
-
       <fieldset>
         <legend className="block text-sm font-medium text-gray-700">
           Récurrence
@@ -1006,21 +992,21 @@ function ActivityForm({
             <input
               type="radio"
               name={`${idPrefix}-recurrence`}
-              checked={!weekly}
-              onChange={() => setWeekly(false)}
-              className="h-4 w-4 accent-[var(--turquoise)]"
-            />
-            Ponctuelle
-          </label>
-          <label className="flex items-center gap-2 text-sm text-gray-700">
-            <input
-              type="radio"
-              name={`${idPrefix}-recurrence`}
               checked={weekly}
               onChange={() => setWeekly(true)}
               className="h-4 w-4 accent-[var(--turquoise)]"
             />
             Chaque semaine
+          </label>
+          <label className="flex items-center gap-2 text-sm text-gray-700">
+            <input
+              type="radio"
+              name={`${idPrefix}-recurrence`}
+              checked={!weekly}
+              onChange={() => setWeekly(false)}
+              className="h-4 w-4 accent-[var(--turquoise)]"
+            />
+            Ponctuelle
           </label>
         </div>
       </fieldset>
@@ -1107,82 +1093,120 @@ function ActivityForm({
         </div>
       </div>
 
-      {/* Marges horaires : l'heure de l'activité n'est pas l'heure du
-          trajet. Trois champs facultatifs ; vides, les valeurs par
-          défaut s'appliquent. La durée de trajet est saisie, aucun
-          service d'itinéraires n'est appelé. */}
-      <div>
-        <p className="text-sm font-medium text-gray-700">Horaires de trajet</p>
-        <p className="mt-0.5 text-sm text-gray-500">
-          Laissez vide pour les valeurs habituelles.
-        </p>
-        <div className="mt-2 flex flex-wrap gap-3">
-          <div className="min-w-[8rem] flex-1">
+      {/* Parcours simplifié du 29/12 : enfant, activité, lieu, jour et
+          heures d'abord (« Chaque semaine » d'office) ; le reste sous
+          « Plus d'options ». Aucun champ ni
+          règle retiré. Un champ invalide replié rouvre le panneau. */}
+      <details className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3">
+        <summary className="cursor-pointer text-sm font-semibold text-[var(--forest)]">
+          Plus d’options
+        </summary>
+        <div className="mt-3 space-y-4">
+          <div>
             <label
-              htmlFor={`${idPrefix}-arrival`}
-              className="block text-xs text-gray-600"
+              htmlFor={`${idPrefix}-distance`}
+              className="block text-sm font-medium text-gray-700"
             >
-              Arriver combien de minutes avant
+              Distance du trajet depuis le domicile
             </label>
-            <input
-              id={`${idPrefix}-arrival`}
-              type="number"
-              min={0}
-              max={120}
-              inputMode="numeric"
-              placeholder="10"
-              value={arrivalMargin}
-              onChange={(e) => setArrivalMargin(e.target.value)}
-              className="field-lagoon mt-1 w-full px-3 py-2 text-sm"
-            />
+            <select
+              id={`${idPrefix}-distance`}
+              value={distanceBand}
+              onChange={(e) => setDistanceBand(e.target.value as DistanceBand)}
+              className="mt-1 w-full field-lagoon px-3 py-2 text-sm"
+            >
+              {DISTANCE_BANDS.map((band) => (
+                <option key={band.value} value={band.value}>
+                  {band.label}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-gray-500">
+              Une simple tranche, sans adresse : elle sert à reconnaître l’aide
+              apportée sur les trajets partagés.
+            </p>
           </div>
-          <div className="min-w-[8rem] flex-1">
-            <label
-              htmlFor={`${idPrefix}-travel`}
-              className="block text-xs text-gray-600"
-            >
-              Durée du trajet, en minutes
-            </label>
-            <input
-              id={`${idPrefix}-travel`}
-              type="number"
-              min={0}
-              max={180}
-              inputMode="numeric"
-              placeholder="15"
-              value={travelMinutes}
-              onChange={(e) => setTravelMinutes(e.target.value)}
-              className="field-lagoon mt-1 w-full px-3 py-2 text-sm"
-            />
-          </div>
-          <div className="min-w-[8rem] flex-1">
-            <label
-              htmlFor={`${idPrefix}-departure`}
-              className="block text-xs text-gray-600"
-            >
-              Repartir combien de minutes après
-            </label>
-            <input
-              id={`${idPrefix}-departure`}
-              type="number"
-              min={0}
-              max={120}
-              inputMode="numeric"
-              placeholder="10"
-              value={departureDelay}
-              onChange={(e) => setDepartureDelay(e.target.value)}
-              className="field-lagoon mt-1 w-full px-3 py-2 text-sm"
+
+          {/* Marges horaires : l'heure de l'activité n'est pas l'heure du
+            trajet. Trois champs facultatifs ; vides, les valeurs par
+            défaut s'appliquent. La durée de trajet est saisie, aucun
+            service d'itinéraires n'est appelé. */}
+          <div>
+            <p className="text-sm font-medium text-gray-700">
+              Horaires de trajet
+            </p>
+            <p className="mt-0.5 text-sm text-gray-500">
+              Laissez vide pour les valeurs habituelles.
+            </p>
+            <div className="mt-2 flex flex-wrap gap-3">
+              <div className="min-w-[8rem] flex-1">
+                <label
+                  htmlFor={`${idPrefix}-arrival`}
+                  className="block text-xs text-gray-600"
+                >
+                  Arriver combien de minutes avant
+                </label>
+                <input
+                  id={`${idPrefix}-arrival`}
+                  type="number"
+                  min={0}
+                  max={120}
+                  inputMode="numeric"
+                  placeholder="10"
+                  value={arrivalMargin}
+                  onChange={(e) => setArrivalMargin(e.target.value)}
+                  className="field-lagoon mt-1 w-full px-3 py-2 text-sm"
+                />
+              </div>
+              <div className="min-w-[8rem] flex-1">
+                <label
+                  htmlFor={`${idPrefix}-travel`}
+                  className="block text-xs text-gray-600"
+                >
+                  Durée du trajet, en minutes
+                </label>
+                <input
+                  id={`${idPrefix}-travel`}
+                  type="number"
+                  min={0}
+                  max={180}
+                  inputMode="numeric"
+                  placeholder="15"
+                  value={travelMinutes}
+                  onChange={(e) => setTravelMinutes(e.target.value)}
+                  className="field-lagoon mt-1 w-full px-3 py-2 text-sm"
+                />
+              </div>
+              <div className="min-w-[8rem] flex-1">
+                <label
+                  htmlFor={`${idPrefix}-departure`}
+                  className="block text-xs text-gray-600"
+                >
+                  Repartir combien de minutes après
+                </label>
+                <input
+                  id={`${idPrefix}-departure`}
+                  type="number"
+                  min={0}
+                  max={120}
+                  inputMode="numeric"
+                  placeholder="10"
+                  value={departureDelay}
+                  onChange={(e) => setDepartureDelay(e.target.value)}
+                  className="field-lagoon mt-1 w-full px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+            <RecapHoraires
+              startTime={startTime}
+              endTime={endTime}
+              arrivalMargin={arrivalMargin}
+              travelMinutes={travelMinutes}
+              departureDelay={departureDelay}
             />
           </div>
         </div>
-        <RecapHoraires
-          startTime={startTime}
-          endTime={endTime}
-          arrivalMargin={arrivalMargin}
-          travelMinutes={travelMinutes}
-          departureDelay={departureDelay}
-        />
-      </div>
+      </details>
 
       {error && (
         <p className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>
