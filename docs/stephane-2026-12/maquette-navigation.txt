@@ -1,0 +1,14 @@
+Mooveee · proposition de navigation
+Maquette à comparer avec l’application · prénoms fictifs
+
+
+
+
+1. Accueil « Que voulez-vous faire ? »                            2. Démarrage guidé en 3 étapes
+4 grandes tuiles sous la carte du prochain trajet, grand bouton   Ajoutez votre enfant, son activité, puis rejoignez un cercle.
+vocal dans l’en-tête (« Bientôt » pendant le pilote).             Chaque étape se coche ; « Plus tard, aller à l’accueil ».
+3. Trajet à organiser : « Trouver quelqu’un »                 4. Demande à la voix (après le pilote)
+Un seul bouton : Mooveee prévient d’abord le foyer, puis le   La voix prépare, le parent vérifie et confirme. Les prénoms
+cercle avec l’accord du parent. Rien n’est publié sans son    restent dans le foyer.
+accord.
+

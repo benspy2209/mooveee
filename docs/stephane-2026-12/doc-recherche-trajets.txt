@@ -1,0 +1,420 @@
+De la demande à l’arrivée
+Document pour Benjamin · 29 décembre 2026 · prénoms fictifs
+
+ Principe : un WhatsApp, mais automatique. L’application organise, le parent autorise.
+ Ce document regroupe le hub ami, le macaron, la recherche, les statuts et les imprévus. Il
+ complète la maquette et le topo du 28 décembre, et le supplément du 29.
+ Les nombres (kilomètres, minutes, pourcentages) sont des valeurs de départ, à corriger
+ pendant le pilote.
+
+
+Ce que ce document change dans les envois précédents
+Sujet                            Avant                              Maintenant
+
+« Je passe par là »              Le conducteur reste                Deux façons (partie 3) : il indique son trajet,
+topo, point 11                   toujours discret.                  ou il regarde les demandes sur son chemin.
+                                                                    Ouvert aux cercles et aux amis.
+
+Attente de l’enfant              10 min par défaut, offres          30 min par défaut. Au-delà de la limite du
+topo, point 8                    affichées jusqu’au                 parent, le trajet n’est pas proposé.
+                                 double.                            « Proposer une modification » reste
+                                                                    possible.
+
+Adultes autorisés                Ils peuvent recevoir               Le parent désigne l’un d’eux comme
+topo, point 13                   l’enfant.                          personne de confiance. Pas de nouvelle
+                                                                    liste.
+
+Fiche du jour                    Arrivé à destination,              On garde ces boutons. Les parties 3 et 4
+                                 retard, absent, incident,          disent ce qui se passe quand on les touche.
+                                 « Je ne peux plus ».
+
+Tout le reste du topo et du supplément est inchangé.
+
+
+Ordre de travail
+Bloc 1 : avant le premier vrai trajet                      Bloc 2 : dès que le bloc 1 fonctionne
+
+« Trouver quelqu’un » dans le foyer et les cercles         Hub ami et amis d’amis
+Attente, détour et lien écrits en clair                    Les deux macarons
+Cinq statuts, annulation, pas de double                    Recherche par vagues et répartition des
+réservation                                                demandes
+Notifications essentielles                                 Remplaçant accepté d’avance
+Échange aller-retour                                       Habitudes proposées automatiquement
+Procédures d’imprévu et vérifications (parties 4 et
+5)
+
+Pourquoi le macaron vient ensuite : le premier test réunit des enfants du même cours. L’horaire
+et le cercle sont les mêmes pour tous. Seul le détour change, et il suffit de l’écrire.
+
+
+
+
+                                         Mooveee · Recherche et trajets · 1
+1. Où l’on cherche, et le hub ami
+Étape                       Qui                                    Rayon par défaut     Texte affiché
+
+1. D’abord                  Le foyer                               aucun                Prénom
+
+2. Ensuite, en même         Mes amis                               10 km, réglable      « Ami »
+temps
+                            Mes cercles (club, école,              3 km, réglable       Nom du cercle
+                            quartier)                              (inchangé)
+
+                            Les amis de mes amis                   10 km, réglable      « Ami de
+                                                                                        Ludivine »
+
+Le rayon ne sert que si l’on ne connaît pas le trajet du conducteur. Si on le connaît (même
+activité, itinéraire indiqué, trajet habituel), c’est le détour réel qui compte. Le lien reste toujours
+obligatoire : foyer, ami, cercle ou ami d’un ami.
+L’ami d’un ami reprend le principe du hub de proximité (un seul intermédiaire). Il faut un seul
+système, pas deux. Changement : on n’attend plus que les cercles n’aient pas répondu.
+
+Les règles
+  Devenir amis : une invitation, acceptée par l’autre. Chacun a sa propre liste. L’ami de mon ami
+  ne devient pas mon ami.
+  Un seul intermédiaire : jamais de troisième degré. Si l’amitié est retirée, le lien disparaît
+  aussitôt. Un blocage passe avant tout le reste.
+  Ce qu’un ami voit : seulement les demandes qu’il reçoit, jamais le calendrier du foyer.
+  Au-delà de 10 km, si le trajet n’est pas connu, amis directs seulement : une exception durable
+  sur la fiche de l’ami (« Accepter même plus loin »), ou une exception ponctuelle au moment de
+  la demande (« plus loin que d’habitude », à cocher).
+  Mooves : ils comptent aussi entre amis, comme dans les cercles.
+  Où dans l’application : « Mes amis » en haut de l’onglet « Mes cercles ». Pas de nouvel onglet.
+
+L’ami commun et la vie privée
+  Son prénom n’est affiché que s’il a donné son accord. Il le donne une fois et peut le retirer à
+  tout moment.
+  S’il n’a pas donné son accord, il ne sert pas de lien : la personne n’est pas proposée par son
+  intermédiaire.
+  On n’affiche jamais son numéro. Le parent l’appelle lui-même, puisqu’il le connaît.
+  Avant l’acceptation, l’ami d’un ami voit seulement le détour, l’heure, le quartier et l’ami
+  commun. Le point de rendez-vous exact et le prénom de l’enfant viennent après.
+  Ces règles restent à valider par la juriste avant le pilote.
+
+
+
+
+                                        Mooveee · Recherche et trajets · 2
+2. Le nouveau macaron
+Le détour est l’effort du conducteur. L’attente est l’effort de l’enfant et de son parent. On ne les
+mélange pas : chacun voit les trois mêmes parts, mais avec une importance différente.
+
+
+ Qui peut conduire Léa ? (vue du parent)                         Julie, vue par le parent de Léa
+          Marc Ami
+          Attente 5 min · détour 4 min             85 %                                   Attente               17 %
+          environ 6 km                                              70 %                  Détour                90 %
+                                                                                 17 %
+                                                                                          Confiance             70 %
+          Paul Même club
+                                                                        90 %            Total                   50 %
+          Attente 5 min · détour 1 min             80 %
+          environ 9 km
+                                                                 Attente 25 min · détour 1 min · environ 2 km
+          Karim Même club
+          Attente 5 min · détour 3 min             76 %                          Demander à Julie
+          environ 2 km
+
+
+          Sophie Amie de Ludivine                                La demande de Léa, vue par Julie
+          Attente 10 min · détour 7 min            61 %
+          environ 8 km                                                         17 %       Attente               17 %
+                                                                    70 %                  Détour                90 %
+          Julie Même club
+                                                                                          Confiance             70 %
+          Attente 25 min · détour 1 min            50 %
+                                                                               90 %
+          environ 2 km                                                                  Total                   72 %
+
+
+                                                                 Attente 25 min · détour 1 min · environ 2 km
+
+
+                                                                               Proposer de l’emmener
+
+
+À gauche, la liste. À droite, ce qui s’ouvre quand on touche une ligne : le même trajet, vu par les
+deux personnes. Le lien, les minutes et les kilomètres sont toujours écrits.
+
+Comment lire une part
+  Sa largeur montre son importance pour la personne qui regarde.
+  Son pourcentage est la cote sur ce critère. Plus c’est haut, mieux c’est.
+  La couleur soutenue part du centre et remplit la part selon la cote (surface proportionnelle :
+  rayon × racine carrée de la cote).
+
+Les couleurs
+
+Part                     Fond                           Remplissage                     Texte
+
+Attente                     #FDEFF4                         #F6BFD2                         #5A1D36
+
+Détour                      #EAF5FD                         #A9D5F5                         #0B3A5C
+
+Confiance                   #F2F0FE                         #C9C2F7                         #322A75
+
+Des pastels, sur le fond crème de l’application. Pas de vert, d’orange ni de rouge : ces couleurs
+indiquent déjà l’état des trajets dans le calendrier.
+
+
+
+
+                                          Mooveee · Recherche et trajets · 3
+Étape 1 : écarter les trajets impossibles
+  Attente au-delà de la limite du parent. Il la règle par activité : « Mon enfant peut attendre
+  jusqu’à… », 30 min par défaut.
+  Arrivée après le début de l’activité.
+  Détour au-delà de la limite du conducteur, 10 min par défaut.
+  Conducteur hors du rayon, seulement si son trajet n’est pas connu, sauf exception entre amis.
+  Pas assez de places, ou pas de rehausseur alors qu’il en faut un.
+La confiance ne rattrape jamais un trajet impossible. Les autres réglages déjà prévus ne
+changent pas.
+
+Étape 2 : donner une cote à chaque part
+Part          Ce qu’on mesure                                                          Calcul
+
+Attente       minutes pendant lesquelles l’enfant attend, avant l’activité à           1 − attente ÷ limite du
+              l’aller ou après au retour                                               parent
+
+Détour        minutes ajoutées au trajet du conducteur : route, arrêt,                 1 − détour ÷ limite du
+              installation de l’enfant et petite marge. À recalculer en entier à       conducteur
+              chaque enfant ajouté
+
+Confiance le lien entre les deux familles                                              ami : 100 %
+                                                                                       même cercle ou ami
+                                                                                       d’un ami : 70 %
+                                                                                       plusieurs liens : le plus
+                                                                                       élevé, tous affichés
+
+Les kilomètres ne comptent pas dans le macaron. Ils sont écrits à côté, arrondis (« environ 6
+km »), et servent à limiter la recherche quand le trajet n’est pas connu. Quelqu’un qui habite loin
+mais passe devant chez l’enfant ne doit pas être pénalisé.
+
+Étape 3 : calculer le total
+Qui regarde                                                  Attente          Détour        Confiance
+
+Parent : équilibré (par défaut)                              45 %             20 %          35 %
+
+Parent : plutôt confiance                                    30 %             15 %          55 %
+
+Parent : plutôt pratique                                     50 %             30 %          20 %
+
+Conducteur (un seul réglage)                                 15 %             50 %          35 %
+
+Total = somme des cotes × leur importance. Le parent choisit parmi trois boutons. Pas de
+curseurs au départ : on les ajoutera plus tard si le pilote montre qu’ils sont utiles.
+Classement : par total, avec 5 points de plus pour un ami direct. Ces 5 points servent seulement
+à classer et ne sont pas affichés.
+
+
+
+
+                                         Mooveee · Recherche et trajets · 4
+Exemples à utiliser comme tests (attente 30 min, détour 10 min)
+Conducteur           Attente Détour Cote               Cote           Cote    Total      Total        Le plus
+                                    attente            détour         conf.   parent     cond.        bas
+
+Marc, ami            5 min     4 min    83 %           60 %           100 %   85 %       78 %         78 %
+
+Paul, même club      5 min     1 min    83 %           90 %           70 %    80 %       82 %         80 %
+
+Karim, même club     5 min     3 min    83 %           70 %           70 %    76 %       72 %         72 %
+
+Sophie, amie de      10 min    7 min    67 %           30 %           70 %    61 %       50 %         50 %
+Ludivine
+
+Julie, même club     25 min    1 min    17 %           90 %           70 %    50 %       72 %         50 %
+
+Ordre affiché au parent : Marc, Paul, Karim, Sophie, Julie. Paul habite à 9 km : il est proposé parce
+qu’il va au même club et que son détour est connu. Si le parent accepte 45 min d’attente, la cote
+attente de Julie passe à 44 % et son total parent à 63 %.
+
+Étape 4 : qui prévenir en premier
+On prend le plus bas des deux totaux, pour que le trajet convienne aux deux. Ici : Paul (80), Marc
+(78), Karim (72), puis Julie et Sophie (50). À égalité, on prévient celui qui a été sollicité le moins
+récemment. Un ami d’un ami n’est prévenu automatiquement qu’à partir de 60 % ; en dessous, le
+parent peut le solliciter lui-même.
+
+
+3. Une demande, du début à la fin
+Cinq statuts, visibles sur la carte existante
+Statut                Ce que cela veut dire                                            Calendrier
+
+Recherche en          Une demande est partie. Personne ne s’est engagé.                Orange
+cours
+
+Conducteur trouvé     Un conducteur a dit oui. Le parent doit encore accepter.         Orange
+
+Trajet confirmé       Les deux ont dit oui.                                            Vert
+
+Enfant à bord         Le conducteur déclare qu’il a pris l’enfant.                     Vert, avec une
+                                                                                       voiture
+
+Enfant remis          Le conducteur déclare qu’il a déposé l’enfant comme              Gris (passé)
+                      prévu.
+
+Avant toute demande, un trajet sans conducteur reste rouge, « À organiser ». « Enfant remis »
+correspond au bouton « Arrivé à destination » actuel.
+Une annulation ou un retard s’affiche aussi sur la carte. « À bord » et « remis » sont des
+déclarations, pas des vérifications. Dès qu’un trajet est confirmé, les autres propositions sont
+fermées.
+
+« Je passe par là » : deux façons de rendre service
+  J’indique mon trajet : départ, destination, heure, places. Seuls les parents qui ont un besoin
+  compatible voient ma place, avec le lieu près duquel je passe et l’heure. Jamais ma
+  destination finale ni mon domicile. L’offre s’efface à l’heure du passage.
+  Je regarde les demandes sur mon chemin : sans rien publier, je touche une demande, je vois
+  le détour et je propose de passer.
+
+
+                                       Mooveee · Recherche et trajets · 5
+  Dans les deux cas, le parent de l’enfant dit oui en dernier.
+
+La recherche par vagues
+  D’abord 3 conducteurs, puis plus large si personne ne répond, dans les limites acceptées par
+  le parent.
+  Délai entre deux vagues : 2 h si le trajet est le lendemain ou plus tard, 15 min s’il est dans moins
+  de 3 h, 45 min entre les deux.
+  L’urgence accélère la recherche. Elle n’assouplit jamais les limites du parent.
+  Le parent voit « 5 parents prévenus », jamais qui a dit non. Si tout est épuisé, on écrit clairement
+  « Aucune solution trouvée » et on propose de partager la demande sur WhatsApp, sans
+  prénom ni adresse (maquette du 28 décembre).
+
+Ne pas solliciter toujours les mêmes
+  Pas de maximum par semaine à régler. L’application répartit selon les demandes déjà reçues,
+  les trajets acceptés et les refus récents.
+  Le conducteur répond « Je peux » ou « Pas cette fois », sans se justifier. Il peut se mettre en
+  pause.
+  Les suggestions non urgentes sont regroupées. Tout ce qui touche un trajet confirmé part
+  immédiatement.
+  Un manque de Mooves ne bloque jamais une demande.
+
+L’échange aller-retour et les habitudes : un seul mécanisme
+  Deux familles ont la même activité : « Mercredi, tu fais l’aller, elle fait le retour ? »
+  L’aller et le retour s’acceptent, se refusent et se modifient séparément.
+  Après trois fois, l’application propose d’en faire une habitude, avec le tour de rôle existant. Rien
+  n’est confirmé sans accord.
+
+Si le conducteur annule
+  Avec un remplaçant accepté d’avance (facultatif) : on lui demande s’il est libre. S’il dit oui, le
+  trajet est confirmé et le parent est prévenu aussitôt.
+  Sans remplaçant : la recherche repart toute seule et le parent doit accepter le nouveau
+  conducteur.
+  L’accord d’avance vaut pour une personne et une activité précises. Il se retire à tout moment.
+
+Premier trajet avec une personne inconnue
+Un échange de messages dans l’application est obligatoire avant le premier oui. Le téléphone
+reste caché jusqu’à la confirmation.
+
+
+
+
+                                        Mooveee · Recherche et trajets · 6
+4. Les imprévus (première version, à valider)
+Situation                    Ce que font les personnes et l’application
+
+L’enfant n’est pas au        Le conducteur touche « Absent ». Le parent et la personne de confiance
+rendez-vous                  sont alertés, avec un bouton « Appeler ». Le conducteur attend 5 min et ne
+                             part qu’après avoir essayé de les joindre.
+
+Le conducteur est en         Il touche « Retard » et choisit la durée. S’il n’a rien déclaré 5 min après
+retard                       l’heure prévue, l’application l’interroge et prévient le parent, qui peut
+                             lancer un remplacement.
+
+L’adulte prévu n’est pas à   Le conducteur ne laisse pas l’enfant seul, sauf si le parent a choisi à
+l’arrivée                    l’avance qu’il peut rester ou rentrer seul. Il appelle le parent, puis la
+                             personne de confiance, qui peut venir chercher l’enfant.
+
+Le parent ne répond pas      L’application alerte l’autre parent du foyer, s’il y en a un, puis la personne
+                             de confiance. Si personne ne répond, le conducteur reste avec l’enfant et
+                             continue d’appeler.
+
+L’activité est annulée ou    Le parent touche « Horaire changé ». Le conducteur doit confirmer le
+finit plus tôt               nouvel horaire. Sinon, la recherche repart.
+
+L’enfant est malade ou ne Le parent touche « Mon enfant ne vient pas ». Le conducteur est prévenu
+vient pas                 tout de suite et ne fait pas le détour. L’application demande si le retour est
+                          annulé aussi.
+
+Quelqu’un d’autre prend      Le conducteur doit le signaler. C’est un changement de conducteur : le
+le volant                    parent doit accepter avant le départ, sinon le trajet n’a pas lieu.
+
+L’enfant ne veut pas         On ne le force pas. Le conducteur reste avec lui et appelle le parent, puis
+monter                       la personne de confiance.
+
+Le conducteur a oublié de    L’application le relance 5 min après l’heure prévue. Sans réponse, le
+déclarer                     parent voit « Pas encore confirmé » et un bouton « Appeler », jamais
+                             « Enfant remis » par défaut.
+
+Parents séparés              L’activité est rattachée au parent chez qui l’enfant se trouve ce jour-là.
+                             C’est lui qui demande et accepte. Ce que voit l’autre parent est à valider
+                             par la juriste.
+
+Panne ou accident            En cas de danger : le 112 d’abord, puis les parents. L’application affiche les
+                             numéros, elle ne gère pas l’urgence.
+
+La personne de confiance
+  Le parent la choisit parmi les « Adultes autorisés » de l’enfant, déjà dans « Mon foyer » : grand-
+  parent, voisin, ami. Il le fait une seule fois, au moment de sa première demande hors du foyer.
+  Le démarrage reste en 3 étapes.
+  Cette personne doit accepter. Elle n’a pas besoin d’avoir l’application : un nom et un téléphone
+  suffisent.
+  Elle peut répondre au conducteur et recevoir l’enfant. Elle ne peut pas accepter un nouveau
+  conducteur, sauf si le parent l’a autorisée.
+  Son téléphone n’est visible que par le conducteur, de la confirmation du trajet jusqu’à la
+  remise de l’enfant.
+  Ce ne peut pas être le conducteur du trajet. Sans personne de confiance, un trajet hors du
+  foyer ne peut pas être confirmé.
+
+
+                                       Mooveee · Recherche et trajets · 7
+L’attente de l’enfant
+30 min restent la limite par défaut. Quand le parent accepte une attente, il choisit où l’enfant
+attend : « Au club, encadré » ou « Avec un adulte » (règle du topo). Jamais seul. C’est une
+information déclarée. Un club ou une école ne veut pas dire que l’enfant est surveillé.
+
+
+5. Les vérifications du conducteur (à valider)
+  Le conducteur déclare : permis valable, véhicule assuré, nombre de places avec ceinture.
+  Le parent indique : rehausseur ou siège nécessaire, oui ou non. La fiche du trajet dit qui
+  l’apporte.
+  Pas de copie de documents dans l’application tant que la juriste n’a pas donné son avis.
+  Avant le premier vrai trajet : réponse écrite d’un assureur sur ce qui est couvert, et avis de la
+  juriste sur les parties 4 et 5.
+
+
+6. À garder en tête
+  Le mot « confiance » mesure le lien entre deux familles, pas la fiabilité d’un conducteur. Une
+  phrase d’aide doit le dire : « Mooveee ne garantit pas les personnes. Échangez avant
+  d’accepter. »
+  Tous les nombres doivent être faciles à changer au même endroit, sans toucher au reste.
+  Rien ne change à l’accueil : les quatre tuiles restent.
+  La position en temps réel n’est pas à faire maintenant. À revoir après le premier test, avec
+  l’accord des deux parents et l’avis de la juriste.
+  Pendant le pilote, enregistrer quel conducteur est choisi et son rang dans la liste, pour corriger
+  ces valeurs.
+
+
+7. Avant le premier vrai trajet : une répétition
+Trois adultes jouent un mercredi complet, avec leurs téléphones et sans enfant : un parent, un
+conducteur, une personne de confiance.
+  Un trajet normal, de la demande à « Enfant remis ».
+  Une annulation 30 min avant le départ.
+  Un enfant absent au rendez-vous.
+  Un parent qui ne répond pas à l’arrivée.
+  Un téléphone sans réseau.
+Pour chaque cas, on note qui a été prévenu, en combien de temps, et ce qui n’était pas clair.
+
+
+8. Questions pour toi, Benjamin
+ 1. Peut-on traiter « Mes amis » comme un type de cercle privé, ou faut-il un mécanisme à part ?
+2. Le détour réel avec OSRM est-il calculable pour chaque conducteur, ou faut-il d’abord trier à
+   vol d’oiseau ?
+3. Existe-t-il déjà une déclaration quand le conducteur prend l’enfant (« Enfant à bord ») ?
+4. La fiche du trajet peut-elle rester lisible sans réseau ?
+5. Reste-t-il dans l’application un ancien calcul de compatibilité à retirer ?
+
+
+
+
+                                      Mooveee · Recherche et trajets · 8
+
