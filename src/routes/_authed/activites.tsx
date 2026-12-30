@@ -3,6 +3,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { CalendarDays, CalendarPlus, PauseCircle } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import { SuspensionTrajets } from '@/components/SuspensionTrajets'
+import { TourDeRoleActivite } from '@/components/TourDeRole'
 import { supabase } from '@/lib/supabase'
 import {
   DEFAULT_HORIZON_DAYS,
@@ -18,12 +19,13 @@ import {
   BoutonBas,
   Illustration,
   LigneCarte,
-  Pastille,
   TitreEcran,
 } from '@/components/ui-mooveee'
+import { PastilleEnfant } from '@/components/CouleurEnfant'
+import { TEINTE_ENFANT, couleursEnfants } from '@/lib/couleur-enfant'
 
 import type { PlaceValue } from '@/components/PlaceField'
-import type { Teinte } from '@/components/ui-mooveee'
+import type { TeinteEnfant } from '@/lib/couleur-enfant'
 
 import type { FormEvent } from 'react'
 import type { Database } from '@/types/database'
@@ -32,6 +34,7 @@ import { messageErreur } from '@/lib/erreurs'
 interface ChildOption {
   id: string
   first_name: string
+  color: string | null
 }
 
 interface Activity {
@@ -54,14 +57,6 @@ interface Activity {
 // coordonnées. La tranche se propage aux trajets générés et indexe le
 // gain Mooves à l'acceptation.
 type DistanceBand = Database['public']['Enums']['distance_band']
-
-// Une teinte par enfant, comme sur le calendrier.
-const TEINTES_ENFANT = [
-  'peche',
-  'soleil',
-  'lavande',
-  'menthe',
-] as const satisfies ReadonlyArray<Teinte>
 
 const DISTANCE_BANDS: Array<{ value: DistanceBand; label: string }> = [
   { value: 'courte', label: 'Moins de 3 km' },
@@ -269,7 +264,7 @@ function ActivitesPage() {
     const [childrenResult, activitiesResult] = await Promise.all([
       supabase
         .from('children')
-        .select('id, first_name')
+        .select('id, first_name, color')
         .eq('household_id', membership.household_id)
         .order('created_at'),
       supabase
@@ -420,6 +415,9 @@ function ActivitiesScreen({
     onChanged()
   }
 
+  // Une couleur par enfant, la même partout (lib/couleur-enfant).
+  const couleurs = couleursEnfants(childrenList)
+
   return (
     <main className="min-h-screen px-4 py-6">
       <div className="mx-auto w-full max-w-lg space-y-5">
@@ -457,7 +455,7 @@ function ActivitiesScreen({
           </>
         )}
 
-        {childrenList.map((child, childIdx) => {
+        {childrenList.map((child) => {
           const childActivities = activities.filter(
             (a) => a.child_id === child.id,
           )
@@ -487,7 +485,7 @@ function ActivitiesScreen({
                       key={activity.id}
                       activity={activity}
                       initiale={child.first_name.charAt(0).toUpperCase()}
-                      teinte={TEINTES_ENFANT[childIdx % TEINTES_ENFANT.length]}
+                      teinte={TEINTE_ENFANT[couleurs.get(child.id) ?? 'violet']}
                       onEdit={() => {
                         setAdding(false)
                         setEditingId(activity.id)
@@ -535,7 +533,7 @@ function ActivityRow({
 }: {
   activity: Activity
   initiale: string
-  teinte: Teinte
+  teinte: TeinteEnfant
   onEdit: () => void
   onDeleted: () => void
 }) {
@@ -585,7 +583,7 @@ function ActivityRow({
   return (
     <li className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5">
       <div className="flex items-center gap-3">
-        <Pastille initiale={initiale} teinte={teinte} />
+        <PastilleEnfant initiale={initiale} teinte={teinte} />
         <div className="min-w-0 flex-1">
           <p className="font-bold leading-snug text-[var(--forest)]">
             {activity.label}
@@ -618,7 +616,8 @@ function ActivityRow({
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <TourDeRoleActivite activityId={activity.id} />
             <button
               type="button"
               onClick={onEdit}

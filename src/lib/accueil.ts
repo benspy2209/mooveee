@@ -76,6 +76,7 @@ export type StatutAccueil =
   | 'vacances'
   | 'je_conduis'
   | 'aide_demandee'
+  | 'conducteur_trouve'
   | 'attente_accord'
   | 'confirme'
 

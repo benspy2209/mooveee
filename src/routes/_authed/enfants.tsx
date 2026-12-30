@@ -4,6 +4,12 @@ import { Baby, Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { AdultesAutorises } from '@/components/AdultesAutorises'
+import { ChoixCouleurEnfant, PastilleEnfant } from '@/components/CouleurEnfant'
+import {
+  TEINTE_ENFANT,
+  couleurProposee,
+  couleursEnfants,
+} from '@/lib/couleur-enfant'
 import {
   BoutonBas,
   BoutonBasLien,
@@ -13,6 +19,7 @@ import {
 } from '@/components/ui-mooveee'
 
 import type { FormEvent } from 'react'
+import type { CouleurEnfant } from '@/lib/couleur-enfant'
 import { messageErreur } from '@/lib/erreurs'
 
 interface Child {
@@ -22,6 +29,7 @@ interface Child {
   photo_url: string | null
   photo_consent: boolean
   booster_seat: boolean
+  color: string | null
 }
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -81,7 +89,7 @@ function EnfantsPage() {
     const { data: childrenData, error: childrenError } = await supabase
       .from('children')
       .select(
-        'id, first_name, birth_year, photo_url, photo_consent, booster_seat',
+        'id, first_name, birth_year, photo_url, photo_consent, booster_seat, color',
       )
       .eq('household_id', membership.household_id)
       .order('created_at')
@@ -189,6 +197,8 @@ function ChildrenScreen({
 }) {
   const [adding, setAdding] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  // Une couleur par enfant, la même partout (lib/couleur-enfant).
+  const couleurs = couleursEnfants(children)
 
   return (
     <main className="min-h-screen px-4 py-8">
@@ -208,13 +218,18 @@ function ChildrenScreen({
           </>
         )}
 
-        <ul className="space-y-4">
+        {/* Topo point 13 : un cadre par enfant, sa carte en haut et ses
+            adultes autorisés juste dessous, un vrai espace avant le suivant. */}
+        <ul className="space-y-6">
           {children.map((child) =>
             editingId === child.id ? (
               <li key={child.id} className="island-shell rounded-3xl p-5">
                 <ChildForm
                   householdId={householdId}
                   child={child}
+                  couleurInitiale={
+                    couleurs.get(child.id) ?? couleurProposee([])
+                  }
                   onDone={() => {
                     setEditingId(null)
                     onChanged()
@@ -226,6 +241,7 @@ function ChildrenScreen({
               <ChildRow
                 key={child.id}
                 child={child}
+                couleur={couleurs.get(child.id) ?? couleurProposee([])}
                 photoUrl={photoUrls[child.id] ?? null}
                 onEdit={() => {
                   setAdding(false)
@@ -241,6 +257,7 @@ function ChildrenScreen({
           <div className="island-shell rounded-3xl p-5">
             <ChildForm
               householdId={householdId}
+              couleurInitiale={couleurProposee(children)}
               onDone={() => {
                 setAdding(false)
                 onChanged()
@@ -266,11 +283,13 @@ function ChildrenScreen({
 
 function ChildRow({
   child,
+  couleur,
   photoUrl,
   onEdit,
   onDeleted,
 }: {
   child: Child
+  couleur: CouleurEnfant
   photoUrl: string | null
   onEdit: () => void
   onDeleted: () => void
@@ -324,7 +343,10 @@ function ChildRow({
   )
 
   return (
-    <li className="space-y-2">
+    <li
+      className="island-shell space-y-2 rounded-3xl border-l-[6px] p-4"
+      style={{ borderLeftColor: TEINTE_ENFANT[couleur].fort }}
+    >
       <LigneCarte
         actif
         titre={child.first_name}
@@ -337,13 +359,11 @@ function ChildRow({
               className="order-first h-12 w-12 shrink-0 rounded-full object-cover"
             />
           ) : (
-            <span
-              aria-hidden
-              className="avatar-dot alt-2 order-first"
-              style={{ width: 48, height: 48, fontSize: 17 }}
-            >
-              {child.first_name.charAt(0).toUpperCase()}
-            </span>
+            <PastilleEnfant
+              initiale={child.first_name.charAt(0).toUpperCase()}
+              teinte={TEINTE_ENFANT[couleur]}
+              className="order-first"
+            />
           )
         }
       />
@@ -408,11 +428,13 @@ function ChildRow({
 function ChildForm({
   householdId,
   child,
+  couleurInitiale,
   onDone,
   onCancel,
 }: {
   householdId: string
   child?: Child
+  couleurInitiale: CouleurEnfant
   onDone: () => void
   onCancel: () => void
 }) {
@@ -421,6 +443,8 @@ function ChildForm({
     child?.birth_year ? String(child.birth_year) : '',
   )
   const [boosterSeat, setBoosterSeat] = useState(child?.booster_seat ?? false)
+  // Couleur proposée (la première libre du foyer), modifiable.
+  const [couleur, setCouleur] = useState<CouleurEnfant>(couleurInitiale)
   const [photoFile, setPhotoFile] = useState<File | null>(null)
   const [photoConsent, setPhotoConsent] = useState(
     child?.photo_consent ?? false,
@@ -460,6 +484,7 @@ function ChildForm({
       birth_year: birthYear === '' ? null : Number(birthYear),
       booster_seat: boosterSeat,
       photo_consent: photoConsent,
+      color: couleur,
     }
 
     // 1. Ligne enfant (sans photo pour une création : le chemin de
@@ -628,6 +653,12 @@ function ChildForm({
           fournit à chaque réservation.
         </span>
       </fieldset>
+
+      <ChoixCouleurEnfant
+        valeur={couleur}
+        onChange={setCouleur}
+        nom={`${idPrefix}-couleur`}
+      />
 
       <div>
         <label

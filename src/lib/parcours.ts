@@ -173,6 +173,7 @@ export type StatutTrajet =
   | 'vacances'
   | 'je_conduis'
   | 'aide_demandee'
+  | 'conducteur_trouve'
   | 'attente_accord'
   | 'confirme'
 
@@ -191,10 +192,16 @@ export interface EtatTrajet {
   maintenant?: Date
   /** Le trajet tombe pendant les vacances scolaires du foyer (0067). */
   enVacances?: boolean
+  /** « Trouver quelqu'un » (0070) : un conducteur d'un cercle emmène
+   * l'enfant (trajet du parent couvert par le trajet du conducteur). */
+  couvertParAutre?: boolean
+  /** « Trouver quelqu'un » (0070) : état de la recherche dans les cercles. */
+  besoin?: 'recherche' | 'trouve' | null
 }
 
 export function statutTrajet(etat: EtatTrajet): StatutTrajet {
   if (etat.annule) return 'annule'
+  if (etat.couvertParAutre) return 'confirme'
 
   if (etat.conducteurId) {
     return etat.mesUserIds.includes(etat.conducteurId)
@@ -214,7 +221,9 @@ export function statutTrajet(etat: EtatTrajet): StatutTrajet {
   // Sans conducteur : ce que le parent a déjà entrepris prime sur
   // l'absence de solution, sinon on lui redemande d'agir alors qu'il
   // attend quelqu'un.
+  if (etat.besoin === 'trouve') return 'conducteur_trouve'
   if (etat.demandesEnAttente > 0) return 'attente_accord'
+  if (etat.besoin === 'recherche') return 'aide_demandee'
   if (etat.publieAuHub) return 'aide_demandee'
   // Vacances scolaires du foyer : rien à organiser (retours du 27/12).
   if (etat.enVacances) return 'vacances'
@@ -227,7 +236,8 @@ export const LIBELLE_STATUT: Record<StatutTrajet, string> = {
   a_organiser: 'À organiser',
   vacances: 'Vacances',
   je_conduis: 'Je conduis',
-  aide_demandee: 'Aide demandée',
+  aide_demandee: 'Recherche en cours',
+  conducteur_trouve: 'Conducteur trouvé : à accepter',
   attente_accord: 'En attente d’accord',
   confirme: 'Confirmé',
 }
@@ -242,6 +252,7 @@ export function feuTrajet(statut: StatutTrajet): Feu {
     case 'confirme':
       return 'vert'
     case 'aide_demandee':
+    case 'conducteur_trouve':
     case 'attente_accord':
       return 'orange'
     case 'a_organiser':
@@ -282,7 +293,7 @@ export const COULEUR_FEU: Record<
 export const LIBELLE_FEU: Record<Feu, string> = {
   vert: 'quelqu’un conduit',
   orange: 'on cherche',
-  rouge: 'à couvrir',
+  rouge: 'à organiser',
   vacances: 'vacances',
   gris: 'passé',
 }

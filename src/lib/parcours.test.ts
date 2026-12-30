@@ -46,3 +46,20 @@ test('pireFeu : le rouge l’emporte, puis l’orange', () => {
   assert.equal(pireFeu(['vert', 'gris']), 'vert')
   assert.equal(pireFeu([]), null)
 })
+
+// « Trouver quelqu'un » (0070) : recherche en cours et conducteur trouvé
+// restent orange ; un trajet couvert par un conducteur d'un cercle est vert.
+test('Trouver quelqu’un : recherche, conducteur trouvé, couvert par un autre', () => {
+  const futur = { ...base, scheduledAt: '2026-12-26T08:00:00Z', maintenant }
+  assert.equal(statutTrajet({ ...futur, besoin: 'recherche' }), 'aide_demandee')
+  assert.equal(
+    statutTrajet({ ...futur, besoin: 'trouve' }),
+    'conducteur_trouve',
+  )
+  assert.equal(feuTrajet('conducteur_trouve'), 'orange')
+  assert.equal(statutTrajet({ ...futur, couvertParAutre: true }), 'confirme')
+  assert.equal(
+    statutTrajet({ ...futur, couvertParAutre: true, annule: true }),
+    'annule',
+  )
+})

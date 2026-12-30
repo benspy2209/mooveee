@@ -101,15 +101,19 @@ export function AdultesAutorises({
   return (
     <section
       aria-label={`Adultes autorisés pour ${prenom}`}
-      className="space-y-3 pt-2 text-sm"
+      className="space-y-3 border-t border-[var(--bordure)] pt-3 text-sm"
     >
       <h3 className="text-base font-bold text-[var(--forest)]">
         Adultes autorisés pour {prenom}
       </h3>
       {actifs.length === 0 ? (
-        <p className="text-sm text-gray-600">
-          Aucun en dehors du foyer. Ajoutez par exemple une grand-mère qui peut
-          recevoir {prenom} au retour.
+        // Topo point 13 : l'aide ne s'affiche que tant qu'aucun adulte
+        // n'est ajouté pour cet enfant, en petit.
+        <p className="text-xs leading-relaxed text-gray-500">
+          Personnes qui peuvent récupérer {prenom} à l’arrivée, sans utiliser
+          Mooveee : une voisine, une baby-sitter, une grand-mère sans
+          smartphone… Pour quelqu’un qui conduit aussi, invitez-le plutôt dans
+          votre foyer.
         </p>
       ) : (
         <ul className="space-y-2">

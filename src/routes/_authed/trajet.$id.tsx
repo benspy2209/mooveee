@@ -10,6 +10,8 @@ import {
   libelleBoutonDepot,
   lieuxAffiches,
   lireFicheLocale,
+  lienItineraire,
+  lienTelephone,
 } from '@/lib/fiche-trajet'
 
 import type { Fiche, FicheEvenement } from '@/lib/fiche-trajet'
@@ -293,6 +295,10 @@ function FicheTrajetPage() {
           )}
         </CarteVedette>
 
+        {/* Lot 17 (étape 2) : tour de rôle depuis un trajet régulier, haut
+            de fiche pour être trouvé (retour client du 29/12). */}
+        <ProposerTourDeRole tripId={id} />
+
         <LigneCarte
           icone={UserRound}
           teinte="menthe"
@@ -305,6 +311,55 @@ function FicheTrajetPage() {
             fiche.driver_first_name ? 'conducteur désigné' : 'non désigné'
           }
         />
+
+        {/* Supplément du 29/12, point 2 : la fiche réunit le point de
+            rendez-vous (Itinéraire) et le contact (Appeler), visibles
+            seulement par les familles du trajet confirmé. */}
+        {(() => {
+          const itineraire = lienItineraire(
+            fiche.meeting_point,
+            fiche.meeting_point_lat,
+            fiche.meeting_point_lng,
+          )
+          const contacts = fiche.contacts ?? []
+          if (!itineraire && contacts.length === 0) return null
+          return (
+            <div className="flex flex-wrap gap-2">
+              {itineraire && (
+                <a
+                  href={itineraire}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-ghost inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold no-underline"
+                >
+                  <MapPin aria-hidden className="h-4 w-4" />
+                  Itinéraire
+                </a>
+              )}
+              {contacts.map((c) => (
+                <a
+                  key={c.phone}
+                  href={lienTelephone(c.phone)}
+                  className="btn-lagoon inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold no-underline"
+                >
+                  <PhoneCall aria-hidden className="h-4 w-4" />
+                  Appeler{' '}
+                  {c.first_name ??
+                    (c.role === 'conducteur' ? 'le conducteur' : 'le parent')}
+                </a>
+              ))}
+            </div>
+          )
+        })()}
+        {fiche.covered_by_trip_id && (
+          <Link
+            to="/trajet/$id"
+            params={{ id: fiche.covered_by_trip_id }}
+            className="block btn-lagoon px-4 py-3 text-center text-base font-semibold no-underline"
+          >
+            Ouvrir le trajet du conducteur
+          </Link>
+        )}
 
         {/* Lot 8 (étape 2) : qui vient chercher l'enfant, après réservation. */}
         {!fiche.i_am_driver && fiche.driver_card && (
@@ -321,8 +376,6 @@ function FicheTrajetPage() {
           key={`suivi-${fiche.driver_first_name ?? ''}`}
           tripId={id}
         />
-        {/* Lot 17 (étape 2) : tour de rôle depuis un trajet régulier. */}
-        <ProposerTourDeRole tripId={id} />
         {fiche.i_am_driver &&
           fiche.status !== 'annule' &&
           new Date(fiche.scheduled_at).getTime() > Date.now() - 3600_000 && (

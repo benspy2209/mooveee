@@ -202,7 +202,7 @@ function Calendrier() {
             cherche
           </span>
           <span className="flex items-center gap-1">
-            <i className="h-2.5 w-2.5 rounded-full bg-[#d9573a]" /> à couvrir
+            <i className="h-2.5 w-2.5 rounded-full bg-[#d9573a]" /> à organiser
           </span>
         </div>
       </div>

@@ -11,7 +11,7 @@ import { messageErreur } from '@/lib/erreurs'
 export function BoutonVocal({
   variante = 'icone',
 }: {
-  variante?: 'grand' | 'icone'
+  variante?: 'grand' | 'icone' | 'entete'
 }) {
   const { user } = useAuth()
   const [ouvert, setOuvert] = useState(false)
@@ -42,7 +42,30 @@ export function BoutonVocal({
 
   return (
     <>
-      {variante === 'grand' ? (
+      {variante === 'entete' ? (
+        // Maquette de navigation du 28/12 : en grand dans l'en-tête vert,
+        // avec « Bientôt » pendant le pilote.
+        <button
+          type="button"
+          onClick={() => setOuvert(true)}
+          className="flex w-full items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 text-left text-white ring-1 ring-white/30"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[var(--forest)]">
+            <Mic aria-hidden className="h-6 w-6" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-bold">
+              Dites-le à voix haute
+            </span>
+            <span className="block text-xs opacity-90">
+              « Il me faut quelqu’un pour Zoé mercredi au tennis »
+            </span>
+          </span>
+          <span className="shrink-0 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[var(--forest)]">
+            Bientôt
+          </span>
+        </button>
+      ) : variante === 'grand' ? (
         <button
           type="button"
           onClick={() => setOuvert(true)}

@@ -48,6 +48,7 @@ import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
 import { labelMatch } from '@/lib/rendezvous'
 import { lireApercuInvitation } from '@/lib/apercuInvitation'
+import { DemandesDesFamilles } from '@/components/TrouverQuelquun'
 import { BoutonVocal } from '@/components/BoutonVocal'
 import { PlaceField } from '@/components/PlaceField'
 import { lireLieu } from '@/lib/places'
@@ -437,6 +438,9 @@ function HubsPage() {
             action={<BoutonVocal />}
           />
         )}
+        {/* « Trouver quelqu'un » (0070) : les besoins publiés par les
+            familles des cercles, avec « Je peux » / « Pas cette fois ». */}
+        {!trajet && <DemandesDesFamilles />}
         {trajet && validated.length > 1 && (
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="text-gray-600">Chercher dans :</span>

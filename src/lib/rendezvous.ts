@@ -65,5 +65,13 @@ export function estDomicile(libelle: string | null): boolean {
 // « Maison ». La règle « jamais Domicile » vaut pour les autres familles.
 export function lieuPourLeFoyer(libelle: string | null): string {
   if (estDomicile(libelle)) return 'Maison'
-  return libelle?.trim() ?? ''
+  return majuscule(libelle?.trim() ?? '')
+}
+
+// Topo du 28/12, point 1 : « piscine waterloo » s'affiche « Piscine
+// waterloo », comme « Solfège ». Seule la première lettre change.
+export function majuscule(texte: string): string {
+  return texte
+    ? texte.charAt(0).toLocaleUpperCase('fr-BE') + texte.slice(1)
+    : ''
 }

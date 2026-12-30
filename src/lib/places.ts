@@ -11,7 +11,14 @@
 import { supabase } from '@/lib/supabase'
 import { messageErreur } from '@/lib/erreurs'
 import { bboxRecherche, trierParDistance } from '@/lib/zone'
-import { adresseDeMaison, fusionnerSuggestions } from '@/lib/lieux-regles'
+import {
+  adresseDeMaison,
+  analyserRecherche,
+  classerParGenre,
+  fusionnerSuggestions,
+  sansAccents,
+} from '@/lib/lieux-regles'
+import type { GenreLieu, TypeLieuParent } from '@/lib/lieux-regles'
 import type { Point } from '@/lib/zone'
 
 export interface PlaceSuggestion {
@@ -24,6 +31,8 @@ export interface PlaceSuggestion {
   lng: number | null
   address?: string | null
   source?: 'google' | 'osm'
+  /** Tag OSM principal (« leisure:swimming_pool »), Photon seulement. */
+  categorie?: string | null
 }
 
 /** Résultat d'une recherche : suggestions, ou saisie refusée (adresse). */
@@ -51,6 +60,7 @@ export interface FavoritePlace {
 }
 
 const PHOTON_URL = 'https://photon.komoot.io/api'
+const PHOTON_REVERSE_URL = 'https://photon.komoot.io/reverse'
 
 // Centre par défaut : centre approximatif de la Belgique.
 export const CENTRE_BELGIQUE: Point = { lat: 50.7, lng: 4.5 }
@@ -60,6 +70,8 @@ interface PhotonFeature {
   properties?: {
     osm_type?: string
     osm_id?: number
+    osm_key?: string
+    osm_value?: string
     name?: string
     street?: string
     housenumber?: string
@@ -83,6 +95,13 @@ async function searchPhoton(
     `${PHOTON_URL}?q=${encodeURIComponent(query)}` +
     `&lang=fr&limit=8&lat=${centre.lat.toFixed(2)}&lon=${centre.lng.toFixed(2)}` +
     `&bbox=${b.minLng.toFixed(3)},${b.minLat.toFixed(3)},${b.maxLng.toFixed(3)},${b.maxLat.toFixed(3)}`
+  return trierParDistance(await lirePhoton(url, signal), centre).slice(0, 6)
+}
+
+async function lirePhoton(
+  url: string,
+  signal?: AbortSignal,
+): Promise<Array<PlaceSuggestion>> {
   const response = await fetch(url, { signal })
   if (!response.ok) {
     throw new Error(`Recherche de lieu indisponible (${response.status})`)
@@ -105,9 +124,71 @@ async function searchPhoton(
       municipality: props.city ?? props.state ?? null,
       lat: lat ?? null,
       lng: lng ?? null,
+      categorie:
+        props.osm_key && props.osm_value
+          ? `${props.osm_key}:${props.osm_value}`
+          : null,
     })
   }
-  return trierParDistance(suggestions, centre).slice(0, 6)
+  return suggestions
+}
+
+// Topo de Stéphane, point 9 : « piscine waterloo ». Photon cherche dans les
+// noms : « Nausicaa » (la piscine de Waterloo) ne contient ni « piscine »
+// ni « Waterloo ». Le mot générique devient un filtre osm_tag, et :
+// - le reste est cherché comme nom parmi les lieux de ce genre ;
+// - si le reste est une commune, les lieux de ce genre autour d'elle ;
+// - sans reste, les lieux de ce genre autour du centre de recherche.
+async function searchPhotonParGenre(
+  query: string,
+  genre: GenreLieu,
+  reste: string,
+  signal: AbortSignal | undefined,
+  centre: Point,
+): Promise<Array<PlaceSuggestion>> {
+  const tags = [...genre.tagsForts, ...genre.tagsLarges]
+    .map((t) => `&osm_tag=${encodeURIComponent(t)}`)
+    .join('')
+  const b = bboxRecherche(query, centre)
+  const zone =
+    `&bbox=${b.minLng.toFixed(3)},${b.minLat.toFixed(3)},` +
+    `${b.maxLng.toFixed(3)},${b.maxLat.toFixed(3)}`
+  const pres = (p: Point) => `&lat=${p.lat.toFixed(4)}&lon=${p.lng.toFixed(4)}`
+  const autour = (p: Point, km: number) =>
+    lirePhoton(
+      `${PHOTON_REVERSE_URL}?lang=fr&limit=15&radius=${km}${pres(p)}${tags}`,
+      signal,
+    ).then((l) => trierParDistance(l, p))
+
+  if (reste.length < 2) {
+    return classerParGenre(await autour(centre, 5), genre, '')
+  }
+
+  const parNom = lirePhoton(
+    `${PHOTON_URL}?q=${encodeURIComponent(reste)}&lang=fr&limit=10` +
+      `${pres(centre)}${zone}${tags}`,
+    signal,
+  ).then((l) => trierParDistance(l, centre))
+  const dansLaCommune = lirePhoton(
+    `${PHOTON_URL}?q=${encodeURIComponent(reste)}&lang=fr&limit=1` +
+      `&layer=city&layer=locality&layer=district${pres(centre)}${zone}`,
+    signal,
+  ).then((communes) => {
+    const c = communes[0] as PlaceSuggestion | undefined
+    const meme = (t: string) => sansAccents(t).replace(/[^a-z0-9]/g, '')
+    if (!c || c.lat == null || c.lng == null || meme(c.label) !== meme(reste))
+      return []
+    return autour({ lat: c.lat, lng: c.lng }, 4)
+  })
+  const [a, b2] = await Promise.all([
+    parNom.catch(() => []),
+    dansLaCommune.catch(() => []),
+  ])
+  return classerParGenre(
+    fusionnerSuggestions([], [...b2, ...a], 30),
+    genre,
+    reste,
+  )
 }
 
 const GOOGLE_LIEUX = import.meta.env.VITE_LIEUX_GOOGLE === 'on'
@@ -166,11 +247,23 @@ export async function rechercherLieux(
 ): Promise<RechercheLieux> {
   if (adresseDeMaison(query)) return { suggestions: [], adresse: true }
   if (!GOOGLE_LIEUX) {
-    const [annuaire, osm] = await Promise.all([
+    const { genre, reste } = analyserRecherche(query)
+    const [annuaire, osm, parGenre] = await Promise.all([
       chercherAnnuaire(query, centre).catch(() => []),
       searchPhoton(query, signal, centre),
+      genre
+        ? searchPhotonParGenre(query, genre, reste, signal, centre).catch(
+            () => [],
+          )
+        : Promise.resolve([]),
     ])
-    return { suggestions: fusionnerSuggestions(annuaire, osm), adresse: false }
+    return {
+      suggestions: fusionnerSuggestions(
+        annuaire,
+        fusionnerSuggestions([], [...parGenre, ...osm], 30),
+      ),
+      adresse: false,
+    }
   }
   try {
     const { data, error } = await supabase.functions.invoke<{
@@ -411,4 +504,88 @@ export async function lireLieu(placeId: string): Promise<LieuComplet | null> {
     lat: data.lat == null ? null : Number(data.lat),
     lng: data.lng == null ? null : Number(data.lng),
   }
+}
+
+// ---------------------------------------------------------------------------
+// « Vous ne trouvez pas ? Ajouter ce lieu » (topo de Stéphane, point 10).
+// ---------------------------------------------------------------------------
+
+export interface RueGeocodee {
+  lat: number
+  lng: number
+  municipality: string | null
+  postalCode: string | null
+}
+
+/** Position d'une rue (sans numéro) par Photon, la plus proche du centre. */
+export async function geocoderRue(
+  rue: string,
+  centre: Point = CENTRE_BELGIQUE,
+): Promise<RueGeocodee | null> {
+  if (adresseDeMaison(rue)) return null
+  const b = bboxRecherche('xxxxxxxx', centre)
+  const url =
+    `${PHOTON_URL}?q=${encodeURIComponent(rue)}&lang=fr&limit=3` +
+    `&layer=street&layer=locality&layer=district&layer=city` +
+    `&lat=${centre.lat.toFixed(2)}&lon=${centre.lng.toFixed(2)}` +
+    `&bbox=${b.minLng.toFixed(3)},${b.minLat.toFixed(3)},${b.maxLng.toFixed(3)},${b.maxLat.toFixed(3)}`
+  const response = await fetch(url)
+  if (!response.ok) return null
+  const payload = (await response.json()) as { features?: Array<PhotonFeature> }
+  const f = payload.features?.[0]
+  const coords = f?.geometry?.coordinates
+  if (!f || !coords) return null
+  return {
+    lat: coords[1],
+    lng: coords[0],
+    municipality: f.properties?.city ?? f.properties?.state ?? null,
+    postalCode: f.properties?.postcode ?? null,
+  }
+}
+
+export interface NouveauLieu {
+  label: string
+  aliases: Array<string>
+  type: TypeLieuParent
+  rue: string
+  lat: number
+  lng: number
+  site: string | null
+  municipality: string | null
+  postalCode: string | null
+}
+
+export interface ResultatAjoutLieu {
+  id: string
+  label: string
+  /** Un lieu existe déjà à moins de 100 m : rien n'a été créé. */
+  doublon: boolean
+}
+
+/**
+ * Lieu ajouté par un parent : visible par son foyer seulement, jusqu'à ce
+ * qu'une autre famille le choisisse. Le site web est gardé, pas affiché.
+ */
+export async function ajouterLieuParent(
+  householdId: string,
+  lieu: NouveauLieu,
+  forcer = false,
+): Promise<ResultatAjoutLieu> {
+  const { data, error } = await supabase.rpc('add_parent_place', {
+    p_label: lieu.label,
+    p_aliases: lieu.aliases,
+    p_type: lieu.type,
+    p_street: lieu.rue,
+    p_lat: lieu.lat,
+    p_lng: lieu.lng,
+    p_website: lieu.site ?? '',
+    p_force: forcer,
+    p_municipality: lieu.municipality ?? undefined,
+    p_postal_code: lieu.postalCode ?? undefined,
+    p_household: householdId,
+  })
+  if (error) throw new Error(messageErreur(error))
+  const r = data as { id?: string; label?: string; doublon?: boolean } | null
+  if (!r?.id || !r.label) throw new Error('Lieu non enregistré.')
+  return { id: r.id, label: r.label, doublon: r.doublon === true }
 }

@@ -213,6 +213,7 @@ export type Database = {
         Row: {
           birth_year: number | null
           booster_seat: boolean
+          color: string | null
           created_at: string
           first_name: string
           household_id: string
@@ -225,6 +226,7 @@ export type Database = {
         Insert: {
           birth_year?: number | null
           booster_seat?: boolean
+          color?: string | null
           created_at?: string
           first_name: string
           household_id: string
@@ -236,6 +238,7 @@ export type Database = {
         Update: {
           birth_year?: number | null
           booster_seat?: boolean
+          color?: string | null
           created_at?: string
           first_name?: string
           household_id?: string
@@ -1847,6 +1850,7 @@ export type Database = {
       }
       places: {
         Row: {
+          added_by_household: string | null
           address: string | null
           aliases: string[]
           coords_at: string | null
@@ -1859,10 +1863,15 @@ export type Database = {
           lat: number | null
           lng: number | null
           municipality: string | null
+          place_type: string | null
           postal_code: string | null
+          visibility: string
+          website: string | null
+          website_validated_at: string | null
         }
         ComputedFields: never
         Insert: {
+          added_by_household?: string | null
           address?: string | null
           aliases?: string[]
           coords_at?: string | null
@@ -1875,9 +1884,14 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           municipality?: string | null
+          place_type?: string | null
           postal_code?: string | null
+          visibility?: string
+          website?: string | null
+          website_validated_at?: string | null
         }
         Update: {
+          added_by_household?: string | null
           address?: string | null
           aliases?: string[]
           coords_at?: string | null
@@ -1890,9 +1904,20 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           municipality?: string | null
+          place_type?: string | null
           postal_code?: string | null
+          visibility?: string
+          website?: string | null
+          website_validated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "places_added_by_household_fkey"
+            columns: ["added_by_household"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "places_created_by_fkey"
             columns: ["created_by"]
@@ -2025,8 +2050,11 @@ export type Database = {
           ends_on: string
           hub_id: string
           id: string
+          include_weekend: boolean
+          kind: string
           label: string
           pattern: string
+          split: string
           starts_on: string
           status: string
         }
@@ -2038,8 +2066,11 @@ export type Database = {
           ends_on: string
           hub_id: string
           id?: string
+          include_weekend?: boolean
+          kind?: string
           label: string
           pattern: string
+          split?: string
           starts_on: string
           status?: string
         }
@@ -2050,8 +2081,11 @@ export type Database = {
           ends_on?: string
           hub_id?: string
           id?: string
+          include_weekend?: boolean
+          kind?: string
           label?: string
           pattern?: string
+          split?: string
           starts_on?: string
           status?: string
         }
@@ -2132,6 +2166,7 @@ export type Database = {
       rotation_occurrences: {
         Row: {
           agreement_id: string
+          direction: Database["public"]["Enums"]["trip_direction"]
           driver_household_id: string | null
           driver_trip_id: string | null
           on_date: string
@@ -2141,6 +2176,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           agreement_id: string
+          direction: Database["public"]["Enums"]["trip_direction"]
           driver_household_id?: string | null
           driver_trip_id?: string | null
           on_date: string
@@ -2149,6 +2185,7 @@ export type Database = {
         }
         Update: {
           agreement_id?: string
+          direction?: Database["public"]["Enums"]["trip_direction"]
           driver_household_id?: string | null
           driver_trip_id?: string | null
           on_date?: string
@@ -2661,6 +2698,139 @@ export type Database = {
           },
         ]
       }
+      trip_need_offers: {
+        Row: {
+          created_at: string
+          driver_household_id: string
+          driver_id: string
+          id: string
+          need_id: string
+          responded_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          driver_household_id: string
+          driver_id: string
+          id?: string
+          need_id: string
+          responded_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          driver_household_id?: string
+          driver_id?: string
+          id?: string
+          need_id?: string
+          responded_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_need_offers_driver_household_id_fkey"
+            columns: ["driver_household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_need_offers_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_need_offers_need_id_fkey"
+            columns: ["need_id"]
+            isOneToOne: false
+            referencedRelation: "trip_needs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_needs: {
+        Row: {
+          accepted_offer_id: string | null
+          closed_at: string | null
+          created_at: string
+          driver_trip_id: string | null
+          household_id: string
+          id: string
+          requested_by: string | null
+          status: string
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_offer_id?: string | null
+          closed_at?: string | null
+          created_at?: string
+          driver_trip_id?: string | null
+          household_id: string
+          id?: string
+          requested_by?: string | null
+          status?: string
+          trip_id: string
+        }
+        Update: {
+          accepted_offer_id?: string | null
+          closed_at?: string | null
+          created_at?: string
+          driver_trip_id?: string | null
+          household_id?: string
+          id?: string
+          requested_by?: string | null
+          status?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_needs_driver_trip_id_fkey"
+            columns: ["driver_trip_id"]
+            isOneToOne: false
+            referencedRelation: "hub_trips_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_needs_driver_trip_id_fkey"
+            columns: ["driver_trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_needs_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_needs_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_needs_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: true
+            referencedRelation: "hub_trips_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_needs_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: true
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_offers: {
         Row: {
           boosters: number
@@ -3033,6 +3203,7 @@ export type Database = {
       trips: {
         Row: {
           activity_id: string | null
+          covered_by_trip_id: string | null
           created_at: string
           departure_zone: string | null
           destination_label: string | null
@@ -3064,6 +3235,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           activity_id?: string | null
+          covered_by_trip_id?: string | null
           created_at?: string
           departure_zone?: string | null
           destination_label?: string | null
@@ -3094,6 +3266,7 @@ export type Database = {
         }
         Update: {
           activity_id?: string | null
+          covered_by_trip_id?: string | null
           created_at?: string
           departure_zone?: string | null
           destination_label?: string | null
@@ -3128,6 +3301,20 @@ export type Database = {
             columns: ["activity_id"]
             isOneToOne: false
             referencedRelation: "activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trips_covered_by_trip_id_fkey"
+            columns: ["covered_by_trip_id"]
+            isOneToOne: false
+            referencedRelation: "hub_trips_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trips_covered_by_trip_id_fkey"
+            columns: ["covered_by_trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
             referencedColumns: ["id"]
           },
           {
@@ -3437,11 +3624,28 @@ export type Database = {
         Returns: string
       }
       accept_hub_link: { Args: { p_relation: string }; Returns: undefined }
+      accept_need_offer: { Args: { p_offer: string }; Returns: string }
       accept_rotation: {
         Args: { p_activity: string; p_agreement: string }
         Returns: string
       }
       accept_trip_request: { Args: { p_request: string }; Returns: undefined }
+      add_parent_place: {
+        Args: {
+          p_aliases: string[]
+          p_force?: boolean
+          p_household?: string
+          p_label: string
+          p_lat: number
+          p_lng: number
+          p_municipality?: string
+          p_postal_code?: string
+          p_street: string
+          p_type: string
+          p_website: string
+        }
+        Returns: Json
+      }
       add_place_alias: {
         Args: { p_place: string; p_surnom: string }
         Returns: string[]
@@ -3497,6 +3701,7 @@ export type Database = {
         Returns: string
       }
       brussels_label: { Args: { ts: string }; Returns: string }
+      cancel_need: { Args: { p_trip: string }; Returns: undefined }
       changer_alertes_email: { Args: { p_actif: boolean }; Returns: undefined }
       changer_niveau_notifications: {
         Args: { p_niveau: string }
@@ -3594,6 +3799,10 @@ export type Database = {
       households_blocked: {
         Args: { p_a: string; p_b: string }
         Returns: boolean
+      }
+      households_common_hub: {
+        Args: { p_a: string; p_b: string }
+        Returns: string
       }
       hub_create_first_meeting_point: {
         Args: { p_hub: string }
@@ -3728,6 +3937,33 @@ export type Database = {
           trip_id: string
         }[]
       }
+      need_offers_for_trip: {
+        Args: { p_trip: string }
+        Returns: {
+          created_at: string
+          driver_first_name: string
+          hub_name: string
+          offer_id: string
+          status: string
+        }[]
+      }
+      needs_for_me: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          activity_label: string
+          children_count: number
+          departure_zone: string
+          direction: Database["public"]["Enums"]["trip_direction"]
+          hub_name: string
+          meeting_point_label: string
+          my_offer_status: string
+          need_id: string
+          need_status: string
+          parent_first_name: string
+          place_label: string
+          scheduled_at: string
+        }[]
+      }
       next_school_holiday: { Args: { p_from: string }; Returns: string }
       normaliser_lieu: { Args: { p: string }; Returns: string }
       note_call_attempt: {
@@ -3751,6 +3987,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      offer_for_need: { Args: { p_need: string }; Returns: undefined }
       open_trip_request_discussion: {
         Args: { p_request: string }
         Returns: undefined
@@ -3818,6 +4055,18 @@ export type Database = {
         }
         Returns: string
       }
+      propose_rotation_stage: {
+        Args: {
+          p_ends_on: string
+          p_households: string[]
+          p_hub: string
+          p_split: string
+          p_starts_on: string
+          p_trip: string
+          p_weekend?: boolean
+        }
+        Returns: string
+      }
       propose_trip_request_terms: {
         Args: {
           p_booster: string
@@ -3866,6 +4115,7 @@ export type Database = {
           status: Database["public"]["Enums"]["trip_status"]
         }[]
       }
+      publish_need: { Args: { p_trip: string }; Returns: string }
       purge_donnees_expirees: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -3930,9 +4180,25 @@ export type Database = {
           label: string
         }[]
       }
+      rotation_families: {
+        Args: { p_agreement: string }
+        Returns: {
+          household_id: string
+          label: string
+          mine: boolean
+        }[]
+      }
       rotation_household_in_hub: {
         Args: { p_household: string; p_hub: string }
         Returns: boolean
+      }
+      rotation_my_circles: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          hub_id: string
+          name: string
+          other_families: number
+        }[]
       }
       rotation_overview: {
         Args: Record<PropertyKey, never>
@@ -3944,21 +4210,38 @@ export type Database = {
           ends_on: string
           families: string
           hub_name: string
+          kind: string
           label: string
           my_days: number
           my_household_id: string
           past_total: number
           pattern: string
+          split: string
           starts_on: string
           status: string
           waiting_count: number
         }[]
       }
       rotation_plan: { Args: { p_agreement: string }; Returns: undefined }
+      rotation_stage_table: {
+        Args: { p_agreement: string }
+        Returns: undefined
+      }
+      rotation_swap_cell: {
+        Args: {
+          p_agreement: string
+          p_date: string
+          p_direction: Database["public"]["Enums"]["trip_direction"]
+          p_household: string
+        }
+        Returns: undefined
+      }
       rotation_take_over: { Args: { p_trip: string }; Returns: undefined }
       rotation_upcoming: {
         Args: { p_agreement: string }
         Returns: {
+          direction: Database["public"]["Enums"]["trip_direction"]
+          driver_household_id: string
           family: string
           mine: boolean
           on_date: string
@@ -4071,6 +4354,7 @@ export type Database = {
         Args: { p_trip: string }
         Returns: string[]
       }
+      trip_public_place: { Args: { p_trip: string }; Returns: string }
       trip_replacement_status: {
         Args: { p_trip: string }
         Returns: {
@@ -4108,6 +4392,7 @@ export type Database = {
       }
       validate_meeting_point: { Args: { p_mp: string }; Returns: undefined }
       weekly_recap_tick: { Args: { p_now?: string }; Returns: number }
+      withdraw_need_offer: { Args: { p_need: string }; Returns: undefined }
       withdraw_trip_request: { Args: { p_request: string }; Returns: undefined }
       withdraw_trip_request_approval: {
         Args: { p_proposal: string }

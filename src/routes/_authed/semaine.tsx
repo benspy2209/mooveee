@@ -35,32 +35,39 @@ import {
   Pastille,
   TitreEcran,
 } from '@/components/ui-mooveee'
-import { LIBELLE_STATUT, feuTrajet, statutTrajet } from '@/lib/parcours'
+import {
+  COULEUR_FEU,
+  LIBELLE_STATUT,
+  feuTrajet,
+  statutTrajet,
+} from '@/lib/parcours'
 import { periodeDe } from '@/lib/vacances'
 import { useVacancesFoyer } from '@/components/Vacances'
 import {
   BoutonJeConduis,
   CarteReservation,
-  DemandeAuFoyer,
   GrilleHoraire,
   LegendeFeux,
   bordFeu,
   useDemandesFoyer,
   useReservations,
 } from '@/components/CalendrierCouleurs'
+import { TrouverQuelquun, useBesoins } from '@/components/TrouverQuelquun'
+import { EtiquetteEnfant, PastilleEnfant } from '@/components/CouleurEnfant'
+import { couleursEnfants, TEINTE_ENFANT } from '@/lib/couleur-enfant'
 import { decaler, grilleMois, plageVue } from '@/lib/calendrier'
 import { marquerVisiteVue, visiteDejaVue } from '@/lib/visite'
 
 import type { EtatParcours, StatutTrajet } from '@/lib/parcours'
 import type { Vue } from '@/lib/calendrier'
-import type { Statut, Teinte } from '@/components/ui-mooveee'
+import type { Statut } from '@/components/ui-mooveee'
 
 import type { FormEvent } from 'react'
 import type { PlaceValue } from '@/components/PlaceField'
 import type { WallClock } from '@/lib/trips'
 import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
-import { lieuPourLeFoyer, pointParDefaut } from '@/lib/rendezvous'
+import { lieuPourLeFoyer, majuscule, pointParDefaut } from '@/lib/rendezvous'
 import { BoutonVocal } from '@/components/BoutonVocal'
 import { BoutonSemaineRemplie } from '@/components/RecapSemaine'
 import { BoutonJeNePeuxPlus } from '@/components/Desistement'
@@ -71,6 +78,7 @@ type TripDirection = Database['public']['Enums']['trip_direction']
 interface ChildOption {
   id: string
   first_name: string
+  color: string | null
 }
 
 interface Member {
@@ -81,6 +89,7 @@ interface Member {
 interface Trip {
   id: string
   activity_id: string | null
+  covered_by_trip_id?: string | null
   direction: TripDirection
   status: TripStatus
   driver_id: string | null
@@ -117,24 +126,6 @@ const DAY_LABELS = [
   'Dimanche',
 ]
 
-const CHILD_COLORS = [
-  'border-blue-300 bg-blue-50 text-blue-900',
-  'border-green-300 bg-green-50 text-green-900',
-  'border-amber-300 bg-amber-50 text-amber-900',
-  'border-purple-300 bg-purple-50 text-purple-900',
-  'border-pink-300 bg-pink-50 text-pink-900',
-  'border-teal-300 bg-teal-50 text-teal-900',
-]
-
-// Teinte de la pastille d'initiale de chaque enfant (maquettes : une
-// couleur par enfant, la même partout).
-const TEINTES_ENFANT = [
-  'peche',
-  'soleil',
-  'lavande',
-  'menthe',
-] as const satisfies ReadonlyArray<Teinte>
-
 // Icône de statut de la ligne d'un trajet. Le libellé en toutes lettres
 // accompagne toujours l'icône (LIBELLE_STATUT).
 const STATUT_ICONE: Record<StatutTrajet, Statut | null> = {
@@ -144,8 +135,18 @@ const STATUT_ICONE: Record<StatutTrajet, Statut | null> = {
   vacances: null,
   je_conduis: 'ok',
   aide_demandee: 'attente',
+  conducteur_trouve: 'attente',
   attente_accord: 'attente',
   confirme: 'ok',
+}
+
+function jourLong(iso: string): string {
+  return new Date(iso).toLocaleDateString('fr-BE', {
+    timeZone: 'Europe/Brussels',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
 }
 
 function formatTime(w: WallClock): string {
@@ -252,7 +253,7 @@ function SemainePage() {
     ] = await Promise.all([
       supabase
         .from('children')
-        .select('id, first_name')
+        .select('id, first_name, color')
         .eq('household_id', membership.household_id)
         .order('created_at'),
       supabase
@@ -268,7 +269,7 @@ function SemainePage() {
       supabase
         .from('trips')
         .select(
-          'id, activity_id, direction, status, driver_id, scheduled_at, origin_label, destination_label, hub_id, published_to_hub, seats_total, seats_available, meeting_point_id, departure_zone, linked_trip_id, has_children, activities(label), trip_children(child_id)',
+          'id, activity_id, covered_by_trip_id, direction, status, driver_id, scheduled_at, origin_label, destination_label, hub_id, published_to_hub, seats_total, seats_available, meeting_point_id, departure_zone, linked_trip_id, has_children, activities(label), trip_children(child_id)',
         )
         .eq('household_id', membership.household_id)
         .gte('scheduled_at', from)
@@ -467,19 +468,12 @@ function SemainePage() {
 // Pastille d'état du trajet. Chaque couleur porte son libellé : la
 // couleur seule ne doit jamais être la seule information (porteur,
 // 30/10, et accessibilité).
-const COULEUR_STATUT: Record<string, { fond: string; texte: string }> = {
-  annule: { fond: 'rgba(107, 114, 128, 0.14)', texte: '#4b5563' },
-  passe: { fond: 'rgba(107, 114, 128, 0.14)', texte: '#4b5563' },
-  a_organiser: { fond: 'rgba(201, 138, 46, 0.14)', texte: '#8a5a12' },
-  vacances: { fond: '#e8eef5', texte: '#3d5875' },
-  je_conduis: { fond: 'rgba(47, 133, 128, 0.14)', texte: '#1f6b66' },
-  aide_demandee: { fond: 'rgba(59, 130, 246, 0.14)', texte: '#1d4ed8' },
-  attente_accord: { fond: 'rgba(139, 92, 246, 0.14)', texte: '#6d28d9' },
-  confirme: { fond: 'rgba(22, 163, 74, 0.14)', texte: '#15803d' },
-}
+// Une seule échelle de couleurs pour les états (topo du 28/12, point 1) :
+// la pastille reprend la couleur du feu de la légende.
+const COULEUR_STATUT = (statut: StatutTrajet) => COULEUR_FEU[feuTrajet(statut)]
 
 function StatutPastille({ statut }: { statut: StatutTrajet }) {
-  const couleur = COULEUR_STATUT[statut]
+  const couleur = COULEUR_STATUT(statut)
   return (
     <span
       className="rounded-full px-2.5 py-0.5 text-xs font-semibold"
@@ -601,7 +595,7 @@ function MoisGrille({
                       <span
                         key={st}
                         className="h-1.5 w-1.5 rounded-full"
-                        style={{ background: COULEUR_STATUT[st].texte }}
+                        style={{ background: COULEUR_STATUT(st).bord }}
                       />
                     ))}
                   </span>
@@ -618,7 +612,7 @@ function MoisGrille({
             <li key={st} className="flex items-center gap-1">
               <span
                 className="h-2 w-2 rounded-full"
-                style={{ background: COULEUR_STATUT[st].texte }}
+                style={{ background: COULEUR_STATUT(st).bord }}
                 aria-hidden
               />
               {LIBELLE_STATUT[st]}
@@ -699,6 +693,12 @@ function WeekScreen({
   }, [householdId, nbActivites, onChanged])
 
   const childName = new Map(childrenList.map((c) => [c.id, c.first_name]))
+  // Une couleur par enfant, la même partout (lib/couleur-enfant, 0071).
+  const couleurs = couleursEnfants(childrenList)
+  const teinteDe = (id: string | undefined) => {
+    const c = id ? couleurs.get(id) : undefined
+    return c ? TEINTE_ENFANT[c] : undefined
+  }
   const selectedTrip = trips.find((t) => t.id === selectedTripId) ?? null
 
   const weekStartDate = fromBrusselsWallClock({ ...weekStart, hh: 12 })
@@ -748,11 +748,29 @@ function WeekScreen({
     hh: 0,
     mm: 0,
   })
-  const reservations = useReservations(debutPlage, finPlage, trips.length)
+  // La clé change aussi quand un trajet passe « couvert par un autre »
+  // (Trouver quelqu'un, 0070) : le prénom du conducteur s'affiche aussitôt.
+  const reservations = useReservations(
+    debutPlage,
+    finPlage,
+    trips.length +
+      trips.filter((t) => t.covered_by_trip_id).length * 1000 +
+      trips.filter((t) => t.status === 'couvert').length * 1000000,
+  )
   const [cleDemandes, setCleDemandes] = useState(0)
   const demandesFoyer = useDemandesFoyer(
     trips.map((t) => t.id),
     cleDemandes,
+  )
+  const besoins = useBesoins(
+    trips.map((t) => t.id),
+    cleDemandes,
+  )
+  // Un trajet couvert par un conducteur d'un cercle (0070) affiche son
+  // prénom ; la carte « Place réservée » correspondante n'est pas répétée.
+  const resaParTrajet = new Map(reservations.map((r) => [r.trip_id, r]))
+  const trajetsCouvrants = new Set(
+    trips.map((t) => t.covered_by_trip_id).filter((x): x is string => !!x),
   )
   const estAdulteDuFoyer =
     userId !== null && members.some((m) => m.user_id === userId)
@@ -765,6 +783,10 @@ function WeekScreen({
       publieAuHub: trip.published_to_hub,
       demandesEnAttente: demandesParTrajet.get(trip.id) ?? 0,
       scheduledAt: trip.scheduled_at,
+      couvertParAutre: !!trip.covered_by_trip_id,
+      besoin: ((b) => (b === 'recherche' || b === 'trouve' ? b : null))(
+        besoins.get(trip.id),
+      ),
       enVacances:
         trip.activity_id !== null &&
         periodeDe(trip.scheduled_at, vacances) !== null,
@@ -849,6 +871,11 @@ function WeekScreen({
           <LegendeFeux />
           {vue === 'semaine' && userId && (
             <BoutonSemaineRemplie
+              aOrganiser={
+                dayColumns
+                  .flatMap((c) => c.dayTrips)
+                  .filter((t) => statutDe(t) === 'a_organiser').length
+              }
               householdId={householdId}
               userId={userId}
               weekStart={`${weekStart.y}-${String(weekStart.m).padStart(2, '0')}-${String(weekStart.d).padStart(2, '0')}`}
@@ -909,14 +936,16 @@ function WeekScreen({
               <span className="text-xs font-semibold text-gray-600">
                 Enfants
               </span>
-              {childrenList.map((child, i) => (
-                <span
-                  key={child.id}
-                  className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${CHILD_COLORS[i % CHILD_COLORS.length]}`}
-                >
-                  {child.first_name}
-                </span>
-              ))}
+              {childrenList.map((child) => {
+                const teinte = teinteDe(child.id)
+                return teinte ? (
+                  <EtiquetteEnfant
+                    key={child.id}
+                    prenom={child.first_name}
+                    teinte={teinte}
+                  />
+                ) : null
+              })}
             </div>
           )}
 
@@ -942,12 +971,14 @@ function WeekScreen({
                   scheduled_at: t.scheduled_at,
                   titre: `${t.activities?.label ?? 'Trajet'} ${t.direction === 'aller' ? '→' : '←'}`,
                   feu: feuTrajet(statutDe(t)),
+                  enfant: teinteDe(t.trip_children[0]?.child_id),
                 })),
                 ...reservations.map((r) => ({
                   id: r.trip_id,
                   scheduled_at: r.scheduled_at,
                   titre: `${childName.get(r.child_id) ?? 'Enfant'} · ${r.driver_first_name ?? ''}`,
                   feu: 'vert' as const,
+                  enfant: teinteDe(r.child_id),
                 })),
               ]}
               onOuvrir={(id) => {
@@ -962,11 +993,13 @@ function WeekScreen({
             hidden={vue === 'mois' || (vue === 'semaine' && grille)}
           >
             {dayColumns.map(({ day, dayTrips }, dayIdx) => {
-              const resaDuJour = reservations.filter((r) =>
-                sameCalendarDay(
-                  toBrusselsWallClock(new Date(r.scheduled_at)),
-                  day,
-                ),
+              const resaDuJour = reservations.filter(
+                (r) =>
+                  !trajetsCouvrants.has(r.trip_id) &&
+                  sameCalendarDay(
+                    toBrusselsWallClock(new Date(r.scheduled_at)),
+                    day,
+                  ),
               )
               if (dayTrips.length === 0 && resaDuJour.length === 0) return null
               return (
@@ -982,15 +1015,23 @@ function WeekScreen({
                         new Date(trip.scheduled_at),
                       )
                       const childId = trip.trip_children[0]?.child_id
-                      const childIdx = childrenList.findIndex(
-                        (c) => c.id === childId,
-                      )
+                      const teinte = teinteDe(childId)
                       const cancelled = trip.status === 'annule'
                       const driver = members.find(
                         (m) => m.user_id === trip.driver_id,
                       )
                       const statut = statutDe(trip)
                       const aOrganiser = !cancelled && statut === 'a_organiser'
+                      const besoinTrajet = besoins.get(trip.id)
+                      const montrerTrouver =
+                        !cancelled &&
+                        estAdulteDuFoyer &&
+                        (aOrganiser ||
+                          ((besoinTrajet === 'recherche' ||
+                            besoinTrajet === 'trouve') &&
+                            !trip.driver_id &&
+                            !trip.covered_by_trip_id &&
+                            statut !== 'passe'))
                       const iconeStatut = STATUT_ICONE[statut]
                       const initiale = childId
                         ? (childName.get(childId)?.charAt(0).toUpperCase() ??
@@ -1016,15 +1057,14 @@ function WeekScreen({
                                   : 'border-[var(--bordure)] bg-[var(--carte)]'
                             } ${cancelled ? 'opacity-55' : ''}`}
                           >
-                            <Pastille
-                              initiale={initiale}
-                              teinte={
-                                TEINTES_ENFANT[
-                                  (childIdx < 0 ? 0 : childIdx) %
-                                    TEINTES_ENFANT.length
-                                ]
-                              }
-                            />
+                            {teinte ? (
+                              <PastilleEnfant
+                                initiale={initiale}
+                                teinte={teinte}
+                              />
+                            ) : (
+                              <Pastille initiale={initiale} teinte="creme" />
+                            )}
 
                             <div className="min-w-0 flex-1">
                               <p
@@ -1032,7 +1072,7 @@ function WeekScreen({
                                   cancelled ? 'line-through' : ''
                                 }`}
                               >
-                                {trip.activities?.label ?? 'Trajet'}
+                                {majuscule(trip.activities?.label ?? 'Trajet')}
                                 {childId && childName.get(childId)
                                   ? ` · ${childName.get(childId)}`
                                   : ''}
@@ -1040,7 +1080,6 @@ function WeekScreen({
                                 {trip.direction === 'aller'
                                   ? 'aller'
                                   : 'retour'}
-                                {trip.linked_trip_id ? ' ⇄' : ''}
                               </p>
                               <p className="mt-0.5 text-sm tabular-nums text-gray-600">
                                 {formatTime(wall)}
@@ -1048,7 +1087,15 @@ function WeekScreen({
                                   ? ' · Annulé'
                                   : driver
                                     ? ` · ${driver.users?.first_name ?? 'Conducteur'}`
-                                    : ''}
+                                    : trip.covered_by_trip_id
+                                      ? ` · ${resaParTrajet.get(trip.covered_by_trip_id)?.driver_first_name ?? 'Un parent'} conduit${
+                                          resaParTrajet.get(
+                                            trip.covered_by_trip_id,
+                                          )?.hub_name
+                                            ? ` · ${resaParTrajet.get(trip.covered_by_trip_id)?.hub_name}`
+                                            : ''
+                                        }`
+                                      : ''}
                                 {!trip.has_children && !childId
                                   ? ' · passage sans enfant'
                                   : ''}
@@ -1077,13 +1124,24 @@ function WeekScreen({
                               />
                             )}
                           </button>
-                          {aOrganiser && estAdulteDuFoyer && (
-                            <DemandeAuFoyer
+                          {montrerTrouver && (
+                            <TrouverQuelquun
                               tripId={trip.id}
-                              demande={demandesFoyer.get(trip.id)}
+                              resume={[
+                                childId ? childName.get(childId) : null,
+                                `${jourLong(trip.scheduled_at)} ${formatTime(wall)}`,
+                                trip.activities?.label,
+                                trip.direction === 'aller' ? 'aller' : 'retour',
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
+                              besoin={besoinTrajet}
+                              demandeFoyer={demandesFoyer.get(trip.id)}
                               autresAdultes={members.length > 1}
-                              onDemande={() => setCleDemandes((c) => c + 1)}
-                              onOuvrirCercles={() => setSelectedTripId(trip.id)}
+                              onChange={() => {
+                                setCleDemandes((c) => c + 1)
+                                onChanged()
+                              }}
                             />
                           )}
                           {aOrganiser && estAdulteDuFoyer && userId && (
@@ -1107,6 +1165,7 @@ function WeekScreen({
                         <CarteReservation
                           r={r}
                           prenomEnfant={childName.get(r.child_id) ?? null}
+                          teinteEnfant={teinteDe(r.child_id)}
                         />
                       </li>
                     ))}
@@ -1608,6 +1667,20 @@ function TripDetail({
           </button>
         </div>
 
+        {/* Supplément du 29/12, point 2 : toucher un trajet mène tout de
+            suite à sa fiche complète (rendez-vous, qui conduit, Appeler). */}
+        <Link
+          to="/trajet/$id"
+          params={{ id: trip.covered_by_trip_id ?? trip.id }}
+          className="mt-4 btn-lagoon flex w-full items-center justify-between rounded-[20px] px-5 py-3.5 text-left text-base font-semibold no-underline"
+        >
+          <span className="flex items-center gap-3">
+            <FileText aria-hidden className="h-6 w-6" strokeWidth={2.2} />
+            Fiche du trajet : rendez-vous, conducteur
+          </span>
+          <ArrowRight aria-hidden className="h-5 w-5" />
+        </Link>
+
         {/* Lot 6 (étape 2) : le conducteur se désiste, les familles des
             enfants à bord sont prévenues (alerte de sécurité). */}
         {trip.status !== 'annule' &&
@@ -1703,7 +1776,7 @@ function TripDetail({
               >
                 <Pastille icone={TriangleAlert} teinte="blanc" />
                 <span className="min-w-0 flex-1 font-bold text-[var(--forest)]">
-                  Personne pour le moment (à couvrir)
+                  Personne pour le moment (à organiser)
                 </span>
                 {driverId === '' && (
                   <IconeStatut statut="alerte" libelle="À couvrir" />
@@ -1783,17 +1856,6 @@ function TripDetail({
           )}
 
         <div className="mt-5 space-y-3">
-          <Link
-            to="/trajet/$id"
-            params={{ id: trip.id }}
-            className="btn-ghost flex w-full items-center justify-between rounded-[20px] px-5 py-4 text-left text-base no-underline"
-          >
-            <span className="flex items-center gap-3">
-              <FileText aria-hidden className="h-6 w-6" strokeWidth={2.2} />
-              Fiche du jour
-            </span>
-            <ArrowRight aria-hidden className="h-5 w-5" />
-          </Link>
           <p className="text-center text-sm">
             <Link
               to="/signaler"

@@ -11,7 +11,9 @@ import { supabase } from '@/lib/supabase'
 import { COULEUR_FEU, LIBELLE_FEU } from '@/lib/parcours'
 import { BRUSSELS_TZ, sameCalendarDay, toBrusselsWallClock } from '@/lib/trips'
 import { messageErreur } from '@/lib/erreurs'
+import { PastilleEnfant } from '@/components/CouleurEnfant'
 import type { Feu } from '@/lib/parcours'
+import type { TeinteEnfant } from '@/lib/couleur-enfant'
 import type { WallClock } from '@/lib/trips'
 
 export interface Reservation {
@@ -59,9 +61,11 @@ function heure(iso: string) {
 export function CarteReservation({
   r,
   prenomEnfant,
+  teinteEnfant,
 }: {
   r: Reservation
   prenomEnfant: string | null
+  teinteEnfant?: TeinteEnfant
 }) {
   return (
     <Link
@@ -70,6 +74,12 @@ export function CarteReservation({
       className="flex w-full items-center gap-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3.5 text-left"
       style={bordFeu('vert')}
     >
+      {teinteEnfant && (
+        <PastilleEnfant
+          initiale={(prenomEnfant ?? '·').charAt(0).toUpperCase()}
+          teinte={teinteEnfant}
+        />
+      )}
       <div className="min-w-0 flex-1">
         <p className="font-bold leading-snug text-[var(--forest)]">
           {prenomEnfant ?? 'Enfant'}, {r.direction}
@@ -97,22 +107,39 @@ export function CarteReservation({
   )
 }
 
+// Topo du 28/12, point 4 : légende repliée derrière un « ? », et un picto
+// en plus de la couleur pour les vacances (☀) et le passé (✓).
+const PICTO_FEU: Partial<Record<keyof typeof LIBELLE_FEU, string>> = {
+  vacances: '☀',
+  gris: '✓',
+}
+
 export function LegendeFeux() {
   return (
-    <ul className="flex flex-wrap gap-3 text-xs text-gray-600">
-      {(Object.keys(LIBELLE_FEU) as Array<keyof typeof LIBELLE_FEU>).map(
-        (f) => (
-          <li key={f} className="flex items-center gap-1">
-            <span
-              aria-hidden
-              className="h-2.5 w-2.5 rounded-full"
-              style={{ background: COULEUR_FEU[f].bord }}
-            />
-            {LIBELLE_FEU[f]}
-          </li>
-        ),
-      )}
-    </ul>
+    <details className="text-xs text-gray-600">
+      <summary
+        aria-label="Que veulent dire les couleurs ?"
+        className="inline-flex h-7 w-7 cursor-pointer list-none items-center justify-center rounded-full bg-[var(--menthe)] text-sm font-bold text-[var(--forest)]"
+      >
+        ?
+      </summary>
+      <ul className="mt-2 flex flex-wrap gap-3">
+        {(Object.keys(LIBELLE_FEU) as Array<keyof typeof LIBELLE_FEU>).map(
+          (f) => (
+            <li key={f} className="flex items-center gap-1">
+              <span
+                aria-hidden
+                className="flex h-3.5 w-3.5 items-center justify-center rounded-full text-[9px] leading-none text-white"
+                style={{ background: COULEUR_FEU[f].bord }}
+              >
+                {PICTO_FEU[f] ?? ''}
+              </span>
+              {LIBELLE_FEU[f]}
+            </li>
+          ),
+        )}
+      </ul>
+    </details>
   )
 }
 
@@ -170,6 +197,8 @@ export interface CaseGrille {
   scheduled_at: string
   titre: string
   feu: Feu
+  /** Couleur de l'enfant (lib/couleur-enfant) : un point avant le titre. */
+  enfant?: TeinteEnfant
 }
 
 const JOURS_COURTS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
@@ -235,6 +264,13 @@ export function GrilleHoraire({
                           color: COULEUR_FEU[c.feu].texte,
                         }}
                       >
+                        {c.enfant && (
+                          <span
+                            aria-hidden
+                            className="mr-1 inline-block h-2 w-2 rounded-full align-middle"
+                            style={{ background: c.enfant.fort }}
+                          />
+                        )}
                         <span className="tabular-nums">
                           {String(c.w.hh).padStart(2, '0')}:
                           {String(c.w.mm).padStart(2, '0')}

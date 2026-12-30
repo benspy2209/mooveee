@@ -48,6 +48,16 @@ export interface Fiche {
   origin_label: string | null
   destination_label: string | null
   meeting_point: string | null
+  // 0074 : point public de rendez-vous, trajet du conducteur, contacts
+  // (seulement entre familles d'un trajet confirmé).
+  meeting_point_lat?: number | null
+  meeting_point_lng?: number | null
+  covered_by_trip_id?: string | null
+  contacts?: Array<{
+    first_name: string | null
+    phone: string
+    role: 'parent' | 'conducteur'
+  }>
   driver_first_name: string | null
   i_am_driver: boolean
   driver_household: boolean
@@ -108,6 +118,9 @@ export function lireFicheLocale(
 
 // Tests du 25/12 : chez la famille aidée, la fiche montre les lieux
 // convenus (prise en charge, arrivée), jamais « Domicile » du conducteur.
+const maison = (l: string) =>
+  l.trim().toLowerCase() === 'domicile' ? 'Maison' : l
+
 export function lieuxAffiches(fiche: Fiche): {
   depart: string
   arrivee: string
@@ -118,13 +131,15 @@ export function lieuxAffiches(fiche: Fiche): {
   if (fiche.driver_household || !accord) {
     const repli = fiche.meeting_point ?? 'Lieu à préciser'
     return {
+      // Un seul mot pour le départ de la famille : « Maison » (supplément
+      // du 29/12, point 2), comme dans le calendrier.
       depart:
         fiche.driver_household || !domicile(fiche.origin_label)
-          ? (fiche.origin_label ?? repli)
+          ? maison(fiche.origin_label ?? repli)
           : repli,
       arrivee:
         fiche.driver_household || !domicile(fiche.destination_label)
-          ? (fiche.destination_label ?? repli)
+          ? maison(fiche.destination_label ?? repli)
           : repli,
     }
   }
@@ -148,4 +163,26 @@ export function libelleAccueil(accord: FicheAccord): string {
       ? `Accueilli sur place par ${accord.receiver_name}`
       : 'Déposé au lieu convenu'
   return accord.receiver_name
+}
+
+// « Itinéraire » : ouvre l'application de carte du téléphone vers le point
+// PUBLIC de rendez-vous (jamais un domicile). Rien n'est envoyé tant que le
+// parent ne touche pas le bouton.
+export function lienItineraire(
+  label: string | null,
+  lat: number | null | undefined,
+  lng: number | null | undefined,
+): string | null {
+  if (lat != null && lng != null) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+  }
+  if (label && label.trim()) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(label.trim())}`
+  }
+  return null
+}
+
+// Numéro composable : chiffres et « + » seulement.
+export function lienTelephone(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, '')}`
 }

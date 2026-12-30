@@ -3,7 +3,8 @@
 //   rappel. Seuls les adultes qui n'ont pas répondu sont prévenus, et rien
 //   ne part si la semaine suivante est déjà couverte (0061).
 // - Suspension (Mon foyer) : « Suspendre mes trajets du … au … ».
-// - BoutonSemaineRemplie (calendrier) : « J'ai indiqué mes trajets ».
+// - BoutonSemaineRemplie (calendrier) : « J'ai fini pour cette semaine »
+//   (arrête seulement les relances pour soi ; rien n'est envoyé à personne).
 import { useEffect, useState } from 'react'
 import { CalendarClock, PauseCircle } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -262,7 +263,10 @@ export function BoutonSemaineRemplie({
   householdId,
   userId,
   weekStart,
+  aOrganiser,
 }: {
+  /** Trajets de la semaine encore sans conducteur (hors vacances). */
+  aOrganiser: number
   householdId: string
   userId: string
   weekStart: string
@@ -294,10 +298,15 @@ export function BoutonSemaineRemplie({
     setFait(true)
   }
 
+  // Topo du 28/12, point 4 : le bouton ne sert que s'il reste des trajets
+  // sans conducteur. Rien à indiquer (tout est organisé, ou semaine de
+  // vacances) : on ne montre rien.
+  if (aOrganiser === 0) return null
   if (fait) {
     return (
       <p className="text-sm text-gray-600">
-        Vous avez indiqué vos trajets pour cette semaine.
+        Mooveee ne vous relancera plus cette semaine. Les trajets sans
+        conducteur restent visibles par le foyer.
       </p>
     )
   }
@@ -308,8 +317,12 @@ export function BoutonSemaineRemplie({
         onClick={() => void marquer()}
         className="btn-ghost px-3.5 py-1.5 text-sm font-semibold"
       >
-        J’ai indiqué mes trajets de la semaine
+        J’ai fini pour cette semaine
       </button>
+      <p className="mt-1 text-xs text-gray-600">
+        Mooveee ne vous relancera plus. Les trajets sans conducteur restent
+        visibles par le foyer.
+      </p>
       {erreur && <p className="mt-1 text-xs text-red-700">{erreur}</p>}
     </div>
   )
