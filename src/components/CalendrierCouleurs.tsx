@@ -199,6 +199,63 @@ export interface CaseGrille {
   feu: Feu
   /** Couleur de l'enfant (lib/couleur-enfant) : un point avant le titre. */
   enfant?: TeinteEnfant
+  /** Retour du 30/12 (E2) : mes trajets réguliers en bleu pointillé, une
+   *  demande d'un cercle sur mon chemin en rouge pointillé. */
+  genre?: 'trajet' | 'regulier' | 'demande'
+}
+
+const STYLE_GENRE = {
+  regulier: {
+    border: '2px dashed #4a7fc1',
+    background: '#eaf1fb',
+    color: '#244b7a',
+  },
+  demande: {
+    border: '2px dashed #d9573a',
+    background: '#fff6f3',
+    color: '#a23a22',
+  },
+} as const
+
+function styleCase(c: CaseGrille): React.CSSProperties {
+  if (c.genre === 'regulier' || c.genre === 'demande')
+    return STYLE_GENRE[c.genre]
+  return {
+    borderLeft: `4px solid ${COULEUR_FEU[c.feu].bord}`,
+    background: COULEUR_FEU[c.feu].fond,
+    color: COULEUR_FEU[c.feu].texte,
+  }
+}
+
+function BoutonCase({
+  c,
+  w,
+  onOuvrir,
+}: {
+  c: CaseGrille
+  w: WallClock
+  onOuvrir: (id: string) => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onOuvrir(c.id)}
+      className="mb-1 block w-full rounded-lg px-1.5 py-1 text-left leading-tight"
+      style={styleCase(c)}
+    >
+      {c.enfant && (
+        <span
+          aria-hidden
+          className="mr-1 inline-block h-2 w-2 rounded-full align-middle"
+          style={{ background: c.enfant.fort }}
+        />
+      )}
+      <span className="tabular-nums">
+        {String(w.hh).padStart(2, '0')}:{String(w.mm).padStart(2, '0')}
+      </span>{' '}
+      {c.titre}
+    </button>
+  )
 }
 
 const JOURS_COURTS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
@@ -222,69 +279,95 @@ export function GrilleHoraire({
   if (heures.length === 0) {
     return <p className="text-sm text-gray-600">Aucun trajet cette semaine.</p>
   }
+  const JOURS_LONGS = [
+    'Lundi',
+    'Mardi',
+    'Mercredi',
+    'Jeudi',
+    'Vendredi',
+    'Samedi',
+    'Dimanche',
+  ]
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] table-fixed border-separate border-spacing-1 text-xs">
-        <thead>
-          <tr>
-            <th className="w-12" />
-            {jours.map((j, i) => (
-              <th
-                key={i}
-                scope="col"
-                className="font-semibold text-[var(--forest)]"
-              >
-                {JOURS_COURTS[i] ?? ''} {j.d}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {heures.map((h) => (
-            <tr key={h}>
-              <th
-                scope="row"
-                className="align-top text-right font-medium tabular-nums text-gray-500"
-              >
-                {String(h).padStart(2, '0')}h
-              </th>
+    <>
+      {/* Retour du 30/12 (B1) : sur téléphone, une ligne par jour, plus de
+          défilement horizontal. La grille par heure reste sur grand écran. */}
+      <div className="space-y-2 md:hidden">
+        {jours.map((j, i) => {
+          const duJour = placees
+            .filter((c) => sameCalendarDay(c.w, j))
+            .sort((a, b) => a.w.hh * 60 + a.w.mm - (b.w.hh * 60 + b.w.mm))
+          return (
+            <div
+              key={i}
+              className="flex gap-2 rounded-xl border border-[var(--bordure)] bg-[var(--carte)] p-2 text-xs"
+            >
+              <p className="w-20 shrink-0 pt-1 font-semibold text-[var(--forest)]">
+                {JOURS_LONGS[i] ?? ''} {j.d}
+              </p>
+              <div className="min-w-0 flex-1">
+                {duJour.length === 0 ? (
+                  <p className="pt-1 text-gray-400">—</p>
+                ) : (
+                  duJour.map((c) => (
+                    <BoutonCase
+                      key={`${c.genre ?? 'trajet'}-${c.id}`}
+                      c={c}
+                      w={c.w}
+                      onOuvrir={onOuvrir}
+                    />
+                  ))
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <div className="hidden md:block">
+        <table className="w-full table-fixed border-separate border-spacing-1 text-xs">
+          <thead>
+            <tr>
+              <th className="w-12" />
               {jours.map((j, i) => (
-                <td key={i} className="align-top">
-                  {placees
-                    .filter((c) => c.w.hh === h && sameCalendarDay(c.w, j))
-                    .map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => onOuvrir(c.id)}
-                        className="mb-1 block w-full rounded-lg border-l-4 px-1.5 py-1 text-left leading-tight"
-                        style={{
-                          borderLeftColor: COULEUR_FEU[c.feu].bord,
-                          background: COULEUR_FEU[c.feu].fond,
-                          color: COULEUR_FEU[c.feu].texte,
-                        }}
-                      >
-                        {c.enfant && (
-                          <span
-                            aria-hidden
-                            className="mr-1 inline-block h-2 w-2 rounded-full align-middle"
-                            style={{ background: c.enfant.fort }}
-                          />
-                        )}
-                        <span className="tabular-nums">
-                          {String(c.w.hh).padStart(2, '0')}:
-                          {String(c.w.mm).padStart(2, '0')}
-                        </span>{' '}
-                        {c.titre}
-                      </button>
-                    ))}
-                </td>
+                <th
+                  key={i}
+                  scope="col"
+                  className="font-semibold text-[var(--forest)]"
+                >
+                  {JOURS_COURTS[i] ?? ''} {j.d}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {heures.map((h) => (
+              <tr key={h}>
+                <th
+                  scope="row"
+                  className="align-top text-right font-medium tabular-nums text-gray-500"
+                >
+                  {String(h).padStart(2, '0')}h
+                </th>
+                {jours.map((j, i) => (
+                  <td key={i} className="align-top">
+                    {placees
+                      .filter((c) => c.w.hh === h && sameCalendarDay(c.w, j))
+                      .map((c) => (
+                        <BoutonCase
+                          key={`${c.genre ?? 'trajet'}-${c.id}`}
+                          c={c}
+                          w={c.w}
+                          onOuvrir={onOuvrir}
+                        />
+                      ))}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   )
 }
 

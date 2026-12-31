@@ -7,10 +7,30 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.15"
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
   public: {
     Tables: {
@@ -37,7 +57,6 @@ export type Database = {
           temps_en_plus_max_min: number
           travel_minutes: number | null
         }
-        ComputedFields: never
         Insert: {
           arrival_margin_min?: number | null
           child_id: string
@@ -119,7 +138,6 @@ export type Database = {
           month: string
           service: string
         }
-        ComputedFields: never
         Insert: {
           calls?: number
           month: string
@@ -137,20 +155,19 @@ export type Database = {
           description: string | null
           key: string
           updated_at: string
-          value: NonNullable<Json>
+          value: Json
         }
-        ComputedFields: never
         Insert: {
           description?: string | null
           key: string
           updated_at?: string
-          value: NonNullable<Json>
+          value: Json
         }
         Update: {
           description?: string | null
           key?: string
           updated_at?: string
-          value?: NonNullable<Json>
+          value?: Json
         }
         Relationships: []
       }
@@ -167,7 +184,6 @@ export type Database = {
           relation: string | null
           revoked_at: string | null
         }
-        ComputedFields: never
         Insert: {
           can_drive?: boolean
           can_receive?: boolean
@@ -222,7 +238,6 @@ export type Database = {
           photo_url: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           birth_year?: number | null
           booster_seat?: boolean
@@ -267,7 +282,6 @@ export type Database = {
           type: Database["public"]["Enums"]["consent_type"]
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           granted: boolean
           granted_at?: string
@@ -307,7 +321,6 @@ export type Database = {
           trip_id: string
           volunteer_recognition_id: string
         }
-        ComputedFields: never
         Insert: {
           amount_eur: number
           created_at?: string
@@ -362,7 +375,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           car_color?: string | null
           car_model?: string | null
@@ -399,7 +411,6 @@ export type Database = {
           created_by: string
           id: string
         }
-        ComputedFields: never
         Insert: {
           blocked_household: string
           blocker_household: string
@@ -448,7 +459,6 @@ export type Database = {
           proposed_by: string
           status: string
         }
-        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -504,7 +514,6 @@ export type Database = {
           status: string
           token: string
         }
-        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -555,7 +564,6 @@ export type Database = {
           role: Database["public"]["Enums"]["household_role"]
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           household_id: string
           id?: string
@@ -596,7 +604,6 @@ export type Database = {
           updated_by: string | null
           word: string
         }
-        ComputedFields: never
         Insert: {
           household_id: string
           updated_at?: string
@@ -634,7 +641,6 @@ export type Database = {
           id: string
           place_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           custom_label?: string | null
@@ -675,7 +681,6 @@ export type Database = {
           id: string
           starts_on: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -716,7 +721,6 @@ export type Database = {
           user_id: string
           week_start: string
         }
-        ComputedFields: never
         Insert: {
           household_id: string
           responded_at?: string
@@ -757,8 +761,8 @@ export type Database = {
           recap_heure: number
           recap_jour: number
           updated_at: string
+          usual_place_id: string | null
         }
-        ComputedFields: never
         Insert: {
           calendrier_scolaire?: string
           created_at?: string
@@ -769,6 +773,7 @@ export type Database = {
           recap_heure?: number
           recap_jour?: number
           updated_at?: string
+          usual_place_id?: string | null
         }
         Update: {
           calendrier_scolaire?: string
@@ -780,6 +785,7 @@ export type Database = {
           recap_heure?: number
           recap_jour?: number
           updated_at?: string
+          usual_place_id?: string | null
         }
         Relationships: [
           {
@@ -787,6 +793,13 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "households_usual_place_id_fkey"
+            columns: ["usual_place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
             referencedColumns: ["id"]
           },
         ]
@@ -801,7 +814,6 @@ export type Database = {
           source_hub_id: string
           target_hub_id: string
         }
-        ComputedFields: never
         Insert: {
           approved_at?: string | null
           bridge_type: string
@@ -844,7 +856,6 @@ export type Database = {
           suspended_by: string | null
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           hub_id: string
           suspended_at?: string
@@ -893,7 +904,6 @@ export type Database = {
           user_id: string
           validated_at: string | null
         }
-        ComputedFields: never
         Insert: {
           household_id: string
           hub_id: string
@@ -956,7 +966,6 @@ export type Database = {
           id: string
           user_id: string | null
         }
-        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -1005,7 +1014,6 @@ export type Database = {
           pact_version: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           accepted_at?: string
           hub_id: string
@@ -1046,7 +1054,6 @@ export type Database = {
           id: string
           relation_type: string
         }
-        ComputedFields: never
         Insert: {
           activation_status?: string
           created_at?: string
@@ -1097,7 +1104,6 @@ export type Database = {
           place_lng: number | null
           status: Database["public"]["Enums"]["hub_status"]
         }
-        ComputedFields: never
         Insert: {
           activated_at?: string | null
           certified_at?: string | null
@@ -1159,7 +1165,6 @@ export type Database = {
           period_month: string
           trips_shared: number
         }
-        ComputedFields: never
         Insert: {
           co2_saved_kg?: number | null
           computed_at?: string
@@ -1196,18 +1201,17 @@ export type Database = {
         Row: {
           active_families: number
           computed_at: string
-          features_enabled: NonNullable<Json>
+          features_enabled: Json
           hubs_count: number
           id: string
           institution_id: string
           period_month: string
           trips_volume: number
         }
-        ComputedFields: never
         Insert: {
           active_families?: number
           computed_at?: string
-          features_enabled?: NonNullable<Json>
+          features_enabled?: Json
           hubs_count?: number
           id?: string
           institution_id: string
@@ -1217,7 +1221,7 @@ export type Database = {
         Update: {
           active_families?: number
           computed_at?: string
-          features_enabled?: NonNullable<Json>
+          features_enabled?: Json
           hubs_count?: number
           id?: string
           institution_id?: string
@@ -1244,7 +1248,6 @@ export type Database = {
           published_at: string
           title: string
         }
-        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -1297,7 +1300,6 @@ export type Database = {
           tier: string | null
           vat_number: string | null
         }
-        ComputedFields: never
         Insert: {
           contact_email?: string | null
           created_at?: string
@@ -1324,7 +1326,6 @@ export type Database = {
           household_id: string
           meeting_point_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           household_id: string
@@ -1368,7 +1369,6 @@ export type Database = {
           proposed_household: string | null
           statut: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1442,7 +1442,6 @@ export type Database = {
           trip_id: string | null
           trip_request_id: string | null
         }
-        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -1516,7 +1515,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           balance?: number
           updated_at?: string
@@ -1548,7 +1546,6 @@ export type Database = {
           trip_id: string | null
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -1599,7 +1596,6 @@ export type Database = {
           credited_at: string
           trip_id: string
         }
-        ComputedFields: never
         Insert: {
           child_id: string
           credited_at?: string
@@ -1634,6 +1630,78 @@ export type Database = {
           },
         ]
       }
+      need_dismissals: {
+        Row: {
+          created_at: string
+          need_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          need_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          need_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "need_dismissals_need_id_fkey"
+            columns: ["need_id"]
+            isOneToOne: false
+            referencedRelation: "trip_needs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "need_dismissals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      need_messages: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          offer_id: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          offer_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          offer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "need_messages_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "need_messages_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "trip_need_offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_preferences: {
         Row: {
           channel: string | null
@@ -1644,7 +1712,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           channel?: string | null
           max_per_day?: number | null
@@ -1690,7 +1757,6 @@ export type Database = {
           trip_id: string | null
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -1773,7 +1839,6 @@ export type Database = {
           updated_at: string | null
           via_hub_relation_id: string | null
         }
-        ComputedFields: never
         Insert: {
           detected_at?: string
           driver_user_id: string
@@ -1869,7 +1934,6 @@ export type Database = {
           website: string | null
           website_validated_at: string | null
         }
-        ComputedFields: never
         Insert: {
           added_by_household?: string | null
           address?: string | null
@@ -1937,7 +2001,6 @@ export type Database = {
           p256dh: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -1966,6 +2029,83 @@ export type Database = {
           },
         ]
       }
+      regular_trips: {
+        Row: {
+          created_at: string
+          depart_time: string
+          from_place_id: string | null
+          household_id: string
+          id: string
+          label: string
+          only_week_of: string | null
+          seats: number
+          to_place_id: string | null
+          to_zone: string | null
+          updated_at: string
+          user_id: string | null
+          weekdays: number[]
+        }
+        Insert: {
+          created_at?: string
+          depart_time: string
+          from_place_id?: string | null
+          household_id: string
+          id?: string
+          label: string
+          only_week_of?: string | null
+          seats?: number
+          to_place_id?: string | null
+          to_zone?: string | null
+          updated_at?: string
+          user_id?: string | null
+          weekdays: number[]
+        }
+        Update: {
+          created_at?: string
+          depart_time?: string
+          from_place_id?: string | null
+          household_id?: string
+          id?: string
+          label?: string
+          only_week_of?: string | null
+          seats?: number
+          to_place_id?: string | null
+          to_zone?: string | null
+          updated_at?: string
+          user_id?: string | null
+          weekdays?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "regular_trips_from_place_id_fkey"
+            columns: ["from_place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "regular_trips_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "regular_trips_to_place_id_fkey"
+            columns: ["to_place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "regular_trips_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reports: {
         Row: {
           body: string
@@ -1979,7 +2119,6 @@ export type Database = {
           target_user_id: string | null
           trip_id: string | null
         }
-        ComputedFields: never
         Insert: {
           body: string
           category: string
@@ -2058,7 +2197,6 @@ export type Database = {
           starts_on: string
           status: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2115,7 +2253,6 @@ export type Database = {
           household_id: string
           position: number
         }
-        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -2173,7 +2310,6 @@ export type Database = {
           planned_household_id: string | null
           state: string
         }
-        ComputedFields: never
         Insert: {
           agreement_id: string
           direction: Database["public"]["Enums"]["trip_direction"]
@@ -2236,7 +2372,6 @@ export type Database = {
           driver_household_id: string
           weekday: number
         }
-        ComputedFields: never
         Insert: {
           agreement_id: string
           driver_household_id: string
@@ -2272,7 +2407,6 @@ export type Database = {
           link_id: string
           user_id: string | null
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2315,7 +2449,6 @@ export type Database = {
           token: string
           trip_id: string | null
         }
-        ComputedFields: never
         Insert: {
           channel?: string | null
           created_at?: string
@@ -2378,7 +2511,6 @@ export type Database = {
           reason: string | null
           sponsor_label: string | null
         }
-        ComputedFields: never
         Insert: {
           amount: number
           beneficiary_id: string
@@ -2428,7 +2560,6 @@ export type Database = {
           child_id: string
           trip_id: string
         }
-        ComputedFields: never
         Insert: {
           child_id: string
           trip_id: string
@@ -2469,7 +2600,6 @@ export type Database = {
           id: string
           trip_id: string
         }
-        ComputedFields: never
         Insert: {
           child_id: string
           confirmed_at?: string
@@ -2528,7 +2658,6 @@ export type Database = {
           occurred_at: string
           trip_id: string
         }
-        ComputedFields: never
         Insert: {
           actor_id: string
           child_id?: string | null
@@ -2597,7 +2726,6 @@ export type Database = {
           trip_id: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           trip_id: string
@@ -2644,7 +2772,6 @@ export type Database = {
           stage: string
           trip_id: string
         }
-        ComputedFields: never
         Insert: {
           asked_at?: string
           asked_by?: string | null
@@ -2708,7 +2835,6 @@ export type Database = {
           responded_at: string | null
           status: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           driver_household_id: string
@@ -2757,20 +2883,27 @@ export type Database = {
           closed_at: string | null
           created_at: string
           driver_trip_id: string | null
+          handover_code: string | null
           household_id: string
           id: string
+          meeting_place_id: string | null
+          meeting_point_id: string | null
+          relance_at: string | null
           requested_by: string | null
           status: string
           trip_id: string
         }
-        ComputedFields: never
         Insert: {
           accepted_offer_id?: string | null
           closed_at?: string | null
           created_at?: string
           driver_trip_id?: string | null
+          handover_code?: string | null
           household_id: string
           id?: string
+          meeting_place_id?: string | null
+          meeting_point_id?: string | null
+          relance_at?: string | null
           requested_by?: string | null
           status?: string
           trip_id: string
@@ -2780,8 +2913,12 @@ export type Database = {
           closed_at?: string | null
           created_at?: string
           driver_trip_id?: string | null
+          handover_code?: string | null
           household_id?: string
           id?: string
+          meeting_place_id?: string | null
+          meeting_point_id?: string | null
+          relance_at?: string | null
           requested_by?: string | null
           status?: string
           trip_id?: string
@@ -2806,6 +2943,20 @@ export type Database = {
             columns: ["household_id"]
             isOneToOne: false
             referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_needs_meeting_place_id_fkey"
+            columns: ["meeting_place_id"]
+            isOneToOne: false
+            referencedRelation: "places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_needs_meeting_point_id_fkey"
+            columns: ["meeting_point_id"]
+            isOneToOne: false
+            referencedRelation: "meeting_points"
             referencedColumns: ["id"]
           },
           {
@@ -2841,7 +2992,6 @@ export type Database = {
           pickup_label: string
           trip_id: string
         }
-        ComputedFields: never
         Insert: {
           boosters?: number
           created_at?: string
@@ -2891,7 +3041,6 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           household_id: string
           note: string
@@ -2935,7 +3084,6 @@ export type Database = {
           household_id: string
           proposal_id: string
         }
-        ComputedFields: never
         Insert: {
           approved_at?: string
           approved_by: string
@@ -2993,7 +3141,6 @@ export type Database = {
           request_id: string
           version: number
         }
-        ComputedFields: never
         Insert: {
           author_id: string
           booster: string
@@ -3072,7 +3219,6 @@ export type Database = {
           status: Database["public"]["Enums"]["trip_request_status"]
           trip_id: string
         }
-        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -3144,6 +3290,62 @@ export type Database = {
           },
         ]
       }
+      trip_thanks: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          from_household: string
+          id: string
+          trip_id: string
+        }
+        Insert: {
+          author_id?: string | null
+          body: string
+          created_at?: string
+          from_household: string
+          id?: string
+          trip_id: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          from_household?: string
+          id?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_thanks_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_thanks_from_household_fkey"
+            columns: ["from_household"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_thanks_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "hub_trips_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_thanks_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_withdrawals: {
         Row: {
           closed_at: string | null
@@ -3155,7 +3357,6 @@ export type Database = {
           stage: string
           trip_id: string
         }
-        ComputedFields: never
         Insert: {
           closed_at?: string | null
           created_at?: string
@@ -3232,7 +3433,6 @@ export type Database = {
           status: Database["public"]["Enums"]["trip_status"]
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           activity_id?: string | null
           covered_by_trip_id?: string | null
@@ -3375,6 +3575,41 @@ export type Database = {
           },
         ]
       }
+      user_prompts: {
+        Row: {
+          invite_last_at: string | null
+          invite_never: boolean
+          suggestion_frequency: string
+          suggestion_last_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          invite_last_at?: string | null
+          invite_never?: boolean
+          suggestion_frequency?: string
+          suggestion_last_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          invite_last_at?: string | null
+          invite_never?: boolean
+          suggestion_frequency?: string
+          suggestion_last_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_prompts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_suspensions: {
         Row: {
           created_at: string
@@ -3383,7 +3618,6 @@ export type Database = {
           id: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           date_from: string
@@ -3432,7 +3666,6 @@ export type Database = {
           zone_rayon_km: number | null
           zone_type: string | null
         }
-        ComputedFields: never
         Insert: {
           alertes_email?: boolean
           avatar_url?: string | null
@@ -3493,7 +3726,6 @@ export type Database = {
           valid_until: string | null
           vector_type: Database["public"]["Enums"]["volunteer_vector"]
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -3552,7 +3784,6 @@ export type Database = {
           seats_available: number | null
           status: Database["public"]["Enums"]["trip_status"] | null
         }
-        ComputedFields: never
         Insert: {
           children_count?: never
           departure_zone?: never
@@ -3655,32 +3886,14 @@ export type Database = {
         Returns: string
       }
       ask_household: { Args: { p_trip: string }; Returns: string }
-      auth_admin_household_ids: {
-        Args: Record<PropertyKey, never>
-        Returns: string[]
-      }
-      auth_household_ids: {
-        Args: Record<PropertyKey, never>
-        Returns: string[]
-      }
-      auth_household_member_ids: {
-        Args: Record<PropertyKey, never>
-        Returns: string[]
-      }
-      auth_hub_admin_ids: {
-        Args: Record<PropertyKey, never>
-        Returns: string[]
-      }
-      auth_hub_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
-      auth_hub_member_user_ids: {
-        Args: Record<PropertyKey, never>
-        Returns: string[]
-      }
-      auth_linked_hub_ids: {
-        Args: Record<PropertyKey, never>
-        Returns: string[]
-      }
-      auth_rotation_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      auth_admin_household_ids: { Args: never; Returns: string[] }
+      auth_household_ids: { Args: never; Returns: string[] }
+      auth_household_member_ids: { Args: never; Returns: string[] }
+      auth_hub_admin_ids: { Args: never; Returns: string[] }
+      auth_hub_ids: { Args: never; Returns: string[] }
+      auth_hub_member_user_ids: { Args: never; Returns: string[] }
+      auth_linked_hub_ids: { Args: never; Returns: string[] }
+      auth_rotation_ids: { Args: never; Returns: string[] }
       block_household_from_request: {
         Args: { p_request: string }
         Returns: undefined
@@ -3755,10 +3968,7 @@ export type Database = {
           retires: number
         }[]
       }
-      detect_opportunities: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
+      detect_opportunities: { Args: never; Returns: number }
       distance_km: {
         Args: { a_lat: number; a_lng: number; b_lat: number; b_lng: number }
         Returns: number
@@ -3773,15 +3983,13 @@ export type Database = {
         Returns: undefined
       }
       erase_user: { Args: { p_user: string }; Returns: undefined }
-      escalate_withdrawals: {
-        Args: Record<PropertyKey, never>
+      escalate_withdrawals: { Args: never; Returns: number }
+      expire_trip_requests: { Args: never; Returns: number }
+      export_mes_donnees: { Args: never; Returns: Json }
+      geo_km: {
+        Args: { a_lat: number; a_lng: number; b_lat: number; b_lng: number }
         Returns: number
       }
-      expire_trip_requests: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
-      export_mes_donnees: { Args: Record<PropertyKey, never>; Returns: Json }
       heure_bxl: { Args: { ts: string }; Returns: string }
       household_invitation_preview: {
         Args: { p_token: string }
@@ -3804,6 +4012,11 @@ export type Database = {
         Args: { p_a: string; p_b: string }
         Returns: string
       }
+      households_rode_together: {
+        Args: { p_a: string; p_b: string; p_except_need: string }
+        Returns: boolean
+      }
+      hub_carte: { Args: { p_hub: string }; Returns: Json }
       hub_create_first_meeting_point: {
         Args: { p_hub: string }
         Returns: string
@@ -3861,6 +4074,7 @@ export type Database = {
       }
       hub_user_first_name: { Args: { p_user: string }; Returns: string }
       inscrire_testeur_vocal: { Args: { p_actif?: boolean }; Returns: string }
+      is_need_offer_party: { Args: { p_offer: string }; Returns: boolean }
       is_trip_participant: { Args: { p_trip: string }; Returns: boolean }
       is_trip_request_participant: {
         Args: { p_request: string }
@@ -3917,7 +4131,7 @@ export type Database = {
         }[]
       }
       my_family_relations: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           created_at: string
           id: string
@@ -3937,6 +4151,41 @@ export type Database = {
           trip_id: string
         }[]
       }
+      need_meeting_options: {
+        Args: { p_trip: string }
+        Returns: {
+          id: string
+          is_default: boolean
+          is_usual: boolean
+          kind: string
+          label: string
+        }[]
+      }
+      need_messages_for: {
+        Args: { p_offer: string }
+        Returns: {
+          author_first_name: string
+          body: string
+          created_at: string
+          id: string
+          mine: boolean
+        }[]
+      }
+      need_offers_detail: {
+        Args: { p_trip: string }
+        Returns: {
+          car_complete: boolean
+          created_at: string
+          deja_ensemble: boolean
+          detour_min: number
+          driver_first_name: string
+          hub_name: string
+          offer_id: string
+          retour_aussi: boolean
+          retour_demande: boolean
+          status: string
+        }[]
+      }
       need_offers_for_trip: {
         Args: { p_trip: string }
         Returns: {
@@ -3947,8 +4196,9 @@ export type Database = {
           status: string
         }[]
       }
+      need_rdv: { Args: { p_need: string }; Returns: Json }
       needs_for_me: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           activity_label: string
           children_count: number
@@ -3962,6 +4212,18 @@ export type Database = {
           parent_first_name: string
           place_label: string
           scheduled_at: string
+        }[]
+      }
+      needs_for_me_details: {
+        Args: never
+        Returns: {
+          activity_lat: number
+          activity_lng: number
+          need_id: string
+          rdv_lat: number
+          rdv_lng: number
+          return_requested: boolean
+          trips_together: number
         }[]
       }
       next_school_holiday: { Args: { p_from: string }; Returns: string }
@@ -3983,10 +4245,7 @@ export type Database = {
         }
         Returns: undefined
       }
-      notify_upcoming_trips: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
+      notify_upcoming_trips: { Args: never; Returns: number }
       offer_for_need: { Args: { p_need: string }; Returns: undefined }
       open_trip_request_discussion: {
         Args: { p_request: string }
@@ -4023,10 +4282,7 @@ export type Database = {
           temps_en_plus_max_min: number
         }[]
       }
-      process_household_asks: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
+      process_household_asks: { Args: never; Returns: number }
       propose_family_link: { Args: { p_request: string }; Returns: undefined }
       propose_hub_link: {
         Args: { p_from: string; p_join_code: string }
@@ -4116,10 +4372,11 @@ export type Database = {
         }[]
       }
       publish_need: { Args: { p_trip: string }; Returns: string }
-      purge_donnees_expirees: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
+      publish_need_at: {
+        Args: { p_place?: string; p_point?: string; p_trip: string }
+        Returns: string
       }
+      purge_donnees_expirees: { Args: never; Returns: Json }
       rechercher_annuaire: {
         Args: { p_lat?: number; p_lng?: number; p_texte: string }
         Returns: {
@@ -4158,6 +4415,7 @@ export type Database = {
         Args: { p_proposal: string }
         Returns: undefined
       }
+      relancer_need: { Args: { p_trip: string }; Returns: number }
       renew_rotation: { Args: { p_agreement: string }; Returns: string }
       request_counterpart_blocked_by_me: {
         Args: { p_request: string }
@@ -4193,7 +4451,7 @@ export type Database = {
         Returns: boolean
       }
       rotation_my_circles: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           hub_id: string
           name: string
@@ -4201,7 +4459,7 @@ export type Database = {
         }[]
       }
       rotation_overview: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           agreement_id: string
           awaiting_me: boolean
@@ -4258,6 +4516,14 @@ export type Database = {
           nom: string
         }[]
       }
+      send_need_message: {
+        Args: { p_body: string; p_offer: string }
+        Returns: string
+      }
+      send_trip_thanks: {
+        Args: { p_body: string; p_trip: string }
+        Returns: undefined
+      }
       set_departure_zone: {
         Args: {
           p_commune: string
@@ -4307,6 +4573,7 @@ export type Database = {
       }
       texte_cercle: { Args: { p: string }; Returns: string }
       trip_arrival_margin: { Args: { p_trip: string }; Returns: number }
+      trip_carte: { Args: { p_trip: string }; Returns: Json }
       trip_child_custody: {
         Args: { p_child: string; p_trip: string }
         Returns: string
@@ -4330,6 +4597,7 @@ export type Database = {
       trip_day_sheet: { Args: { p_trip: string }; Returns: Json }
       trip_day_sheet_base: { Args: { p_trip: string }; Returns: Json }
       trip_event_active: { Args: { p_event: string }; Returns: boolean }
+      trip_fiche_extras: { Args: { p_trip: string }; Returns: Json }
       trip_hidden_by_block: {
         Args: { p_trip_household: string }
         Returns: boolean
@@ -4457,12 +4725,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4486,11 +4754,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4511,11 +4779,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4536,11 +4804,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4553,11 +4821,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
+    : never = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -4567,6 +4835,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       channel_type: ["cercle_intime", "hub", "broadcast_institutionnel"],
@@ -4615,3 +4886,4 @@ export const Constants = {
     },
   },
 } as const
+

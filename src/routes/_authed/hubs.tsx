@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { CarteCercle } from '@/components/CarteCercle'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
@@ -467,9 +468,19 @@ function HubsPage() {
 
         {!trajet && validated.length > 0 && (
           <section aria-labelledby="mes-hubs" className="space-y-3">
-            <h2 id="mes-hubs" className="font-bold text-[var(--forest)]">
-              Mes cercles
-            </h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="mes-hubs" className="font-bold text-[var(--forest)]">
+                Mes cercles
+              </h2>
+              {/* Retour du 30/12, G5 : bouton permanent. */}
+              <Link
+                to="/inviter"
+                search={{ cercle: selectedMembership?.hub_id }}
+                className="btn-ghost px-3 py-1 text-sm font-semibold no-underline"
+              >
+                Inviter des parents
+              </Link>
+            </div>
             <ul className="space-y-3">
               {validated.map((m) => (
                 <li key={m.id}>
@@ -684,6 +695,9 @@ function HubDetail({
   const [mesDemandes, setMesDemandes] = useState<
     Map<string, { id: string; status: string }>
   >(new Map())
+  const [onglet, setOnglet] = useState<'familles' | 'carte' | 'activites'>(
+    () => (trajetCible ? 'activites' : 'familles'),
+  )
 
   const load = useCallback(async () => {
     setError(null)
@@ -1113,117 +1127,166 @@ function HubDetail({
         </div>
       )}
 
-      <h3 className={titreSection}>Membres</h3>
-      <ul className="space-y-3">
-        {validatedMembers.map((m) => (
-          <ValidatedMemberRow
-            key={m.user_id}
+      {/* C3 (retour du 30/12) : trois onglets, mêmes contenus qu'avant. */}
+      <div
+        role="tablist"
+        aria-label="Contenu du cercle"
+        className="flex gap-1 rounded-full border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-1"
+      >
+        {(
+          [
+            ['familles', 'Familles'],
+            ['carte', 'Carte'],
+            ['activites', 'Activités'],
+          ] as const
+        ).map(([v, libelle]) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={onglet === v}
+            onClick={() => setOnglet(v)}
+            className={`flex-1 rounded-full px-3 py-1.5 text-sm ${
+              onglet === v
+                ? 'btn-lagoon font-semibold'
+                : 'font-medium text-[var(--forest)]'
+            }`}
+          >
+            {libelle}
+          </button>
+        ))}
+      </div>
+
+      {onglet === 'carte' && (
+        <>
+          <CarteCercle hubId={hubId} />
+          <MeetingPointsSection
             hubId={hubId}
-            member={m}
-            canRemove={isAdmin && m.user_id !== userId && !m.is_admin}
-            canChangeRole={isAdmin && m.user_id !== userId}
+            hubKind={hub.kind}
+            isAdmin={isAdmin}
+            householdId={householdId}
+            photoUrls={mpPhotoUrls}
             onChanged={load}
           />
-        ))}
-      </ul>
+        </>
+      )}
 
-      {isAdmin && pendingMembers.length > 0 && (
+      {onglet === 'familles' && (
         <>
-          <h3 className={titreSection}>Demandes d’adhésion à traiter</h3>
+          <h3 className={titreSection}>Membres</h3>
           <ul className="space-y-3">
-            {pendingMembers.map((m) => (
-              <PendingMemberRow
+            {validatedMembers.map((m) => (
+              <ValidatedMemberRow
                 key={m.user_id}
                 hubId={hubId}
                 member={m}
+                canRemove={isAdmin && m.user_id !== userId && !m.is_admin}
+                canChangeRole={isAdmin && m.user_id !== userId}
                 onChanged={load}
               />
             ))}
           </ul>
+
+          {isAdmin && pendingMembers.length > 0 && (
+            <>
+              <h3 className={titreSection}>Demandes d’adhésion à traiter</h3>
+              <ul className="space-y-3">
+                {pendingMembers.map((m) => (
+                  <PendingMemberRow
+                    key={m.user_id}
+                    hubId={hubId}
+                    member={m}
+                    onChanged={load}
+                  />
+                ))}
+              </ul>
+            </>
+          )}
+
+          {isAdmin && (
+            <ModerationHub hubId={hubId} membres={validatedMembers} />
+          )}
+          {isAdmin && <RelierCercles hubId={hubId} />}
         </>
       )}
 
-      {isAdmin && <ModerationHub hubId={hubId} membres={validatedMembers} />}
-      {isAdmin && <RelierCercles hubId={hubId} />}
-
-      <MeetingPointsSection
-        hubId={hubId}
-        hubKind={hub.kind}
-        isAdmin={isAdmin}
-        householdId={householdId}
-        photoUrls={mpPhotoUrls}
-        onChanged={load}
-      />
-
-      {suggestions.length > 0 && (
+      {onglet === 'activites' && (
         <>
-          <h3 className={titreSection}>Suggestions pour votre foyer</h3>
-          <p className="-mt-2 text-sm text-gray-600">
-            Ces trajets correspondent à un besoin réel de votre foyer. Rien
-            n’est réservé automatiquement : vous choisissez de demander, le
-            conducteur choisit d’accepter.
-          </p>
-          <ul className="space-y-6 pt-2">{suggestions.map(carteSuggestion)}</ul>
-        </>
-      )}
+          {suggestions.length > 0 && (
+            <>
+              <h3 className={titreSection}>Suggestions pour votre foyer</h3>
+              <p className="-mt-2 text-sm text-gray-600">
+                Ces trajets correspondent à un besoin réel de votre foyer. Rien
+                n’est réservé automatiquement : vous choisissez de demander, le
+                conducteur choisit d’accepter.
+              </p>
+              <ul className="space-y-6 pt-2">
+                {suggestions.map(carteSuggestion)}
+              </ul>
+            </>
+          )}
 
-      {/* Document unique (C) : « Personne n'est disponible » seulement
+          {/* Document unique (C) : « Personne n'est disponible » seulement
           quand aucun trajet n'est ouvert dans le cercle, jamais au-dessus
           d'un trajet ouvert ou attribué. */}
-      {suggestions.length === 0 && otherTrips.length === 0 && myNeeds[0] && (
-        <PartagerDemande
-          key={myNeeds[0].id}
-          hubId={hub.id}
-          hubName={hub.name}
-          joinCode={hub.join_code}
-          need={myNeeds[0]}
-        />
-      )}
+          {suggestions.length === 0 &&
+            otherTrips.length === 0 &&
+            myNeeds[0] && (
+              <PartagerDemande
+                key={myNeeds[0].id}
+                hubId={hub.id}
+                hubName={hub.name}
+                joinCode={hub.join_code}
+                need={myNeeds[0]}
+              />
+            )}
 
-      <h3 className={titreSection}>Trajets ouverts des autres familles</h3>
-      {otherTrips.length === 0 ? (
-        <div className="space-y-3">
-          <LigneCarte
-            icone={Info}
-            teinte="blanc"
-            titre="Aucun trajet ouvert pour le moment."
-            sousTitre="Ce n’est pas un échec : votre besoin reste dans votre calendrier et vous pourrez y revenir."
-            statut="info"
-            libelleStatut="information"
-          />
-          <p className="text-sm text-gray-600">
-            Pistes : publiez vous-même votre trajet en indiquant que vous
-            cherchez de l’aide, ajustez l’horaire de votre activité, ou
-            parlez-en au responsable du cercle. La destination n’est jamais
-            changée à votre place.
-          </p>
-          <Link
-            to="/semaine"
-            className="inline-block font-semibold text-[var(--turquoise-deep)] underline"
-          >
-            Revenir à mon calendrier
-          </Link>
-        </div>
-      ) : (
-        <ul className="space-y-6 pt-2">
-          {otherTrips.map((t) => (
-            <HubTripCard
-              key={t.id}
-              trip={t}
-              hubName={hub.name}
-              userId={userId}
-              householdId={householdId}
-              myChildren={myChildren}
-              meetingPointLabel={
-                t.meeting_point_id
-                  ? mpLabelById.get(t.meeting_point_id)
-                  : undefined
-              }
-              existante={t.id ? mesDemandes.get(t.id) : undefined}
-              onRequested={load}
-            />
-          ))}
-        </ul>
+          <h3 className={titreSection}>Trajets ouverts des autres familles</h3>
+          {otherTrips.length === 0 ? (
+            <div className="space-y-3">
+              <LigneCarte
+                icone={Info}
+                teinte="blanc"
+                titre="Aucun trajet ouvert pour le moment."
+                sousTitre="Ce n’est pas un échec : votre besoin reste dans votre calendrier et vous pourrez y revenir."
+                statut="info"
+                libelleStatut="information"
+              />
+              <p className="text-sm text-gray-600">
+                Pistes : publiez vous-même votre trajet en indiquant que vous
+                cherchez de l’aide, ajustez l’horaire de votre activité, ou
+                parlez-en au responsable du cercle. La destination n’est jamais
+                changée à votre place.
+              </p>
+              <Link
+                to="/semaine"
+                className="inline-block font-semibold text-[var(--turquoise-deep)] underline"
+              >
+                Revenir à mon calendrier
+              </Link>
+            </div>
+          ) : (
+            <ul className="space-y-6 pt-2">
+              {otherTrips.map((t) => (
+                <HubTripCard
+                  key={t.id}
+                  trip={t}
+                  hubName={hub.name}
+                  userId={userId}
+                  householdId={householdId}
+                  myChildren={myChildren}
+                  meetingPointLabel={
+                    t.meeting_point_id
+                      ? mpLabelById.get(t.meeting_point_id)
+                      : undefined
+                  }
+                  existante={t.id ? mesDemandes.get(t.id) : undefined}
+                  onRequested={load}
+                />
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </div>
   )

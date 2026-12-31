@@ -15,6 +15,14 @@ import { DemarrageGuide, demarrageTermine } from '@/components/DemarrageGuide'
 import { useNbDemandesCercle } from '@/components/TrouverQuelquun'
 import type { EtatDemarrage } from '@/components/DemarrageGuide'
 import { PictoEmmener, PictoOrganiser, PictoTrouver } from '@/components/Pictos'
+import {
+  ReponsesAAccepter,
+  SansReponse,
+  SurVotreChemin,
+  chargerMesDemandes,
+} from '@/components/AccueilBlocs'
+import { AlertesPremiereFois } from '@/components/AlertesPremiereFois'
+import { InviterRappel } from '@/components/InviterRappel'
 
 // Accueil « Que voulez-vous faire ? » (dossier étape 2, décision 2 ;
 // complément du 25/12, point 4 ; planches V5 01 et 28) : un bonjour,
@@ -22,6 +30,11 @@ import { PictoEmmener, PictoOrganiser, PictoTrouver } from '@/components/Pictos'
 // grandes tuiles, et les demandes avec leur pastille. Rien d'autre.
 // Une proposition n'est jamais présentée comme confirmée : seul un
 // conducteur engagé donne « Confirmé » (statutTrajet).
+// Retour complet du 30/12 : une réponse à accepter passe en premier (A4),
+// une demande sans réponse propose quatre actions (G2), une demande du
+// cercle sur un de mes trajets réguliers est suggérée (E3), les alertes
+// sont proposées à la première connexion (A8) et l'invitation de parents
+// à la fin du démarrage (G5).
 
 export const Route = createFileRoute('/_authed/accueil')({
   component: AccueilPage,
@@ -77,6 +90,10 @@ function AccueilPage() {
   })
   const [attente, setAttente] = useState<CeQuiVousAttend>({ type: 'rien' })
   const [nbDemandes, setNbDemandes] = useState(0)
+  const [foyerId, setFoyerId] = useState<string | null>(null)
+  const [mesDemandes, setMesDemandes] = useState<
+    Awaited<ReturnType<typeof chargerMesDemandes>>
+  >([])
   const nbBesoinsCercle = useNbDemandesCercle()
 
   const charger = useCallback(async () => {
@@ -94,6 +111,7 @@ function AccueilPage() {
       return
     }
     const monFoyer = foyer.household_id
+    setFoyerId(monFoyer)
 
     // Fenêtre : depuis le début de la journée (trajet en cours) jusqu'à
     // 60 jours. Au-delà, le calendrier prend le relais.
@@ -101,7 +119,12 @@ function AccueilPage() {
     debut.setHours(0, 0, 0, 0)
     const fin = new Date(Date.now() + 60 * 86_400_000)
 
-    const vacances = await chargerVacances(monFoyer)
+    const [vacances, demandesFoyer] = await Promise.all([
+      chargerVacances(monFoyer),
+      chargerMesDemandes(monFoyer),
+    ])
+    setMesDemandes(demandesFoyer)
+    const nbAAccepter = demandesFoyer.filter((d) => d.nbReponses > 0).length
 
     const [
       trajetsRes,
@@ -282,29 +305,34 @@ function AccueilPage() {
       new Date(iso).getTime() > maintenant.getTime()
     setNbDemandes(
       [...aApprouver, ...nouvelles].filter((d) => aVenir(d.scheduled_at))
-        .length,
+        .length + nbAAccepter,
     )
     setAttente(
       ceQuiVousAttend({
         aApprouver,
         recues: nouvelles,
-        trajets: liste.map((t) => ({
-          id: t.id,
-          scheduled_at: t.scheduled_at,
-          direction: t.direction,
-          libelle: t.activities?.label ?? 'Trajet',
-          statut: statutTrajet({
-            annule: t.status === 'annule',
-            conducteurId: t.driver_id,
-            // Trouver quelqu'un (0070) : couvert par le trajet d'une autre famille.
-            couvertParAutre: !!t.covered_by_trip_id,
-            mesUserIds: membres,
-            publieAuHub: t.published_to_hub,
-            demandesEnAttente: parTrajet.get(t.id) ?? 0,
-            scheduledAt: t.scheduled_at,
-            enVacances: periodeDe(t.scheduled_at, vacances) !== null,
-          }),
-        })),
+        // Une recherche déjà en cours (Trouver quelqu'un) n'est plus « à
+        // organiser » : elle a son propre bloc (À accepter, Personne pour
+        // l'instant).
+        trajets: liste
+          .filter((t) => !demandesFoyer.some((d) => d.tripId === t.id))
+          .map((t) => ({
+            id: t.id,
+            scheduled_at: t.scheduled_at,
+            direction: t.direction,
+            libelle: t.activities?.label ?? 'Trajet',
+            statut: statutTrajet({
+              annule: t.status === 'annule',
+              conducteurId: t.driver_id,
+              // Trouver quelqu'un (0070) : couvert par le trajet d'une autre famille.
+              couvertParAutre: !!t.covered_by_trip_id,
+              mesUserIds: membres,
+              publieAuHub: t.published_to_hub,
+              demandesEnAttente: parTrajet.get(t.id) ?? 0,
+              scheduledAt: t.scheduled_at,
+              enVacances: periodeDe(t.scheduled_at, vacances) !== null,
+            }),
+          })),
         maintenant,
       }),
     )
@@ -344,7 +372,15 @@ function AccueilPage() {
         ) : !aDesActivites || !demarrageTermine(demarrage) ? (
           <DemarrageGuide etat={demarrage} />
         ) : (
-          <CarteAttente attente={attente} />
+          <>
+            <ReponsesAAccepter demandes={mesDemandes} />
+            <CarteAttente attente={attente} />
+            <SansReponse demandes={mesDemandes} onChange={charger} />
+            {userId && foyerId && (
+              <SurVotreChemin userId={userId} householdId={foyerId} />
+            )}
+            <InviterRappel texte="Plus il y a de familles dans votre cercle, plus c’est facile de trouver quelqu’un. Inviter des parents ?" />
+          </>
         )}
 
         {/* Parcours simplifié (Stéphane, 29/12) : on garde DEUX tuiles.
@@ -380,7 +416,7 @@ function AccueilPage() {
               <span className="block text-sm text-gray-600">
                 {nbBesoinsCercle > 0
                   ? `${nbBesoinsCercle} famille${nbBesoinsCercle > 1 ? 's cherchent' : ' cherche'} quelqu’un`
-                  : 'Où allez-vous ?'}
+                  : 'Les demandes sur votre chemin'}
               </span>
             </span>
           </Link>
@@ -412,6 +448,7 @@ function AccueilPage() {
           }
         />
       </div>
+      {!chargement && <AlertesPremiereFois />}
     </main>
   )
 }

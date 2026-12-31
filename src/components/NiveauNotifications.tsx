@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Bell } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
 import { supabase } from '@/lib/supabase'
 import { messageErreur } from '@/lib/erreurs'
+import { EtatAlertes } from '@/components/AlertesTelephone'
+import { FrequenceSuggestions } from '@/components/FrequenceSuggestions'
 
 // Lot 7 (étape 2) : deux niveaux de notifications. Les alertes de
 // sécurité (désistement, retard, absence, incident) passent toujours,
@@ -58,6 +61,16 @@ export function NiveauNotifications() {
         <Bell aria-hidden className="h-5 w-5" />
         Notifications
       </legend>
+      {/* Retour du 30/12, A8 : l'état des alertes, en clair. */}
+      <div className="mb-3 space-y-1 rounded-xl bg-white/70 p-2.5">
+        <EtatAlertes />
+        <Link
+          to="/notifications"
+          className="text-sm font-semibold text-[var(--forest)] underline"
+        >
+          Régler les alertes de ce téléphone
+        </Link>
+      </div>
       <div className="space-y-2">
         {options.map((o) => (
           <label
@@ -85,6 +98,7 @@ export function NiveauNotifications() {
         enfant absent, incident.
       </p>
       {erreur && <p className="mt-1 text-red-700">{erreur}</p>}
+      <FrequenceSuggestions />
     </fieldset>
   )
 }

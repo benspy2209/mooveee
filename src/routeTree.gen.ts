@@ -25,6 +25,7 @@ import { Route as AuthedEnfantsRouteImport } from './routes/_authed/enfants'
 import { Route as AuthedEquilibreRouteImport } from './routes/_authed/equilibre'
 import { Route as AuthedFoyerRouteImport } from './routes/_authed/foyer'
 import { Route as AuthedHubsRouteImport } from './routes/_authed/hubs'
+import { Route as AuthedInviterRouteImport } from './routes/_authed/inviter'
 import { Route as AuthedNotificationsRouteImport } from './routes/_authed/notifications'
 import { Route as AuthedQuiVoitQuoiRouteImport } from './routes/_authed/qui-voit-quoi'
 import { Route as AuthedSemaineRouteImport } from './routes/_authed/semaine'
@@ -112,6 +113,11 @@ const AuthedHubsRoute = AuthedHubsRouteImport.update({
   path: '/hubs',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedInviterRoute = AuthedInviterRouteImport.update({
+  id: '/inviter',
+  path: '/inviter',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedNotificationsRoute = AuthedNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
@@ -164,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/equilibre': typeof AuthedEquilibreRoute
   '/foyer': typeof AuthedFoyerRoute
   '/hubs': typeof AuthedHubsRoute
+  '/inviter': typeof AuthedInviterRoute
   '/notifications': typeof AuthedNotificationsRoute
   '/qui-voit-quoi': typeof AuthedQuiVoitQuoiRoute
   '/semaine': typeof AuthedSemaineRoute
@@ -188,6 +195,7 @@ export interface FileRoutesByTo {
   '/equilibre': typeof AuthedEquilibreRoute
   '/foyer': typeof AuthedFoyerRoute
   '/hubs': typeof AuthedHubsRoute
+  '/inviter': typeof AuthedInviterRoute
   '/notifications': typeof AuthedNotificationsRoute
   '/qui-voit-quoi': typeof AuthedQuiVoitQuoiRoute
   '/semaine': typeof AuthedSemaineRoute
@@ -214,6 +222,7 @@ export interface FileRoutesById {
   '/_authed/equilibre': typeof AuthedEquilibreRoute
   '/_authed/foyer': typeof AuthedFoyerRoute
   '/_authed/hubs': typeof AuthedHubsRoute
+  '/_authed/inviter': typeof AuthedInviterRoute
   '/_authed/notifications': typeof AuthedNotificationsRoute
   '/_authed/qui-voit-quoi': typeof AuthedQuiVoitQuoiRoute
   '/_authed/semaine': typeof AuthedSemaineRoute
@@ -240,6 +249,7 @@ export interface FileRouteTypes {
     | '/equilibre'
     | '/foyer'
     | '/hubs'
+    | '/inviter'
     | '/notifications'
     | '/qui-voit-quoi'
     | '/semaine'
@@ -264,6 +274,7 @@ export interface FileRouteTypes {
     | '/equilibre'
     | '/foyer'
     | '/hubs'
+    | '/inviter'
     | '/notifications'
     | '/qui-voit-quoi'
     | '/semaine'
@@ -289,6 +300,7 @@ export interface FileRouteTypes {
     | '/_authed/equilibre'
     | '/_authed/foyer'
     | '/_authed/hubs'
+    | '/_authed/inviter'
     | '/_authed/notifications'
     | '/_authed/qui-voit-quoi'
     | '/_authed/semaine'
@@ -420,6 +432,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedHubsRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/inviter': {
+      id: '/_authed/inviter'
+      path: '/inviter'
+      fullPath: '/inviter'
+      preLoaderRoute: typeof AuthedInviterRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/notifications': {
       id: '/_authed/notifications'
       path: '/notifications'
@@ -484,6 +503,7 @@ interface AuthedRouteChildren {
   AuthedEquilibreRoute: typeof AuthedEquilibreRoute
   AuthedFoyerRoute: typeof AuthedFoyerRoute
   AuthedHubsRoute: typeof AuthedHubsRoute
+  AuthedInviterRoute: typeof AuthedInviterRoute
   AuthedNotificationsRoute: typeof AuthedNotificationsRoute
   AuthedQuiVoitQuoiRoute: typeof AuthedQuiVoitQuoiRoute
   AuthedSemaineRoute: typeof AuthedSemaineRoute
@@ -505,6 +525,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedEquilibreRoute: AuthedEquilibreRoute,
   AuthedFoyerRoute: AuthedFoyerRoute,
   AuthedHubsRoute: AuthedHubsRoute,
+  AuthedInviterRoute: AuthedInviterRoute,
   AuthedNotificationsRoute: AuthedNotificationsRoute,
   AuthedQuiVoitQuoiRoute: AuthedQuiVoitQuoiRoute,
   AuthedSemaineRoute: AuthedSemaineRoute,

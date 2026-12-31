@@ -1,0 +1,1074 @@
+ Retour complet du 30 décembre
+ Suite à ton message de ce matin · test à deux comptes · cartes · macaron · trajets réguliers
+
+
+
+
+D’abord : bravo
+Le parcours « Trouver quelqu’un » marche de bout en bout entre deux vrais comptes (compte principal + Steftest) :
+demande envoyée → Steftest voit la demande sans le prénom → il propose → notification « Quelqu’un peut conduire » →
+j’accepte → « Trajet confirmé » des deux côtés → le calendrier affiche « Steftest conduit · TC WIMBLEDON » en vert → le prénom
+de Zoé n’apparaît chez Steftest qu’après l’acceptation. C’était le point le plus important.
+
+
+
+Ce que contient ce retour
+Tout ce qu’on a vu et imaginé depuis ton message de ce matin, avec Stéphane. On aimerait que tout soit fait aujourd’hui,
+quitte à faire tourner ton IA longtemps. Pour t’aider, la dernière partie (« Consignes pour ton IA ») reprend tout sous forme de
+texte à coller, lot par lot.
+
+
+
+Le principe qui guide tout
+Très simple, et au choix. Un parent qui préfère le texte n’ouvre jamais une carte. Un parent qui visualise mieux sur une carte
+bascule « Liste / Carte » et retrouve exactement les mêmes informations et les mêmes boutons. Rien n’est réservé à une
+seule vue.
+
+
+
+Ordre de travail proposé pour aujourd’hui
+  1. Lot A · Bugs du parcours « Trouver quelqu’un » (A1 à A8)
+ 2. Lot B · Ergonomie des écrans existants (B1 à B7)
+ 3. Lot C · Cartes au style Mooveee, bascule Liste / Carte, itinéraires par les rues (C1 à C6)
+ 4. Lot D · Le macaron, des deux côtés (D1 à D4)
+ 5. Lot E · Mes trajets réguliers dans la grille (E1 à E4)
+ 6. Lot G · Confiance, entraide et invitations (G1 à G7)
+ 7. Lot F · Questions (toi, juriste) et tests à faire ensemble
+ 8. Consignes pour ton IA · texte à coller
+
+Jointe à ce PDF : la vidéo « Mooveee parcours trouver un conducteur » (1 min 30) qui montre les lots C et D en mouvement,
+côté demandeur et côté conducteur. Maquettes et vidéo utilisent des familles fictives (Marc, Julie, Emma…) ; les captures
+viennent de l’app réelle.
+
+
+
+
+                                               Mooveee · Retour complet Benjamin · 30 décembre · 1/37
+                                        Lot A
+
+
+Bugs du parcours « Trouver quelqu’un »
+   Constatés pendant le test à deux comptes · à corriger en premier
+
+
+
+
+                  Mooveee · Retour complet Benjamin · 30 décembre · 2/37
+A1     Un même trajet a deux fiches                          1 · Corriger d’abord
+
+
+
+Constaté aujourd’hui
+     Après l’acceptation, il existe deux fiches pour l’aller du lundi 4 janvier : celle de la famille (/trajet/2bfbb386…) et celle du
+     conducteur (/trajet/72b9a68c…).
+     La notification « Quelqu’un peut conduire » ouvre la fiche de la famille : « Conducteur : non désigné » et aucun bouton pour
+     accepter. Pour accepter, il a fallu passer par « J’ai besoin d’un trajet » → « Voir les réponses ».
+     Même après l’acceptation, la fiche de la famille dit toujours « Conducteur : non désigné », avec un bouton « Ouvrir le trajet
+     du conducteur ».
+     Les deux fiches ne disent pas la même chose : « Maison → Wimbledon » d’un côté, « Parking du club → Wimbledon » de
+     l’autre.
+
+
+
+Ce qu’on veut
+ 1. Une seule fiche par trajet, la même pour la famille et pour le conducteur (chacun y voit ce qui le concerne).
+ 2. Tant qu’il y a des réponses : la fiche montre les réponses et le bouton « Accepter » directement.
+ 3. Après acceptation : « Conductrice : Julie » en vert sur cette fiche, sans bouton intermédiaire.
+ 4. Tous les liens (notifications, calendrier, accueil) mènent à cette fiche unique.
+
+
+
+
+      Fiche de la famille après acceptation : toujours « non désigné »           Fiche du conducteur (Steftest) : « Parking du club → Wimbledon »
+
+
+
+
+                                                  Mooveee · Retour complet Benjamin · 30 décembre · 3/37
+A2     Le rendez-vous de l’aller n’a pas de sens                                    1 · Corriger d’abord
+
+
+
+Constaté aujourd’hui
+     La fiche confirmée dit « Parking du club → Wimbledon » : le parking du club, c’est le club lui-même. Le conducteur ne sait
+     pas où prendre l’enfant.
+     Sur la demande : « Rendez-vous : le point de rendez-vous du cercle » (vague).
+
+
+
+Ce qu’on veut
+ 1. Aller : rendez-vous = le point habituel de la famille (voir C4), proposé automatiquement, modifiable au moment de la
+     demande.
+ 2. Retour : rendez-vous = le point du cercle (parking du club, sortie de l’école…).
+ 3. Toujours le nom du point (« Arrêt Chenois », « Parking du TC Waterloo »), jamais « le point de rendez-vous du cercle ».
+
+
+
+Règles à respecter
+     Jamais le domicile : seulement des points publics.
+
+
+
+
+       Maquette : le rendez-vous de l’aller est proposé d’office (point           Maquette : fiche confirmée, rendez-vous clair, trajet rendez-vous →
+                                  habituel)                                                                    activité
+
+
+A3     « Itinéraire » envoie seulement un texte                                   1 · Corriger d’abord
+
+
+
+Constaté aujourd’hui
+     Le bouton ouvre google.com/maps/dir/?api=1&destination=Parking du club : Maps cherche n’importe quel « parking du
+     club ».
+
+
+
+Ce qu’on veut
+ 1. Envoyer les coordonnées du point (latitude, longitude), pas son nom.
+ 2. Proposer le choix Waze / Maps / Plans selon le téléphone (ou un lien « geo: » qui laisse le téléphone choisir).
+
+
+
+
+                                                    Mooveee · Retour complet Benjamin · 30 décembre · 4/37
+A4     L’accueil n’affiche pas la réponse à accepter                                 1 · Corriger d’abord
+
+
+
+Constaté aujourd’hui
+     Pendant que la proposition de Steftest attendait, l’accueil disait « À répondre : Rien pour le moment ». Seule la cloche la
+     montrait.
+
+
+
+Ce qu’on veut
+ 1. Une réponse à accepter apparaît en premier sur l’accueil, dans « À répondre » : « 1 parent peut emmener Zoé · lundi 14 h 09
+    · à accepter », avec un bouton qui mène à la fiche (A1).
+
+
+
+
+                                             Mooveee · Retour complet Benjamin · 30 décembre · 5/37
+A5     On ne peut pas joindre l’autre parent                                 1 · Corriger d’abord
+
+
+
+Constaté aujourd’hui
+     Fiche confirmée : ni le nom du parent de l’enfant (côté conducteur), ni bouton « Appeler » ou « Écrire » des deux côtés.
+     Sous la réponse : « Échangez avant d’accepter », mais aucun moyen d’écrire depuis cet écran (alors que la messagerie
+     existe ailleurs).
+
+
+
+Ce qu’on veut
+ 1. Avant d’accepter : bouton « Écrire à Steftest » sous chaque réponse (messagerie existante).
+ 2. Après acceptation : les deux côtés voient le prénom de l’autre parent et trois boutons Appeler · Écrire · Itinéraire.
+ 3. Côté demandeur, la fiche montre aussi la voiture si la fiche « Quand je conduis » est remplie (couleur, rehausseur).
+
+
+
+Règles à respecter
+     Le numéro de téléphone n’est montré (ou l’appel possible) qu’après l’acceptation.
+
+
+
+
+               Maquette : « Écrire à Julie » avant d’accepter                             Maquette : Appeler · Écrire · Itinéraire après l’accord
+
+
+
+
+                                                   Mooveee · Retour complet Benjamin · 30 décembre · 6/37
+A6     Les cartes de demande sont incomplètes                                      1 · Corriger d’abord
+
+
+
+Constaté aujourd’hui
+     « Lundi 14:09 » sans la date (lundi 4 janvier).
+     L’heure apparaît deux fois (« Wimbledon · 14:09 » puis « Aller · Lundi 14:09 »).
+     Pas de point de rendez-vous, pas le prénom du parent demandeur.
+
+
+
+Ce qu’on veut
+ 1. Format proposé : Lundi 4 janvier · 14 h 09 · Tennis · aller · 1 enfant
+ 2. Rendez-vous : Arrêt Chenois · demandé par Marc (prénom du parent) · cercle TC WIMBLEDON
+ 3. Une seule fois chaque information.
+
+
+
+Règles à respecter
+     Toujours pas le prénom de l’enfant avant l’accord.
+     Le prénom du parent demandeur avant l’accord : à valider avec la juriste (voir F2).
+
+
+
+
+      Aujourd’hui : pas de date, heure en double, pas de rendez-vous              Après « Je peux l’emmener » : message clair, ça c’est très bien
+
+
+
+
+                                                 Mooveee · Retour complet Benjamin · 30 décembre · 7/37
+A7     Calendrier : « Confirmé » affiché deux fois                              1 · Corriger d’abord
+
+
+
+Constaté aujourd’hui
+     Sur la carte du lundi 4 janvier : badge « Confirmé » + icône avec « Confirmé » (pareil pour « Recherche en cours »).
+
+
+
+Ce qu’on veut
+  1. Un seul indicateur d’état par carte.
+
+
+
+Très bien : la carte affiche maintenant « 14:09 · Steftest conduit · TC WIMBLEDON ». C’est exactement ce qu’on voulait.
+
+
+
+
+                                             Calendrier du compte principal après acceptation
+
+
+
+
+                                              Mooveee · Retour complet Benjamin · 30 décembre · 8/37
+A8     Les alertes n’arrivent pas sur le téléphone                                1 · Corriger d’abord
+
+
+
+Constaté aujourd’hui
+     Sur le téléphone de Stéphane (Steftest) : « Ce navigateur ne reçoit pas d’alertes. Vos notifications restent visibles ici, sous la
+     cloche. »
+     Un parent qui n’ouvre pas l’app ne voit ni les demandes ni les confirmations : pendant le pilote, c’est bloquant.
+
+
+
+Ce qu’on veut
+ 1. À la première connexion : un écran simple « Recevoir les alertes ? » avec une phrase d’explication et un gros bouton (avant
+     la demande du téléphone).
+ 2. Proposer aussi l’alerte par e-mail (déjà prête : « Jamais de prénom d’enfant ni d’adresse dans un e-mail »), cochée par
+     défaut si les alertes du téléphone sont refusées.
+ 3. Sur iPhone : expliquer « Ajouter à l’écran d’accueil » si c’est nécessaire pour recevoir les alertes (à vérifier de ton côté).
+ 4. Dans Réglages : une ligne d’état claire « Alertes : activées / pas activées sur ce téléphone ».
+
+
+
+
+                                    Notifications de Steftest : la confirmation est bien arrivée, mais pas en
+                                                                       alerte
+
+
+
+
+                                               Mooveee · Retour complet Benjamin · 30 décembre · 9/37
+                                 Lot B
+
+
+Ergonomie des écrans existants
+ Pour que chaque écran se comprenne sans explication
+
+
+
+
+          Mooveee · Retour complet Benjamin · 30 décembre · 10/37
+B1     Grille de la semaine coupée sur téléphone                                          2 · Ensuite
+
+
+
+Constaté aujourd’hui
+     Sur le téléphone de Stéphane, la grille s’arrête au jeudi : vendredi, samedi et dimanche sont invisibles et on ne peut pas
+     faire défiler vers la droite.
+
+
+
+Ce qu’on veut
+ 1. Sur téléphone : les jours en lignes (une ligne par jour, comme la grille « Qui conduit cette semaine ? » du topo du 28), donc
+    plus de défilement horizontal.
+ 2. Ou au minimum : défilement horizontal qui marche, avec la colonne des heures fixe.
+
+
+
+
+                     Steftest : la grille s’arrête au jeudi                                         Maquette : jours en lignes (voir aussi E2)
+
+
+
+
+                                                      Mooveee · Retour complet Benjamin · 30 décembre · 11/37
+B2     « Où allez-vous ? » : un écran de trop                             2 · Ensuite
+
+
+
+Constaté aujourd’hui
+     « Je peux emmener un enfant » ouvre « Où allez-vous ? » avec deux choix, avant de montrer les demandes.
+     « ← Mooveee » en haut fait doublon avec la flèche du bandeau.
+     « Un autre trajet » ne demande ni la destination ni l’heure.
+
+
+
+Ce qu’on veut
+ 1. Ouvrir directement les demandes du jour sur mon chemin (Liste par défaut, Carte au choix).
+ 2. En haut, une ligne modifiable : « Je pars maintenant · vers… » ; on la touche pour choisir un autre moment (aujourd’hui 17 h,
+     demain…) et une destination (lieu de l’annuaire ou zone).
+ 3. Si j’ai des trajets réguliers (lot E), les proposer en un appui : « Mon trajet travail de demain 8 h 05 ».
+ 4. Supprimer « ← Mooveee ».
+
+
+
+
+                    Aujourd’hui : « Où allez-vous ? »                                   Maquette : les demandes tout de suite, Liste ou Carte
+
+
+B3     « Laisser ma place visible » ouvre l’ancien formulaire                                              2 · Ensuite
+
+
+
+Constaté aujourd’hui
+     Case « commune », lieu en texte libre, texte d’aide qui ne correspond plus.
+
+
+
+Ce qu’on veut
+ 1. Même logique que le reste : je choisis le moment, le trajet (lieu de l’annuaire ou mon trajet régulier), le nombre de places.
+     Le point de départ public est proposé, jamais le domicile.
+
+
+
+
+                                                 Mooveee · Retour complet Benjamin · 30 décembre · 12/37
+B4     « J’ai besoin d’un trajet » : liste trop longue                            2 · Ensuite
+
+
+
+Constaté aujourd’hui
+     La liste montre une quarantaine de trajets sans conducteur, jusqu’à plusieurs semaines.
+
+
+
+Ce qu’on veut
+ 1. Montrer d’abord les 7 prochains jours, groupés par jour, puis « Voir la semaine suivante ».
+ 2. En haut, ce qui attend une action : « À accepter » puis « Recherche en cours ».
+ 3. Aller et retour d’une même activité sur une seule ligne, avec « Trouver quelqu’un » pour l’un, l’autre ou les deux.
+
+
+
+B5     Calendrier : toujours deux cartes par activité                                 2 · Ensuite
+
+
+
+Constaté aujourd’hui
+     Aller et retour restent deux cartes séparées (point 1 du topo du 28).
+
+
+
+Ce qu’on veut
+ 1. Une carte par activité, deux cases « Emmène / Ramène » avec le conducteur de chacun (voir topo du 28, point 1).
+
+
+
+B6     Fiche : « Zoé est arrivé(e) » alors que rien n’a eu lieu                                     2 · Ensuite
+
+
+
+Constaté aujourd’hui
+     Vu hier soir : une fiche affichait « Zoé est arrivé(e) » sans conducteur, sur un jour de vacances.
+
+
+
+Ce qu’on veut
+ 1. « Arrivé » seulement après « à bord » puis « remis » par le conducteur, le jour même.
+ 2. Un trajet tombé en vacances : « Pas de cours (vacances) », sans étapes.
+
+
+
+B7     Formulaires : « Chaque semaine / Ponctuelle »                                     2 · Ensuite
+
+
+
+Constaté aujourd’hui
+     Tu demandais s’il faut garder ce choix visible.
+
+
+
+Ce qu’on veut
+ 1. Notre avis : oui, le garder visible en haut, en deux boutons simples « Chaque semaine » / « Une seule fois », « Chaque
+    semaine » choisi par défaut. Les parents le comprennent tout de suite, et on le réutilise pour les trajets réguliers (E1).
+
+
+
+
+                                             Mooveee · Retour complet Benjamin · 30 décembre · 13/37
+                                      Lot C
+
+
+       Cartes au style Mooveee
+Bascule Liste / Carte partout · épingles · itinéraires par les rues
+
+
+
+
+               Mooveee · Retour complet Benjamin · 30 décembre · 14/37
+C1     Une carte OpenStreetMap habillée aux couleurs de Mooveee                                           3 · Pour finir la journée
+
+
+
+Ce qu’on veut
+  1. Fond de carte OpenStreetMap avec un style à nous : beige et vert des maquettes, rues blanches, grands axes jaune pâle,
+     parcs vert clair, très peu d’étiquettes.
+ 2. Code couleur fixe : vert foncé = club/lieu d’activité · orange = point de rendez-vous · rouge = demande · vert = moi / mon
+    trajet · gris = hors de mon chemin.
+ 3. Partout où il y a une liste de lieux ou de trajets : un sélecteur « Liste / Carte » en haut (Calendrier, « Je peux emmener un
+     enfant », Mes cercles). Même contenu, mêmes boutons.
+ 4. La carte se souvient de la dernière vue choisie par le parent.
+
+
+
+Règles à respecter
+     Seulement des points publics. Ni domicile, ni position en direct (sauf « Suivre ce trajet en direct », activé par le parent).
+
+
+
+Piste technique (à toi de choisir, ce n’est pas une certitude) : MapLibre avec des tuiles vectorielles OpenStreetMap (OpenFreeMap,
+Protomaps ou MapTiler) et un style JSON à nos couleurs. Google reste coupé. Dis-nous le coût éventuel pour le pilote.
+
+
+
+
+                                                Mooveee · Retour complet Benjamin · 30 décembre · 15/37
+C2     Fiche trajet : petite carte et vrai itinéraire                           3 · Pour finir la journée
+
+
+
+Ce qu’on veut
+ 1. En haut de la fiche : petite carte avec l’épingle du rendez-vous, celle de l’activité, et le trajet entre les deux par les rues,
+     avec les heures (rendez-vous 17 h 10, arrivée 17 h 22) et « ≈ 12 min ».
+ 2. « Agrandir » ouvre la carte en plein écran.
+ 3. Lien avec A3 : « Itinéraire » envoie la position exacte de l’épingle.
+
+
+
+
+                           Côté demandeur                                                               Côté conducteur
+
+
+
+
+                                              Mooveee · Retour complet Benjamin · 30 décembre · 16/37
+C3     Mes cercles : onglet « Carte »                    3 · Pour finir la journée
+
+
+
+Ce qu’on veut
+ 1. Trois onglets dans un cercle : Familles · Carte · Activités.
+ 2. La carte montre le club et les points de rendez-vous du cercle, numérotés, avec la liste en dessous : nom du point, « point
+     de retour validé par le club » ou « point habituel de 4 familles ».
+
+
+
+Règles à respecter
+     Le nombre de familles par point, jamais leurs noms ni leurs rues.
+
+
+
+
+                                                          Maquette : carte du cercle
+
+
+
+
+                                              Mooveee · Retour complet Benjamin · 30 décembre · 17/37
+C4     Mon foyer : « Mon point habituel »                       3 · Pour finir la journée
+
+
+
+Ce qu’on veut
+ 1. Le parent choisit sur la carte un lieu public proche (arrêt de bus, place, école) : c’est le rendez-vous proposé pour les allers
+     (A2).
+ 2. Points proposés autour d’une zone approximative, avec la distance (« 350 m »). Boutons « Déplacer l’épingle » et « Proposer
+    un nouveau point ».
+
+
+
+Règles à respecter
+     L’adresse du domicile n’est pas enregistrée : seulement le point choisi.
+     Le point habituel n’est montré à une autre famille qu’après l’acceptation d’un trajet.
+
+
+
+
+                                                    Maquette : choisir son point habituel
+
+
+
+
+                                             Mooveee · Retour complet Benjamin · 30 décembre · 18/37
+C5     Calendrier : vue « Carte » du jour                          3 · Pour finir la journée
+
+
+
+Ce qu’on veut
+ 1. Le calendrier a trois vues : Liste · Grille · Carte.
+ 2. La vue Carte montre les trajets du jour : un trait par enfant (sa couleur), le rendez-vous, l’activité, le conducteur ; et en
+     pointillé bleu mes propres trajets réguliers (lot E), visibles par moi seul.
+ 3. On touche un trajet → sa fiche.
+
+
+
+
+                                                           Maquette : la journée sur la carte
+
+
+
+
+                                                Mooveee · Retour complet Benjamin · 30 décembre · 19/37
+C6     Itinéraires par les rues et calcul du détour                                   3 · Pour finir la journée
+
+
+
+Ce qu’on veut
+  1. Les traits suivent les rues, pas une ligne à vol d’oiseau.
+ 2. Côté conducteur : deux traits. En pointillé gris, son trajet habituel ; en vert, son trajet avec le passage par le rendez-vous.
+     Le détour affiché (« +3 min · +0,8 km ») est la différence entre les deux.
+ 3. Côté demandeur : seulement la partie rendez-vous → activité, avec l’heure de passage et l’heure d’arrivée.
+ 4. Toujours écrire « environ » : sans trafic en temps réel, ce sont des estimations.
+
+
+
+Règles à respecter
+     Le demandeur ne voit jamais le trajet complet ni le départ du conducteur : ça révélerait où il habite.
+     Point de départ du conducteur pour le calcul : son propre point habituel, ou sa position du moment utilisée pour le calcul
+     puis oubliée (jamais enregistrée, jamais montrée). À valider avec la juriste (F2).
+
+
+
+Piste technique : un moteur d’itinéraire sur OpenStreetMap (OSRM, déjà prévu ; ou GraphHopper, Valhalla). D’après ce qu’on sait, le
+serveur public de démonstration d’OSRM n’est pas fait pour une vraie app : il faudra l’héberger ou passer par un service payant. À
+chiffrer pour le budget.
+
+
+
+
+          Conducteur : trajet habituel en pointillé, détour en vert                         Demandeur : seulement rendez-vous → activité
+
+
+
+
+                                                   Mooveee · Retour complet Benjamin · 30 décembre · 20/37
+                                                    Lot D
+
+
+                  Le macaron, des deux côtés
+Je touche une épingle (ou une ligne de la liste) : un macaron s’ouvre avec un pourcentage et
+                                                  le détail
+
+
+
+
+                             Mooveee · Retour complet Benjamin · 30 décembre · 21/37
+D1     Côté conducteur : « Est-ce que ça m’arrange ? »                                      3 · Pour finir la journée
+
+
+
+Ce qu’on veut
+ 1. Je touche une épingle rouge (ou la ligne en vue Liste) : un panneau s’ouvre en bas avec un anneau de pourcentage (ex.
+     92 %) et le détail :
+ 2. Détour : environ +3 min · +0,8 km (le trait vert) · Horaire : vous passez vers 17 h 08, rendez-vous 17 h 10 · Places : 1 enfant, il
+    vous en reste 2 · Retour aussi : demandé à 19 h 00.
+ 3. Des faits sur le lien avec la famille : « Même cercle : TC Waterloo », « Première fois ensemble » ou « Déjà 3 trajets ensemble ».
+ 4. Gros bouton « Je peux l’emmener ». Les demandes sous un seuil (ex. 50 %) sont grises : « hors de votre chemin ».
+
+
+
+
+                                                   Maquette : macaron côté conducteur
+
+
+
+
+                                             Mooveee · Retour complet Benjamin · 30 décembre · 22/37
+D2     Côté demandeur : « Est-ce que cette réponse me convient ? »                                                      3 · Pour finir la journée
+
+
+Ce qu’on veut
+  1. Chaque réponse a son macaron : pourcentage (ex. 95 %) qui mesure l’heure et le trajet : au rendez-vous à 17 h 10, arrivée
+     vers 17 h 22, retour aussi ou pas.
+  2. En dessous, « Confiance : des faits, pas une note » : ✓ Même cercle · ✓ Fiche voiture complète · ✓ Rehausseur · ✓
+     Téléphone vérifié · Connue de 3 familles du cercle.
+  3. Boutons « Écrire à Julie » et « Accepter Julie ».
+
+
+
+
+                                                     Maquette : macaron côté demandeur
+
+
+D3     Comment calculer le pourcentage                               3 · Pour finir la journée
+
+
+
+Ce qu’on veut
+  1. Proposition de départ, à ajuster avec toi : horaire 40 % (écart entre mon passage et le rendez-vous) · détour 40 % (minutes
+     en plus) · places et retour 20 %.
+  2. Couleur de l’anneau : vert au-dessus de 75 %, orange entre 50 et 75 %, gris en dessous.
+  3. Toujours le détail visible sous le chiffre, pour qu’on comprenne d’où il vient.
+ 4. Les deux pourcentages sont différents exprès : celui du conducteur dit si ça l’arrange, celui du demandeur dit si la réponse
+     lui convient.
+
+
+
+D4     Le pourcentage mesure le trajet, jamais la personne                                               3 · Pour finir la journée
+
+
+Ce qu’on veut
+     Un « Julie 92 % » mélangé à la confiance serait lu comme « Julie est fiable à 92 % ». Ça contredit « Mooveee ne garantit pas
+     les personnes » et pourrait engager Mooveee si un trajet se passe mal.
+     Donc : aucune note de confiance chiffrée. La confiance se montre seulement en faits vérifiables.
+
+
+
+Phrase à garder sous les réponses : « Le pourcentage mesure le trajet, pas la personne. Mooveee ne garantit pas les personnes. » À
+faire relire par la juriste (F2).
+
+
+
+
+                                               Mooveee · Retour complet Benjamin · 30 décembre · 23/37
+                                                 Lot E
+
+
+                       Mes trajets réguliers
+Le parent note ses propres trajets de la semaine pour qu’on lui propose d’aider sur son
+                                               chemin
+
+
+
+
+                          Mooveee · Retour complet Benjamin · 30 décembre · 24/37
+E1     Un écran « Mes trajets réguliers » (facultatif)                                3 · Pour finir la journée
+
+
+Ce qu’on veut
+ 1. Dans Mon foyer (et accessible depuis la grille) : le parent ajoute ses trajets à lui, sans enfant : travail, courses, son propre
+     sport…
+ 2. Pour chacun : jours, heure de départ, vers quelle zone (commune ou quartier, ou un lieu de l’annuaire), places libres, et «
+    Chaque semaine » / « Seulement cette semaine ».
+ 3. Entièrement facultatif : on peut utiliser Mooveee sans jamais le remplir.
+
+
+
+Règles à respecter
+     Jamais montrés aux autres parents.
+     Pas d’adresse de travail : une zone suffit.
+     Servent uniquement à signaler une demande sur le chemin.
+
+
+
+
+                                                       Maquette : Mes trajets réguliers
+
+
+
+
+                                             Mooveee · Retour complet Benjamin · 30 décembre · 25/37
+E2     Dans la grille de la semaine : mes trajets à côté de ceux des enfants
+3 · Pour finir la journée
+
+
+Ce qu’on veut
+   1. Dans la grille, deux interrupteurs : Enfants et Mes trajets. Mes trajets apparaissent en bleu pointillé, à côté des trajets des
+     enfants.
+  2. Si une demande d’un cercle tombe sur un de mes trajets : la case de la demande apparaît en pointillés rouges (« 1 enfant
+     du cercle · 8 h 10 · cherche un trajet ») et une suggestion jaune s’affiche sous la grille avec le macaron : « Mardi, vous
+     passez par là · 90 % · détour environ +2 min » → « Je peux l’emmener » / « Pas cette fois ».
+
+
+
+Règles à respecter
+     Dans la grille comme dans la suggestion : pas le prénom de l’enfant d’une autre famille avant l’accord.
+
+
+
+
+                                                    Maquette : grille avec « Mes trajets »
+
+
+
+
+                                             Mooveee · Retour complet Benjamin · 30 décembre · 26/37
+E3     Suggestions sur l’accueil                 3 · Pour finir la journée
+
+
+Ce qu’on veut
+ 1. En haut de l’accueil : « Sur votre chemin cette semaine », avec le macaron et deux boutons « Voir » / « Pas cette fois ».
+ 2. Fréquence réglable dans Réglages : au plus une suggestion par jour, une par semaine, ou jamais.
+ 3. « Pas cette fois » ne prévient personne : la demande reste ouverte pour les autres.
+
+
+
+
+                                                     Maquette : suggestion sur l’accueil
+
+
+E4     Comment ça se combine avec le reste                                3 · Pour finir la journée
+
+
+Ce qu’on veut
+     Le calcul du macaron (D3) utilise le trajet régulier comme trajet habituel du conducteur (le pointillé gris de C6).
+     « Je peux emmener un enfant » propose mes trajets réguliers en un appui (B2).
+     La vue Carte du calendrier (C5) montre mes trajets en pointillé bleu, pour moi seul.
+
+
+
+
+                                             Mooveee · Retour complet Benjamin · 30 décembre · 27/37
+                                            Lot G
+
+
+    Confiance, entraide et invitations
+Peur du faux profil · personne ne répond · merci · faire venir d’autres parents
+
+
+
+
+                     Mooveee · Retour complet Benjamin · 30 décembre · 28/37
+G1     La peur du faux profil (remarque d’un parent après la vidéo)                                       2 · Ensuite
+
+
+
+Constaté aujourd’hui
+     « Je sais que tu as tout sécurisé mais la peur ultime, c’est ça je pense… tomber sur un faux profil. »
+     Écrire avant d’accepter (déjà possible) rassure, mais un faux profil peut aussi écrire gentiment.
+
+
+
+Ce qu’on veut
+ 1. Pour le pilote, le vrai verrou est l’entrée dans le cercle : chaque famille est validée par le club (ou l’école) et par Mooveee.
+    Le cercle = la liste des parents que le club a acceptés. Afficher sur la fiche : « membre validé par l’école / le club ».
+ 2. Premier trajet avec une nouvelle famille : remise en main propre. La fiche le dit clairement au parent et au conducteur : le
+     parent est présent au rendez-vous et confie lui-même l’enfant.
+ 3. Code de remise : 4 chiffres sur la fiche du parent et sur celle du conducteur. Au rendez-vous, le parent demande « Ton
+    code ? ». Ça prouve que la personne présente est bien celle acceptée dans l’app.
+ 4. Un nouveau code à chaque trajet. Nous déconseillons de réutiliser le mot de passe de famille : chaque conducteur le
+     connaîtrait ensuite pour toujours.
+ 5. Plus tard (après le pilote, à décider) : identité vérifiée (itsme par exemple), photo du conducteur et plaque après l’accord.
+
+
+
+Règles à respecter
+     N’afficher « validé » ou « vérifié » que si c’est réellement vérifié.
+     Le code n’apparaît qu’aux deux parents concernés, et seulement après l’acceptation.
+
+
+
+
+                                                        Maquette : fiche du premier trajet
+
+
+
+
+                                                Mooveee · Retour complet Benjamin · 30 décembre · 29/37
+G2     Quand personne ne répond                    2 · Ensuite
+
+
+Ce qu’on veut
+ 1. Après quelques heures sans réponse (et la veille au soir si rien n’a bougé) : « Personne pour l’instant », avec quatre actions
+     simples :
+ 2. Élargir un peu plus loin (rayon plus grand dans le cercle) · Partager dans un groupe WhatsApp (message déjà écrit, sans
+    le prénom de l’enfant) · Inviter une famille que je connais · Je m’en occupe finalement (arrête la recherche).
+ 3. Le parent n’est jamais face à un silence : il a toujours une prochaine action.
+
+
+
+
+                                               Maquette : personne n’a encore répondu
+
+
+
+
+                                           Mooveee · Retour complet Benjamin · 30 décembre · 30/37
+G3     Dire merci après le trajet              2 · Ensuite
+
+
+
+Ce qu’on veut
+ 1. Quand l’enfant est remis : « Emma est bien arrivée ✓ · remise par Julie à 17 h 21 ».
+ 2. « Dire merci à Julie ? » : quelques phrases toutes faites ou un mot libre, un appui pour envoyer. Julie le reçoit dans ses
+     notifications.
+ 3. Pas de note, pas d’étoiles. Juste un merci : ça crée du lien et donne envie de recommencer.
+
+
+
+
+                                         Maquette : arrivée, merci, et invitation au bon moment
+
+
+
+
+                                            Mooveee · Retour complet Benjamin · 30 décembre · 31/37
+G4     Inviter d’autres parents : un message prêt à envoyer                                           2 · Ensuite
+
+
+Ce qu’on veut
+ 1. Écran « Inviter des parents » : on choisit le cercle (école, club, académie). On invite toute l’école plutôt que la classe, pour
+     toucher aussi les frères et sœurs.
+ 2. Message déjà écrit, court, chaleureux et modifiable, adapté au type de cercle, avec un lien qui fait entrer directement dans
+    la demande d’adhésion à ce cercle.
+ 3. Gros bouton « Partager via WhatsApp » (feuille de partage du téléphone), plus « Autre application » et « Copier le lien ».
+ 4. Un grand cercle reste gérable : les demandes et suggestions montrent d’abord les familles proches (rayon, macaron).
+
+
+
+Règles à respecter
+     Mooveee ne lit jamais les contacts du téléphone : c’est le parent qui choisit à qui envoyer.
+     Chaque nouvelle famille reste validée par le responsable du cercle (G1).
+
+
+
+
+                                                      Maquette : inviter des parents
+
+
+
+
+                                            Mooveee · Retour complet Benjamin · 30 décembre · 32/37
+G5     À quels moments proposer d’inviter                                2 · Ensuite
+
+
+
+Ce qu’on veut
+ 1. À la fin du démarrage : « Votre cercle École du Clos compte 3 familles. Plus il y en a, plus c’est facile. Inviter des parents ? »
+ 2. Quand personne ne répond (G2) : « Inviter une famille que je connais ».
+ 3. Après un trajet réussi (G3), juste après le merci : « Ça a marché ! D’autres parents de l’école pourraient en profiter. » C’est
+    le meilleur moment : le parent vient de vivre le service.
+ 4. Quand une case « Qui ? » reste vide chaque semaine sur le même trajet : « Personne du cercle ne fait ce trajet. Inviter les
+     parents du club ? »
+ 5. Toujours disponible : bouton « Inviter des parents » dans Mes cercles, à côté du nombre de familles.
+ 6. Quand on ajoute une activité dans un lieu sans cercle : « Aucun cercle pour ce club. Le créer et inviter les parents ? »
+
+
+
+Règles à respecter
+     Jamais bloquant : toujours un « Plus tard ».
+     Pas plus d’un rappel par semaine (hors bouton permanent), et plus rien si le parent a dit « Ne plus proposer ».
+
+
+
+G6     Cartes : précisions                3 · Pour finir la journée
+
+
+
+Ce qu’on veut
+     Lien entre Liste et Carte : toucher une ligne de la liste ouvre la carte centrée sur ce point ; toucher une épingle ouvre la
+     même fiche qu’en liste. Chaque élément a son équivalent dans l’autre vue.
+     Le style de carte se crée une seule fois et s’applique partout (rien à redessiner quartier par quartier).
+     La carte sert à vérifier (détour, rendez-vous, chemin), pas à guider : pour conduire, « Itinéraire » ouvre Waze ou Maps.
+     Elle doit rester lisible : noms des rues visibles, lisible en plein soleil sur un petit écran.
+     Bonus seulement si c’est facile : un style sombre le soir, comme Waze. Pas prioritaire.
+
+
+
+G7     RGPD : l’analyse d’impact se complète par étapes                                            3 · Pour finir la journée
+
+
+
+Ce qu’on veut
+     Pas besoin de tout prévoir maintenant : une version datée pour le pilote, puis un ajout daté à chaque nouveauté (cartes,
+     trajets réguliers, vérification d’identité, voix…).
+     La seule règle : chaque ajout est fait et validé avant la mise en ligne de la fonction. À confirmer avec la juriste.
+
+
+
+
+                                                 Mooveee · Retour complet Benjamin · 30 décembre · 33/37
+                               Lot F
+
+
+Questions et tests à faire ensemble
+           Pour avancer sans se bloquer
+
+
+
+
+        Mooveee · Retour complet Benjamin · 30 décembre · 34/37
+F1     Questions pour toi              2 · Ensuite
+
+
+
+Ce qu’on veut
+ 1. Le macaron : tu l’avais mis dans « pas encore fait ». Tu peux le faire aujourd’hui dans la forme du lot D ?
+ 2. Cartes : quelle solution (MapLibre + tuiles OpenStreetMap ?) et quel coût par mois pour le pilote ?
+ 3. Itinéraires : OSRM hébergé ou service payant ? Coût estimé ?
+ 4. Alertes : que faut-il exactement sur iPhone et sur Android pour qu’elles arrivent app fermée ?
+ 5. A1 : pourquoi deux fiches pour un même trajet ? Peut-on les fusionner sans casser les trajets existants ?
+ 6. Les demandes partent encore vers tous les membres du cercle sans filtre de distance : le macaron (D1) et le seuil « hors de
+     votre chemin » règlent-ils ce point pour toi ?
+
+
+
+F2     Questions pour la juriste                 2 · Ensuite
+
+
+
+Ce qu’on veut
+ 1. Ta question de ce matin : des demandes visibles par tous les membres d’un cercle (lieu public, heure, activité, sans
+     prénom d’enfant). Est-ce acceptable, et faut-il l’expliquer au parent avant l’envoi ?
+ 2. Montrer le prénom du parent demandeur avant l’accord (A6).
+ 3. La phrase « Le pourcentage mesure le trajet, pas la personne. Mooveee ne garantit pas les personnes » (D4) : suffisante ?
+ 4. Utiliser la position du conducteur pour calculer le détour, puis l’oublier (C6) ; et les trajets réguliers (E1) : quelle information
+     au parent, quel consentement ?
+ 5. Le point habituel (C4) : est-ce une donnée personnelle à protéger particulièrement ?
+
+
+
+F3     Tests à faire ensemble                 2 · Ensuite
+
+
+
+Ce qu’on veut
+     Lundi 4 janvier, 14 h 09 : le parcours du jour avec Steftest (« à bord » puis « remis »), suivi en direct coché côté famille.
+     Le retour du 4 janvier (16 h 20), toujours en recherche : Steftest propose, on teste le refus puis une 2e réponse.
+     « Je ne peux plus » sur un trajet confirmé : qui est prévenu, la recherche repart-elle ?
+     Alertes par e-mail : case cochée sur Steftest, vérifier la réception.
+     Après tes corrections : refaire le test complet à deux comptes, cartes et macaron compris.
+
+
+
+
+                                              Mooveee · Retour complet Benjamin · 30 décembre · 35/37
+IA    Consignes pour ton IA (à coller lot par lot)
+
+Texte écrit pour être donné tel quel. Règles communes en tête, à rappeler à chaque lot.
+
+
+
+RÈGLES COMMUNES (toujours)
+- Parcours très simple : chaque écran doit se comprendre sans explication.
+- Partout où il y a des lieux ou des trajets : sélecteur « Liste / Carte » en haut,
+ même contenu et mêmes boutons dans les deux vues. Mémoriser la vue choisie.
+- Jamais le domicile, jamais une adresse de travail : seulement des points publics
+ ou des zones. Pas de position en direct sauf « Suivre ce trajet en direct ».
+- Le prénom d'un enfant n'est montré à une autre famille qu'après l'acceptation
+ du trajet par son parent.
+- Le trajet complet et le départ d'un conducteur ne sont jamais montrés aux autres.
+- Aucun score de confiance chiffré sur une personne. La confiance = des faits.
+- Dates toujours complètes (« Lundi 4 janvier · 14 h 09 »), chaque info une seule fois.
+
+LOT A – BUGS « TROUVER QUELQU'UN »
+A1 Un trajet = une seule fiche, partagée famille/conducteur. Tant qu'il y a des
+  réponses : réponses + bouton Accepter sur la fiche. Après acceptation :
+  « Conducteur : X » en vert sur cette fiche. Tous les liens (notifications,
+ accueil, calendrier) pointent vers cette fiche. Migrer les doublons existants.
+A2 Rendez-vous : aller = point habituel de la famille (proposé, modifiable) ;
+ retour = point du cercle. Toujours afficher le nom du point.
+A3 Bouton Itinéraire : passer les coordonnées (lat, lon), pas le nom ; choix
+ Waze / Maps / Plans (ou lien geo:).
+A4 Accueil > « À répondre » : afficher en premier les réponses à accepter.
+A5 Avant acceptation : « Écrire à X » sous chaque réponse (messagerie existante).
+  Après : prénom de l'autre parent + boutons Appeler · Écrire · Itinéraire des
+  deux côtés ; voiture si fiche « Quand je conduis » remplie. Téléphone
+ seulement après acceptation.
+A6 Carte de demande : « Lundi 4 janvier · 14 h 09 · Tennis · aller · 1 enfant »,
+ « Rendez-vous : [nom du point] · demandé par [prénom du parent] · cercle X ».
+A7 Calendrier : un seul indicateur d'état par carte.
+A8 Alertes : écran d'activation simple à la 1re connexion ; alerte e-mail
+ proposée et cochée si les alertes téléphone sont refusées ; aide iPhone si
+  besoin ; état des alertes visible dans Réglages.
+
+LOT B – ERGONOMIE
+B1 Grille semaine sur téléphone : jours en lignes (une ligne par jour), plus de
+  défilement horizontal.
+B2 « Je peux emmener un enfant » ouvre directement les demandes du jour sur mon
+ chemin (Liste par défaut, Carte au choix). En haut : « Je pars maintenant ·
+  vers… » modifiable (moment + destination). Proposer mes trajets réguliers en
+  un appui. Supprimer le doublon « ← Mooveee ».
+B3 « Laisser ma place visible » : nouveau formulaire (moment, trajet ou trajet
+ régulier, places), plus de case commune ni de lieu en texte libre.
+B4 « J'ai besoin d'un trajet » : 7 prochains jours groupés par jour + « semaine
+ suivante » ; en haut « À accepter » puis « Recherche en cours » ; aller et
+ retour d'une activité sur une ligne.
+B5 Calendrier : une carte par activité, cases « Emmène / Ramène ».
+B6 « Arrivé » seulement après « à bord » + « remis » ; jour de vacances =
+ « Pas de cours (vacances) », sans étapes.
+B7 Garder « Chaque semaine / Une seule fois » visible, « Chaque semaine » par défaut.
+
+LOT C – CARTES
+C1 Carte OpenStreetMap avec style aux couleurs Mooveee (beige/vert, rues
+ blanches, axes jaune pâle, parcs vert clair, peu d'étiquettes). Couleurs :
+ club vert foncé, rendez-vous orange, demande rouge, moi vert, hors chemin gris.
+C2 Fiche trajet : mini-carte rendez-vous → activité par les rues, heures,
+ « ≈ 12 min », bouton Agrandir.
+C3 Mes cercles : onglets Familles · Carte · Activités ; carte des points du
+ cercle numérotés + liste (nb de familles par point, jamais les noms).
+C4 Mon foyer > Mon point habituel : choisir un lieu public sur la carte,
+  distance affichée, déplacer l'épingle, proposer un point. Pas d'adresse
+  enregistrée. Montré à une autre famille seulement après acceptation.
+C5 Calendrier : vues Liste · Grille · Carte ; carte du jour (un trait par
+ enfant à sa couleur, mes trajets réguliers en pointillé bleu, privés).
+C6 Itinéraires par les rues (moteur sur OpenStreetMap). Conducteur : trajet
+ habituel en pointillé gris + trajet avec détour en vert, « +3 min · +0,8 km ».
+ Demandeur : seulement rendez-vous → activité. Départ du conducteur = son point
+  habituel ou sa position du moment utilisée puis oubliée. Écrire « environ ».
+
+LOT D – MACARON
+
+
+
+                                                    Mooveee · Retour complet Benjamin · 30 décembre · 36/37
+D1 Conducteur : toucher une épingle (ou une ligne) ouvre un panneau : anneau %
+ + détour, horaire, places, retour + faits (même cercle, nb de trajets
+ ensemble) + « Je peux l'emmener ». Sous un seuil (50 %) : gris, hors chemin.
+D2 Demandeur : chaque réponse a son macaron (% = heure et trajet) + bloc
+  « Confiance : des faits, pas une note » (même cercle, fiche voiture,
+  rehausseur, téléphone vérifié, connu de N familles) + Écrire / Accepter.
+D3 % = horaire 40 + détour 40 + places/retour 20. Vert > 75, orange 50–75,
+ gris < 50. Détail toujours visible.
+D4 Texte sous les réponses : « Le pourcentage mesure le trajet, pas la
+ personne. Mooveee ne garantit pas les personnes. »
+
+LOT E – TRAJETS RÉGULIERS
+E1 Mon foyer > Mes trajets réguliers (facultatif) : jours, heure de départ,
+  zone d'arrivée (commune/quartier ou lieu de l'annuaire), places, chaque
+  semaine / cette semaine. Jamais montrés aux autres. Pas d'adresse.
+E2 Grille de la semaine : interrupteurs Enfants / Mes trajets ; mes trajets en
+  bleu pointillé ; demande qui croise un de mes trajets = case pointillée rouge
+  « 1 enfant du cercle » + suggestion avec macaron et « Je peux l'emmener » /
+  « Pas cette fois ». Pas de prénom d'enfant avant accord.
+E3 Accueil : bloc « Sur votre chemin cette semaine » ; fréquence réglable
+ (1/jour, 1/semaine, jamais) ; « Pas cette fois » ne prévient personne.
+E4 Le macaron utilise le trajet régulier comme trajet habituel du conducteur.
+
+LOT G – CONFIANCE, ENTRAIDE, INVITATIONS
+G1 Entrée dans un cercle validée par le responsable (club/école) + Mooveee ;
+  afficher « membre validé par … » seulement si c'est vrai. Premier trajet avec
+  une nouvelle famille : bandeau « Remise en main propre » des deux côtés.
+  Code de remise à 4 chiffres, nouveau à chaque trajet, visible seulement par
+  les deux parents concernés après acceptation.
+G2 Demande sans réponse après quelques heures (et la veille au soir) : écran
+ « Personne pour l'instant » : Élargir le rayon · Partager dans WhatsApp
+ (message prêt, sans prénom d'enfant) · Inviter une famille · Je m'en occupe.
+G3 À la remise : « [Enfant] est bien arrivé(e) · remis par X à HH:MM » +
+ « Dire merci à X ? » (phrases toutes faites ou mot libre). Pas de note.
+G4 Écran « Inviter des parents » : choix du cercle (école plutôt que classe),
+ message prêt et modifiable selon le type de cercle, lien d'adhésion direct,
+ partage WhatsApp / autre app / copier. Ne jamais lire les contacts.
+G5 Proposer d'inviter : fin du démarrage, personne ne répond, après un trajet
+  réussi (après le merci), case « Qui ? » vide chaque semaine, ajout d'une
+  activité dans un lieu sans cercle ; bouton permanent dans Mes cercles.
+ Toujours « Plus tard », max 1 rappel/semaine, « Ne plus proposer ».
+G6 Liste ↔ Carte liées : ligne → carte centrée ; épingle → même fiche. Carte
+  lisible (noms de rues). Style sombre le soir seulement si facile.
+
+
+
+Merci Benjamin ! Si un point n’est pas clair, dis-le et on précise avec une maquette. La vidéo jointe montre le parcours C + D en
+mouvement.
+
+
+
+
+                                                  Mooveee · Retour complet Benjamin · 30 décembre · 37/37
+

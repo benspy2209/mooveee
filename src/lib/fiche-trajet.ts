@@ -165,23 +165,6 @@ export function libelleAccueil(accord: FicheAccord): string {
   return accord.receiver_name
 }
 
-// « Itinéraire » : ouvre l'application de carte du téléphone vers le point
-// PUBLIC de rendez-vous (jamais un domicile). Rien n'est envoyé tant que le
-// parent ne touche pas le bouton.
-export function lienItineraire(
-  label: string | null,
-  lat: number | null | undefined,
-  lng: number | null | undefined,
-): string | null {
-  if (lat != null && lng != null) {
-    return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
-  }
-  if (label && label.trim()) {
-    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(label.trim())}`
-  }
-  return null
-}
-
 // Numéro composable : chiffres et « + » seulement.
 export function lienTelephone(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, '')}`
@@ -202,8 +185,13 @@ export interface EtapeJour {
   libelle: string
 }
 
-export function etapesDuJour(fiche: Fiche): Array<EtapeJour> {
+export function etapesDuJour(
+  fiche: Fiche,
+  options: { vacances?: boolean } = {},
+): Array<EtapeJour> {
   const etapes: Array<EtapeJour> = []
+  // B6 : un trajet tombé en vacances n'a pas d'étapes.
+  if (options.vacances) return etapes
   for (const c of fiche.children) {
     if (!(c.mine || fiche.driver_household)) continue
     const prenom = c.first_name ?? 'L’enfant'
@@ -224,6 +212,8 @@ export function etapesDuJour(fiche: Fiche): Array<EtapeJour> {
     ) {
       etape('remise_confirmee', `${prenom} est remis(e)`)
     } else if (
+      // B6 (retour du 30/12) : « arrivé » seulement s'il y a un conducteur.
+      fiche.driver_first_name &&
       c.mine &&
       fiche.driver_household &&
       c.custody !== 'conducteur' &&
@@ -236,4 +226,87 @@ export function etapesDuJour(fiche: Fiche): Array<EtapeJour> {
     }
   }
   return etapes
+}
+
+// Retour du 30/12, A6 : une date toujours complète, une seule fois :
+// « Lundi 4 janvier · 14 h 09 ».
+export function dateTrajet(iso: string): string {
+  const d = new Date(iso)
+  const jour = d.toLocaleDateString('fr-BE', {
+    timeZone: 'Europe/Brussels',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+  const [hh, mm] = d
+    .toLocaleTimeString('fr-BE', {
+      timeZone: 'Europe/Brussels',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    })
+    .split(':')
+  return `${jour.charAt(0).toUpperCase()}${jour.slice(1)} · ${Number(hh)} h ${mm}`
+}
+
+// A3 : « Itinéraire » envoie les coordonnées du point, jamais son nom. Le
+// parent choisit son application ; sans coordonnées, pas de bouton.
+export interface LiensItineraire {
+  waze: string
+  google: string
+  plans: string
+  geo: string
+}
+
+export function liensItineraire(
+  lat: number | string | null | undefined,
+  lng: number | string | null | undefined,
+  label?: string | null,
+): LiensItineraire | null {
+  if (lat == null || lng == null || lat === '' || lng === '') return null
+  const la = Number(lat)
+  const lo = Number(lng)
+  if (!Number.isFinite(la) || !Number.isFinite(lo)) return null
+  const q = label ? `(${encodeURIComponent(label.trim())})` : ''
+  return {
+    waze: `https://waze.com/ul?ll=${la},${lo}&navigate=yes`,
+    google: `https://www.google.com/maps/dir/?api=1&destination=${la},${lo}`,
+    plans: `https://maps.apple.com/?daddr=${la},${lo}`,
+    geo: `geo:${la},${lo}?q=${la},${lo}${q}`,
+  }
+}
+
+// G3 : les remises déjà faites pour MES enfants, avec qui et à quelle heure.
+export interface RemiseFaite {
+  childId: string
+  prenom: string
+  par: string | null
+  heure: string
+}
+
+export function remisesFaites(fiche: Fiche): Array<RemiseFaite> {
+  const res: Array<RemiseFaite> = []
+  for (const c of fiche.children) {
+    if (!c.mine) continue
+    const e = [...fiche.events]
+      .reverse()
+      .find(
+        (x) =>
+          x.active &&
+          x.child_id === c.child_id &&
+          (x.kind === 'remise_declaree' || x.kind === 'remise_confirmee'),
+      )
+    if (!e) continue
+    const declaree = fiche.events.find(
+      (x) =>
+        x.active && x.child_id === c.child_id && x.kind === 'remise_declaree',
+    )
+    res.push({
+      childId: c.child_id,
+      prenom: c.first_name ?? 'Votre enfant',
+      par: (declaree ?? e).actor_first_name,
+      heure: (declaree ?? e).occurred_at,
+    })
+  }
+  return res
 }

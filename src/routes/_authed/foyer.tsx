@@ -59,6 +59,8 @@ import { ReglagesProximite } from '@/components/CercleProximite'
 import { AlertesEmail } from '@/components/AlertesTelephone'
 import { ReglageVacances } from '@/components/Vacances'
 import { MesToursDeRole } from '@/components/TourDeRole'
+import { PointHabituel } from '@/components/PointHabituel'
+import { MesTrajetsReguliers } from '@/components/MesTrajetsReguliers'
 
 type HouseholdRole = Database['public']['Enums']['household_role']
 
@@ -442,6 +444,11 @@ function HouseholdScreen({
         {/* L'essentiel d'abord : ce qui attend une réponse avant les
             réglages. */}
         <MesToursDeRole />
+
+        {/* Retour du 30/12 : point habituel (C4) et trajets réguliers
+            (E1), privés au foyer. */}
+        <PointHabituel householdId={household.id} />
+        <MesTrajetsReguliers householdId={household.id} />
 
         <RelationsFamilles />
 

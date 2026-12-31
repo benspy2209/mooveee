@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { CarteTrajet } from '@/components/CarteTrajet'
+import { InviterRappel } from '@/components/InviterRappel'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { supabase } from '@/lib/supabase'
+import { useAuth } from '@/lib/auth'
+import { periodeDe } from '@/lib/vacances'
+import { chargerVacances } from '@/components/Vacances'
+import { ReponsesBesoin } from '@/components/ReponsesBesoin'
+import { FicheEchange } from '@/components/FicheEchange'
 import { fromBrusselsWallClock, toBrusselsWallClock } from '@/lib/trips'
 import {
   LIBELLE_EVENEMENT,
@@ -11,15 +18,20 @@ import {
   libelleBoutonDepot,
   lieuxAffiches,
   lireFicheLocale,
-  lienItineraire,
+  liensItineraire,
   lienTelephone,
+  remisesFaites,
 } from '@/lib/fiche-trajet'
 
 import type { Fiche, FicheEvenement } from '@/lib/fiche-trajet'
 import { lectureRetard } from '@/lib/retard'
 import {
   CalendarDays,
+  Check,
   ChevronDown,
+  Handshake,
+  Heart,
+  Navigation,
   Clock3,
   Flag,
   MapPin,
@@ -88,9 +100,33 @@ function dateLongue(iso: string): string {
   })
 }
 
+// Retour du 30/12 (0076) : ce que la fiche unique ajoute à trip_day_sheet.
+interface Extras {
+  rdv: { label: string; lat: number | null; lng: number | null } | null
+  need_id: string | null
+  need_status: 'recherche' | 'trouve' | 'confirme' | 'annule' | null
+  family_trip_id: string | null
+  offer_id: string | null
+  handover_code: string | null
+  first_time: boolean | null
+  validated_hub: string | null
+  partners: Array<{
+    first_name: string | null
+    phone: string | null
+    role: 'parent' | 'conducteur'
+  }>
+  thanks_sent: boolean
+  thanks_received: Array<{ first_name: string | null; body: string }>
+}
+
 function FicheTrajetPage() {
   const { id } = Route.useParams()
+  const navigate = useNavigate()
+  const { user } = useAuth()
   const [fiche, setFiche] = useState<Fiche | null>(null)
+  const [extras, setExtras] = useState<Extras | null>(null)
+  const [enVacances, setEnVacances] = useState(false)
+  const [itineraireOuvert, setItineraireOuvert] = useState(false)
   const [horsLigne, setHorsLigne] = useState<string | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
   const [erreurAction, setErreurAction] = useState<string | null>(null)
@@ -124,14 +160,46 @@ function FicheTrajetPage() {
       return
     }
     const f = data as unknown as Fiche
+    // A1 (retour du 30/12) : un trajet = une seule fiche. Le trajet d'une
+    // famille couvert par un conducteur s'ouvre sur la fiche partagée.
+    if (f.covered_by_trip_id) {
+      void navigate({
+        to: '/trajet/$id',
+        params: { id: f.covered_by_trip_id },
+        replace: true,
+      })
+      return
+    }
     setFiche(f)
     setHorsLigne(null)
     enregistrerFiche(f)
+    const { data: x } = await supabase.rpc('trip_fiche_extras', { p_trip: id })
+    setExtras((x as unknown as Extras | null) ?? null)
     const { data: m } = await supabase.rpc('trip_arrival_margin', {
       p_trip: id,
     })
     setMarge(typeof m === 'number' ? m : null)
-  }, [id])
+  }, [id, navigate])
+
+  // B6 : un trajet du foyer tombé en vacances n'a pas d'étapes.
+  useEffect(() => {
+    if (!user || !fiche?.driver_household) return
+    const etat = { actif: true }
+    void (async () => {
+      const { data: foyer } = await supabase
+        .from('household_members')
+        .select('household_id')
+        .eq('user_id', user.id)
+        .limit(1)
+        .maybeSingle()
+      if (!foyer) return
+      const vac = await chargerVacances(foyer.household_id).catch(() => [])
+      if (etat.actif) setEnVacances(periodeDe(fiche.scheduled_at, vac) !== null)
+    })()
+    return () => {
+      etat.actif = false
+    }
+  }, [user, fiche?.driver_household, fiche?.scheduled_at])
 
   async function noterAppel(resultat: (typeof RESULTATS_APPEL)[number]) {
     setErreurAction(null)
@@ -233,16 +301,36 @@ function FicheTrajetPage() {
     .reverse()
     .find((e) => e.kind === 'retard' && e.active)
 
-  const etapes = etapesDuJour(fiche)
+  const vacancesSansConducteur = enVacances && !fiche.driver_first_name
+  const etapes = etapesDuJour(fiche, { vacances: enVacances })
   const arriveDeclaree = fiche.events.some(
     (e) => e.kind === 'arrive_rdv' && e.active,
   )
-  const itineraire = lienItineraire(
-    fiche.meeting_point,
-    fiche.meeting_point_lat,
-    fiche.meeting_point_lng,
-  )
+  // A2 : le rendez-vous a toujours un nom, jamais « le point du cercle ».
+  const rdvLabel = extras?.rdv?.label ?? fiche.meeting_point
+  const itineraire = extras?.rdv
+    ? liensItineraire(extras.rdv.lat, extras.rdv.lng, extras.rdv.label)
+    : liensItineraire(
+        fiche.meeting_point_lat,
+        fiche.meeting_point_lng,
+        fiche.meeting_point,
+      )
+  const partenaires = extras?.partners ?? []
   const contacts = fiche.contacts ?? []
+  const remises = fiche.driver_household ? [] : remisesFaites(fiche)
+  const enRecherche =
+    fiche.driver_household &&
+    !fiche.driver_first_name &&
+    fiche.status !== 'annule' &&
+    (extras?.need_status === 'recherche' || extras?.need_status === 'trouve')
+  const aOrganiser =
+    fiche.driver_household &&
+    !fiche.driver_first_name &&
+    fiche.status !== 'annule' &&
+    !enRecherche &&
+    !vacancesSansConducteur &&
+    fiche.children.some((c) => c.mine) &&
+    new Date(fiche.scheduled_at).getTime() > Date.now()
   const nomContact = (c: (typeof contacts)[number]) =>
     c.first_name ?? (c.role === 'conducteur' ? 'le conducteur' : 'le parent')
 
@@ -311,62 +399,259 @@ function FicheTrajetPage() {
           )}
         </CarteVedette>
 
+        {/* C2 (retour du 30/12) : rendez-vous → activité par les rues. */}
+        {!horsLigne && !vacancesSansConducteur && fiche.status !== 'annule' && (
+          <CarteTrajet tripId={fiche.id} />
+        )}
+
         {/* Lot 17 (étape 2) : tour de rôle depuis un trajet régulier, haut
             de fiche pour être trouvé (retour client du 29/12). */}
         <ProposerTourDeRole tripId={id} />
 
         {/* Parcours simplifié du 29/12, point 3 : avant le jour, seulement
             qui, où, quand. Le jour même, un grand bouton et « Un problème ? ». */}
-        <LigneCarte
-          icone={UserRound}
-          teinte="menthe"
-          titre={`Conducteur : ${fiche.driver_first_name ?? 'non désigné'}`}
-          sousTitre={
-            fiche.meeting_point ? `Rendez-vous : ${fiche.meeting_point}` : null
-          }
-          statut={fiche.driver_first_name ? 'ok' : 'attente'}
-          libelleStatut={
-            fiche.driver_first_name ? 'conducteur désigné' : 'non désigné'
-          }
-        />
+        {vacancesSansConducteur && (
+          <p className="rounded-2xl bg-[var(--carte)] p-4 text-base font-semibold text-[var(--forest)]">
+            Pas de cours (vacances)
+          </p>
+        )}
 
-        {/* Supplément du 29/12, point 2 : la fiche réunit le point de
-            rendez-vous (Itinéraire) et le contact (Appeler), visibles
-            seulement par les familles du trajet confirmé. */}
-        {(itineraire || contacts.length > 0) && (
-          <div className="flex flex-wrap gap-2">
-            {itineraire && (
-              <a
-                href={itineraire}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-ghost inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold no-underline"
-              >
-                <MapPin aria-hidden className="h-4 w-4" />
-                Itinéraire
-              </a>
+        {!vacancesSansConducteur && (
+          <LigneCarte
+            icone={UserRound}
+            teinte="menthe"
+            titre={
+              fiche.i_am_driver
+                ? 'Vous conduisez'
+                : fiche.driver_first_name
+                  ? `Conduit par ${fiche.driver_first_name}`
+                  : 'Conducteur : pas encore trouvé'
+            }
+            sousTitre={
+              <>
+                Rendez-vous : {rdvLabel ?? 'à convenir par écrit'}
+                {extras?.validated_hub && !fiche.driver_household && (
+                  <span className="block text-xs">
+                    Membre du cercle {extras.validated_hub}, validé par son
+                    responsable
+                  </span>
+                )}
+              </>
+            }
+            statut={fiche.driver_first_name ? 'ok' : 'attente'}
+            libelleStatut={fiche.driver_first_name ? 'confirmé' : 'à organiser'}
+          />
+        )}
+
+        {/* A1 : tant qu'il y a des réponses, elles sont ici, avec Accepter. */}
+        {enRecherche && (
+          <section className="space-y-3">
+            <ReponsesBesoin
+              tripId={fiche.id}
+              heureRdv={heure(fiche.scheduled_at)}
+              direction={fiche.direction}
+              onAccepte={(driverTrip) => {
+                if (driverTrip)
+                  void navigate({
+                    to: '/trajet/$id',
+                    params: { id: driverTrip },
+                  })
+                else void charger()
+              }}
+            />
+            {extras.need_status === 'recherche' && (
+              <p className="rounded-2xl bg-[#fdf3e1] p-4 text-sm text-gray-800">
+                <strong>Recherche en cours.</strong> Vos cercles sont prévenus,
+                vous recevrez une notification dès qu’une famille peut conduire.
+              </p>
             )}
-            {contacts.map((c) => (
+          </section>
+        )}
+        {aOrganiser && (
+          <Link
+            to="/trouver"
+            search={{ trajet: fiche.id }}
+            className="block btn-lagoon px-4 py-3 text-center text-base font-semibold no-underline"
+          >
+            Trouver quelqu’un
+          </Link>
+        )}
+
+        {/* G1 : premier trajet ensemble, remise en main propre ; code de
+            remise des deux côtés, seulement après l'acceptation. */}
+        {extras?.first_time && extras.handover_code && (
+          <div className="flex gap-3 rounded-2xl border-[1.5px] border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+            <Handshake aria-hidden className="h-6 w-6 shrink-0" />
+            <p>
+              <strong className="block">Remise en main propre</strong>
+              C’est votre premier trajet ensemble : le parent est présent au
+              rendez-vous et confie lui-même l’enfant.
+            </p>
+          </div>
+        )}
+        {extras?.handover_code && (
+          <div className="rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4 text-center">
+            <p className="text-xs font-bold uppercase tracking-wide text-gray-500">
+              Code de remise
+            </p>
+            <p
+              className="mt-1 text-3xl font-bold tracking-[0.4em] text-[var(--forest)]"
+              aria-label={`Code ${extras.handover_code.split('').join(' ')}`}
+            >
+              {extras.handover_code}
+            </p>
+            <p className="mt-2 text-sm text-gray-700">
+              {fiche.driver_household
+                ? 'Le parent vous demandera « Ton code ? » au rendez-vous : donnez-lui ce code.'
+                : 'Au rendez-vous, demandez « Ton code ? » : le conducteur doit vous donner ce code. Sinon, ne confiez pas votre enfant.'}{' '}
+              Un nouveau code à chaque trajet.
+            </p>
+          </div>
+        )}
+
+        {/* A5 : après l'accord, l'autre parent et trois boutons. */}
+        {partenaires.length > 0 ? (
+          <section className="space-y-2 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4">
+            {/* Côté famille, le conducteur est déjà nommé plus haut. */}
+            {fiche.driver_household && (
+              <p className="text-sm font-bold text-[var(--forest)]">
+                Parent :{' '}
+                {partenaires.map((p) => p.first_name ?? 'parent').join(', ')}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {partenaires
+                .filter((p) => p.phone)
+                .map((p) => (
+                  <a
+                    key={p.phone}
+                    href={lienTelephone(p.phone ?? '')}
+                    className="btn-lagoon inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold no-underline"
+                  >
+                    <PhoneCall aria-hidden className="h-4 w-4" />
+                    Appeler {p.first_name ?? ''}
+                  </a>
+                ))}
+              {itineraire && (
+                <button
+                  type="button"
+                  aria-expanded={itineraireOuvert}
+                  onClick={() => setItineraireOuvert(!itineraireOuvert)}
+                  className="btn-ghost inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold"
+                >
+                  <MapPin aria-hidden className="h-4 w-4" />
+                  Itinéraire
+                </button>
+              )}
+            </div>
+            {extras?.offer_id && (
+              <FicheEchange
+                offerId={extras.offer_id}
+                avec={partenaires[0].first_name}
+              />
+            )}
+          </section>
+        ) : (
+          (itineraire || contacts.length > 0) && (
+            <div className="flex flex-wrap gap-2">
+              {itineraire && (
+                <button
+                  type="button"
+                  aria-expanded={itineraireOuvert}
+                  onClick={() => setItineraireOuvert(!itineraireOuvert)}
+                  className="btn-ghost inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold"
+                >
+                  <MapPin aria-hidden className="h-4 w-4" />
+                  Itinéraire
+                </button>
+              )}
+              {contacts.map((c) => (
+                <a
+                  key={c.phone}
+                  href={lienTelephone(c.phone)}
+                  className="btn-lagoon inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold no-underline"
+                >
+                  <PhoneCall aria-hidden className="h-4 w-4" />
+                  Appeler {nomContact(c)}
+                </a>
+              ))}
+            </div>
+          )
+        )}
+        {itineraire && itineraireOuvert && (
+          <div
+            role="group"
+            aria-label={`Itinéraire vers ${rdvLabel ?? 'le rendez-vous'}`}
+            className="flex flex-wrap gap-2 rounded-2xl bg-[var(--carte)] p-3"
+          >
+            {(
+              [
+                ['Waze', itineraire.waze],
+                ['Google Maps', itineraire.google],
+                ['Plans', itineraire.plans],
+                ['Autre application', itineraire.geo],
+              ] as const
+            ).map(([nom, href]) => (
               <a
-                key={c.phone}
-                href={lienTelephone(c.phone)}
-                className="btn-lagoon inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold no-underline"
+                key={nom}
+                href={href}
+                target={href.startsWith('geo:') ? undefined : '_blank'}
+                rel="noopener noreferrer"
+                className="btn-ghost inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold no-underline"
               >
-                <PhoneCall aria-hidden className="h-4 w-4" />
-                Appeler {nomContact(c)}
+                <Navigation aria-hidden className="h-4 w-4" />
+                {nom}
               </a>
             ))}
           </div>
         )}
-        {fiche.covered_by_trip_id && (
-          <Link
-            to="/trajet/$id"
-            params={{ id: fiche.covered_by_trip_id }}
-            className="block btn-lagoon px-4 py-3 text-center text-base font-semibold no-underline"
+
+        {/* G3 : à la remise, qui et quand ; puis un merci, sans note. */}
+        {remises.map((r) => (
+          <div
+            key={r.childId}
+            className="rounded-2xl bg-[var(--menthe)] p-4 text-[var(--forest)]"
           >
-            Ouvrir le trajet du conducteur
-          </Link>
+            <p className="flex items-center gap-2 text-lg font-bold">
+              <Check aria-hidden className="h-5 w-5" />
+              {r.prenom} est bien arrivé(e)
+            </p>
+            <p className="text-sm">
+              Remis(e){r.par ? ` par ${r.par}` : ''} à {heure(r.heure)}
+            </p>
+          </div>
+        ))}
+        {remises.length > 0 &&
+          fiche.driver_first_name &&
+          extras &&
+          !extras.thanks_sent && (
+            <DireMerci
+              tripId={fiche.id}
+              prenom={fiche.driver_first_name}
+              onEnvoye={() => void charger()}
+            />
+          )}
+        {extras?.thanks_sent && (
+          <>
+            <p className="rounded-2xl bg-[var(--carte)] p-3 text-sm text-gray-700">
+              Merci envoyé à {fiche.driver_first_name ?? 'la famille'}.
+            </p>
+            {/* G5 : le meilleur moment pour inviter, juste après le merci. */}
+            <InviterRappel texte="Ça a marché ! D’autres parents de l’école ou du club pourraient en profiter. Inviter des parents ?" />
+          </>
         )}
+        {(extras?.thanks_received ?? []).map((t, i) => (
+          <p
+            key={i}
+            className="flex gap-2 rounded-2xl bg-[var(--peche-douce)] p-3 text-sm text-[var(--forest)]"
+          >
+            <Heart aria-hidden className="h-4 w-4 shrink-0" />
+            <span>
+              <strong>{t.first_name ?? 'Une famille'} vous dit merci</strong> :
+              « {t.body} »
+            </span>
+          </p>
+        ))}
 
         {/* Lot 8 (étape 2) : qui vient chercher l'enfant, après réservation. */}
         {!fiche.i_am_driver && fiche.driver_card && (
@@ -473,14 +758,14 @@ function FicheTrajetPage() {
           ))}
         </section>
 
-        {actif && avantLeJour && (
+        {actif && avantLeJour && !vacancesSansConducteur && (
           <p className="rounded-2xl bg-[var(--carte)] p-4 text-sm text-gray-700">
             Ce trajet a lieu le {dateLongue(fiche.scheduled_at)}. Le jour même,
             un seul bouton vous guidera : à bord, puis remis.
           </p>
         )}
 
-        {actif && !avantLeJour && (
+        {actif && !avantLeJour && !vacancesSansConducteur && (
           <section aria-label="Étape du trajet" className="space-y-3">
             {aConfirmer && (
               <div
@@ -837,6 +1122,103 @@ function FicheTrajetPage() {
         )}
       </div>
     </main>
+  )
+}
+
+// G3 : quelques phrases toutes faites ou un mot libre, un appui pour
+// envoyer. Pas de note, pas d'étoiles.
+const MERCIS = [
+  'Merci beaucoup !',
+  'Super, merci !',
+  'Tu m’as sauvé la journée',
+] as const
+
+function DireMerci({
+  tripId,
+  prenom,
+  onEnvoye,
+}: {
+  tripId: string
+  prenom: string
+  onEnvoye: () => void
+}) {
+  const [texte, setTexte] = useState<string>(MERCIS[0])
+  const [libre, setLibre] = useState(false)
+  const [envoi, setEnvoi] = useState(false)
+  const [erreur, setErreur] = useState<string | null>(null)
+
+  async function envoyer() {
+    setEnvoi(true)
+    setErreur(null)
+    const { error } = await supabase.rpc('send_trip_thanks', {
+      p_trip: tripId,
+      p_body: texte,
+    })
+    setEnvoi(false)
+    if (error) setErreur(messageErreur(error))
+    onEnvoye()
+  }
+
+  return (
+    <section className="space-y-3 rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-4">
+      <p className="font-bold text-[var(--forest)]">Dire merci à {prenom} ?</p>
+      <div className="flex flex-wrap gap-2">
+        {MERCIS.map((m) => (
+          <button
+            key={m}
+            type="button"
+            aria-pressed={!libre && texte === m}
+            onClick={() => {
+              setLibre(false)
+              setTexte(m)
+            }}
+            className={`rounded-full px-3 py-1.5 text-sm font-semibold ${
+              !libre && texte === m
+                ? 'bg-[var(--forest)] text-white'
+                : 'bg-white text-[var(--forest)] ring-1 ring-[var(--bordure)]'
+            }`}
+          >
+            {m}
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-pressed={libre}
+          onClick={() => {
+            setLibre(true)
+            setTexte('')
+          }}
+          className={`rounded-full px-3 py-1.5 text-sm font-semibold ${
+            libre
+              ? 'bg-[var(--forest)] text-white'
+              : 'bg-white text-[var(--forest)] ring-1 ring-[var(--bordure)]'
+          }`}
+        >
+          Écrire un mot
+        </button>
+      </div>
+      {libre && (
+        <input
+          value={texte}
+          maxLength={280}
+          onChange={(e) => setTexte(e.target.value)}
+          aria-label={`Votre mot pour ${prenom}`}
+          className="w-full field-lagoon px-3 py-2 text-sm"
+        />
+      )}
+      <button
+        type="button"
+        disabled={envoi || !texte.trim()}
+        onClick={() => void envoyer()}
+        className="w-full btn-lagoon px-4 py-3 font-semibold"
+      >
+        Envoyer le merci
+      </button>
+      <p className="text-xs text-gray-500">
+        Pas de note, pas d’étoiles : {prenom} le reçoit dans ses notifications.
+      </p>
+      {erreur && <p className="text-sm text-red-700">{erreur}</p>}
+    </section>
   )
 }
 

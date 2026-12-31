@@ -30,6 +30,8 @@ import type { TeinteEnfant } from '@/lib/couleur-enfant'
 import type { FormEvent } from 'react'
 import type { Database } from '@/types/database'
 import { messageErreur } from '@/lib/erreurs'
+import { InviterRappel } from '@/components/InviterRappel'
+import { distanceKm } from '@/lib/zone'
 
 interface ChildOption {
   id: string
@@ -418,6 +420,58 @@ function ActivitiesScreen({
   // Une couleur par enfant, la même partout (lib/couleur-enfant).
   const couleurs = couleursEnfants(childrenList)
 
+  // G5 (retour du 30/12) : une activité dont le lieu n'a aucun cercle
+  // proche (aucun de mes cercles à moins de 600 m) → proposer d'en créer
+  // un et d'inviter les parents. Jamais bloquant (InviterRappel).
+  const [sansCercle, setSansCercle] = useState<string | null>(null)
+  const clePlaces = activities
+    .map((a) => a.place_id)
+    .filter(Boolean)
+    .join(',')
+  useEffect(() => {
+    const etat = { actif: true }
+    const ids = activities
+      .map((a) => a.place_id)
+      .filter((x): x is string => !!x)
+    if (ids.length === 0) {
+      setSansCercle(null)
+      return
+    }
+    void (async () => {
+      const { data: u } = await supabase.auth.getUser()
+      if (!u.user) return
+      const [{ data: lieux }, { data: cercles }] = await Promise.all([
+        supabase.from('places').select('id, label, lat, lng').in('id', ids),
+        supabase
+          .from('hub_members')
+          .select('hubs(place_lat, place_lng)')
+          .eq('user_id', u.user.id)
+          .not('validated_at', 'is', null),
+      ])
+      const points = (cercles ?? [])
+        .map((c) => c.hubs)
+        .filter(
+          (h): h is { place_lat: number; place_lng: number } =>
+            h.place_lat != null && h.place_lng != null,
+        )
+        .map((h) => ({ lat: Number(h.place_lat), lng: Number(h.place_lng) }))
+      const seul = (lieux ?? []).find(
+        (l) =>
+          l.lat != null &&
+          l.lng != null &&
+          !points.some(
+            (p) =>
+              distanceKm(p, { lat: Number(l.lat), lng: Number(l.lng) }) < 0.6,
+          ),
+      )
+      if (etat.actif) setSansCercle(seul?.label ?? null)
+    })()
+    return () => {
+      etat.actif = false
+    }
+    // clePlaces résume les lieux des activités.
+  }, [clePlaces])
+
   return (
     <main className="min-h-screen px-4 py-6">
       <div className="mx-auto w-full max-w-lg space-y-5">
@@ -439,6 +493,12 @@ function ActivitiesScreen({
         )}
 
         <SuspensionTrajets householdId={householdId} onChanged={onChanged} />
+
+        {sansCercle && (
+          <InviterRappel
+            texte={`Aucun de vos cercles pour « ${sansCercle} ». En créer un et inviter les parents ?`}
+          />
+        )}
 
         {activities.length === 0 && !adding && (
           <>
@@ -928,6 +988,30 @@ function ActivityForm({
         {activity ? 'Modifier l’activité' : 'Ajouter une activité'}
       </h2>
 
+      {/* Retour du 30/12 (B7) : le choix reste visible en haut, en deux
+          boutons simples, « Chaque semaine » d'office. */}
+      <div
+        role="group"
+        aria-label="Récurrence"
+        className="flex gap-1 rounded-full border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-1"
+      >
+        {([true, false] as const).map((v) => (
+          <button
+            key={String(v)}
+            type="button"
+            aria-pressed={weekly === v}
+            onClick={() => setWeekly(v)}
+            className={`flex-1 rounded-full px-3.5 py-1.5 text-sm ${
+              weekly === v
+                ? 'btn-lagoon font-semibold'
+                : 'font-medium text-[var(--forest)]'
+            }`}
+          >
+            {v ? 'Chaque semaine' : 'Une seule fois'}
+          </button>
+        ))}
+      </div>
+
       <div>
         <label
           htmlFor={`${idPrefix}-child`}
@@ -982,34 +1066,6 @@ function ActivityForm({
           placeholder="Par exemple : hall omnisports de Waterloo"
         />
       </div>
-
-      <fieldset>
-        <legend className="block text-sm font-medium text-gray-700">
-          Récurrence
-        </legend>
-        <div className="mt-1 flex gap-4">
-          <label className="flex items-center gap-2 text-sm text-gray-700">
-            <input
-              type="radio"
-              name={`${idPrefix}-recurrence`}
-              checked={weekly}
-              onChange={() => setWeekly(true)}
-              className="h-4 w-4 accent-[var(--turquoise)]"
-            />
-            Chaque semaine
-          </label>
-          <label className="flex items-center gap-2 text-sm text-gray-700">
-            <input
-              type="radio"
-              name={`${idPrefix}-recurrence`}
-              checked={!weekly}
-              onChange={() => setWeekly(false)}
-              className="h-4 w-4 accent-[var(--turquoise)]"
-            />
-            Ponctuelle
-          </label>
-        </div>
-      </fieldset>
 
       {weekly ? (
         <div>

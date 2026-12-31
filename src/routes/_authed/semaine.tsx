@@ -58,9 +58,8 @@ import { couleursEnfants, TEINTE_ENFANT } from '@/lib/couleur-enfant'
 import { decaler, grilleMois, plageVue } from '@/lib/calendrier'
 import { marquerVisiteVue, visiteDejaVue } from '@/lib/visite'
 
-import type { EtatParcours, StatutTrajet } from '@/lib/parcours'
+import type { EtatParcours, Feu, StatutTrajet } from '@/lib/parcours'
 import type { Vue } from '@/lib/calendrier'
-import type { Statut } from '@/components/ui-mooveee'
 
 import type { FormEvent } from 'react'
 import type { PlaceValue } from '@/components/PlaceField'
@@ -71,6 +70,17 @@ import { lieuPourLeFoyer, majuscule, pointParDefaut } from '@/lib/rendezvous'
 import { BoutonVocal } from '@/components/BoutonVocal'
 import { BoutonSemaineRemplie } from '@/components/RecapSemaine'
 import { BoutonJeNePeuxPlus } from '@/components/Desistement'
+import { PHRASE_MACARON } from '@/lib/macaron'
+import { AnneauMacaron } from '@/components/Macaron'
+import { CarteJour } from '@/components/CarteJour'
+import { InviterRappel } from '@/components/InviterRappel'
+import {
+  muralBruxelles,
+  rouleLe,
+  suggestionsSurMonChemin,
+} from '@/lib/trajets-reguliers'
+import type { Croisement } from '@/lib/trajets-reguliers'
+import { useTrajetsReguliers } from '@/components/MesTrajetsReguliers'
 
 type TripStatus = Database['public']['Enums']['trip_status']
 type TripDirection = Database['public']['Enums']['trip_direction']
@@ -125,20 +135,6 @@ const DAY_LABELS = [
   'Samedi',
   'Dimanche',
 ]
-
-// Icône de statut de la ligne d'un trajet. Le libellé en toutes lettres
-// accompagne toujours l'icône (LIBELLE_STATUT).
-const STATUT_ICONE: Record<StatutTrajet, Statut | null> = {
-  annule: null,
-  passe: null,
-  a_organiser: 'alerte',
-  vacances: null,
-  je_conduis: 'ok',
-  aide_demandee: 'attente',
-  conducteur_trouve: 'attente',
-  attente_accord: 'attente',
-  confirme: 'ok',
-}
 
 function jourLong(iso: string): string {
   return new Date(iso).toLocaleDateString('fr-BE', {
@@ -339,7 +335,6 @@ function SemainePage() {
     setDemandesParTrajet(parTrajet)
     setLoading(false)
     // weekStart et weekEnd dérivent de vue et ancre.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, vue, ancre.y, ancre.m, ancre.d])
 
   useEffect(() => {
@@ -462,6 +457,168 @@ function SemainePage() {
         )
       }
     />
+  )
+}
+
+// Retour du 30/12 (E2) : dans la grille, mes trajets réguliers (privés,
+// bleu pointillé) à côté de ceux des enfants, et les demandes d'un cercle
+// qui tombent sur un de mes trajets (rouge pointillé), avec une suggestion
+// jaune sous la grille. Jamais le prénom d'un enfant d'une autre famille :
+// needs_for_me ne renvoie que le nombre d'enfants. « Pas cette fois » ne
+// prévient personne (mémoire locale) ; « Je peux l'emmener » propose,
+// n'assigne rien (offer_for_need, interdit 4).
+type DemandePourMoi =
+  Database['public']['Functions']['needs_for_me']['Returns'][0]
+
+const CLE_PAS_CETTE_FOIS = 'mooveee-pas-cette-fois'
+
+function lirePasCetteFois(): Set<string> {
+  try {
+    return new Set(
+      JSON.parse(
+        localStorage.getItem(CLE_PAS_CETTE_FOIS) ?? '[]',
+      ) as Array<string>,
+    )
+  } catch {
+    return new Set()
+  }
+}
+
+function useDemandesPourMoi(actif: boolean, cle: number) {
+  const [liste, setListe] = useState<Array<DemandePourMoi>>([])
+  useEffect(() => {
+    if (!actif) return
+    let vivant = true
+    void supabase.rpc('needs_for_me').then(({ data }) => {
+      if (vivant) setListe(data ?? [])
+    })
+    return () => {
+      vivant = false
+    }
+  }, [actif, cle])
+  return liste
+}
+
+function heureFr(iso: string): string {
+  const w = toBrusselsWallClock(new Date(iso))
+  return `${w.hh} h ${String(w.mm).padStart(2, '0')}`
+}
+
+function SuggestionChemin({
+  c,
+  onFait,
+  onPasCetteFois,
+}: {
+  c: Croisement<DemandePourMoi>
+  onFait: () => void
+  onPasCetteFois: () => void
+}) {
+  const [occupe, setOccupe] = useState(false)
+  const [erreur, setErreur] = useState<string | null>(null)
+  const [propose, setPropose] = useState(false)
+  const d = c.demande
+  async function proposer() {
+    setOccupe(true)
+    setErreur(null)
+    const { error } = await supabase.rpc('offer_for_need', {
+      p_need: d.need_id,
+    })
+    setOccupe(false)
+    if (error) return setErreur(messageErreur(error))
+    setPropose(true)
+    onFait()
+  }
+  return (
+    <li
+      id={`suggestion-${d.need_id}`}
+      className="rounded-2xl border-[1.5px] border-[#f2d675] bg-[#fff8dc] p-3 text-sm text-[#5c4a0c]"
+    >
+      <div className="flex items-start gap-3">
+        <AnneauMacaron
+          pct={c.macaron.pct}
+          couleur={c.macaron.couleur}
+          taille={48}
+        />
+        <div className="min-w-0 flex-1">
+          <p className="font-bold first-letter:uppercase">
+            {jourLong(d.scheduled_at)}, vous passez par là
+          </p>
+          <p>
+            {d.children_count} enfant{d.children_count > 1 ? 's' : ''} du cercle{' '}
+            {d.hub_name} · {heureFr(d.scheduled_at)} · {d.activity_label}
+            {d.meeting_point_label
+              ? ` · rendez-vous ${d.meeting_point_label}`
+              : ''}
+          </p>
+          <p className="mt-0.5 text-xs">
+            Votre trajet « {c.trajet.label} » part à{' '}
+            {c.trajet.depart_time.slice(0, 5).replace(':', ' h ')} · écart
+            d’environ {Math.abs(c.ecartMin)} min · détour à confirmer
+          </p>
+        </div>
+      </div>
+      {propose ? (
+        <p className="mt-2 font-semibold">
+          C’est proposé. Rien n’est confirmé tant que la famille n’a pas
+          accepté.
+        </p>
+      ) : (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={occupe}
+            onClick={() => void proposer()}
+            className="btn-lagoon px-3.5 py-1.5 text-sm font-semibold"
+          >
+            {occupe ? 'Un instant…' : 'Je peux l’emmener'}
+          </button>
+          <button
+            type="button"
+            onClick={onPasCetteFois}
+            className="btn-ghost px-3.5 py-1.5 text-sm"
+          >
+            Pas cette fois
+          </button>
+        </div>
+      )}
+      {erreur && (
+        <p role="alert" className="mt-1 text-xs text-red-700">
+          {erreur}
+        </p>
+      )}
+      <p className="mt-1.5 text-[11px] text-[#7a6420]">{PHRASE_MACARON}</p>
+    </li>
+  )
+}
+
+// B5 (retour du 30/12) : regroupe les trajets d'un jour par activité et
+// par enfant, aller avant retour. Un trajet sans activité reste seul.
+const ORDRE_FEU: Record<Feu, number> = {
+  rouge: 0,
+  orange: 1,
+  vert: 2,
+  vacances: 3,
+  gris: 4,
+}
+
+function groupesDuJour(dayTrips: Array<Trip>): Array<Array<Trip>> {
+  const groupes = new Map<string, Array<Trip>>()
+  for (const t of dayTrips) {
+    const cle = t.activity_id
+      ? `${t.activity_id}|${t.trip_children[0]?.child_id ?? ''}`
+      : t.id
+    const g = groupes.get(cle)
+    if (g) g.push(t)
+    else groupes.set(cle, [t])
+  }
+  return Array.from(groupes.values()).map((g) =>
+    g.sort((a, b) =>
+      a.direction === b.direction
+        ? a.scheduled_at.localeCompare(b.scheduled_at)
+        : a.direction === 'aller'
+          ? -1
+          : 1,
+    ),
   )
 }
 
@@ -673,6 +830,21 @@ function WeekScreen({
   const [showPassage, setShowPassage] = useState(false)
   // Lot 11 : deuxième vue de la semaine, en grille horaire.
   const [grille, setGrille] = useState(false)
+  // C5 (retour du 30/12) : troisième vue « Carte » de la journée.
+  const [carteActive, setCarteActive] = useState(false)
+  const [jourCarte, setJourCarte] = useState<number | null>(null)
+  // Retour du 30/12 (E2) : interrupteurs Enfants / Mes trajets.
+  const [voirEnfants, setVoirEnfants] = useState(true)
+  const [voirMesTrajets, setVoirMesTrajets] = useState(true)
+  const cleChemin = 0
+  const [pasCetteFois, setPasCetteFois] = useState<Set<string>>(() =>
+    typeof window === 'undefined' ? new Set() : lirePasCetteFois(),
+  )
+  const { trajets: trajetsReguliers } = useTrajetsReguliers(householdId)
+  const demandesPourMoi = useDemandesPourMoi(
+    vue === 'semaine' && trajetsReguliers.length > 0,
+    cleChemin,
+  )
 
   // Tests du 25/12 : plus de bouton « Générer les trajets » ni de choix
   // d'horizon. Les trajets se créent à l'enregistrement d'une activité ;
@@ -795,6 +967,67 @@ function WeekScreen({
         periodeDe(trip.scheduled_at, vacances) !== null,
     })
 
+  // Texte du conducteur d'une case « Emmène / Ramène » (B5). Un trajet
+  // couvert par un autre foyer (0070) garde « Steftest conduit · cercle ».
+  const conducteurDe = (trip: Trip): string => {
+    if (trip.status === 'annule') return 'Annulé'
+    const driver = members.find((m) => m.user_id === trip.driver_id)
+    if (driver) return driver.users?.first_name ?? 'Conducteur'
+    if (trip.covered_by_trip_id) {
+      const r = resaParTrajet.get(trip.covered_by_trip_id)
+      return `${r?.driver_first_name ?? 'Un parent'} conduit${r?.hub_name ? ` · ${r.hub_name}` : ''}`
+    }
+    return 'Qui ?'
+  }
+
+  const debutSemaine = fromBrusselsWallClock({ ...jours[0], hh: 0, mm: 0 })
+  const finSemaine = fromBrusselsWallClock({
+    ...addDays(jours[jours.length - 1], 1),
+    hh: 0,
+    mm: 0,
+  })
+  const croisements = suggestionsSurMonChemin(
+    trajetsReguliers,
+    demandesPourMoi.filter((d) => {
+      const t = new Date(d.scheduled_at)
+      return (
+        d.need_status === 'recherche' &&
+        !d.my_offer_status &&
+        t >= debutSemaine &&
+        t < finSemaine &&
+        t > new Date()
+      )
+    }),
+  ).filter((c) => !pasCetteFois.has(c.demande.need_id))
+  const casesMesTrajets = jours.flatMap((jour) => {
+    const date = `${jour.y}-${String(jour.m).padStart(2, '0')}-${String(jour.d).padStart(2, '0')}`
+    const midi = fromBrusselsWallClock({ ...jour, hh: 12, mm: 0 })
+    const m = muralBruxelles(midi.toISOString())
+    return trajetsReguliers
+      .filter((t) => rouleLe(t, m))
+      .map((t) => {
+        const [hh, mm] = t.depart_time.split(':').map(Number)
+        return {
+          id: `regulier-${t.id}-${date}`,
+          scheduled_at: fromBrusselsWallClock({
+            ...jour,
+            hh,
+            mm,
+          }).toISOString(),
+          titre: `${t.label} · vers ${t.to_place_label ?? t.to_zone ?? ''}`,
+          feu: 'gris' as const,
+          genre: 'regulier' as const,
+        }
+      })
+  })
+  const casesDemandes = croisements.map((c) => ({
+    id: `demande-${c.demande.need_id}`,
+    scheduled_at: c.demande.scheduled_at,
+    titre: `${c.demande.children_count} enfant${c.demande.children_count > 1 ? 's' : ''} du cercle · cherche un trajet`,
+    feu: 'rouge' as const,
+    genre: 'demande' as const,
+  }))
+
   if (!vacancesPretes) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -868,18 +1101,61 @@ function WeekScreen({
                 →
               </button>
             </div>
-            {vue === 'semaine' && (
-              <button
-                type="button"
-                aria-pressed={grille}
-                onClick={() => setGrille((g) => !g)}
-                className="btn-ghost px-3.5 py-1.5 text-sm"
+            {vue !== 'mois' && (
+              <div
+                role="group"
+                aria-label="Présentation"
+                className="flex gap-1 rounded-full border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] p-1"
               >
-                {grille ? 'Liste par jour' : 'Grille horaire'}
-              </button>
+                {(vue === 'semaine'
+                  ? (['liste', 'grille', 'carte'] as const)
+                  : (['liste', 'carte'] as const)
+                ).map((m) => {
+                  const actif = carteActive
+                    ? m === 'carte'
+                    : grille && vue === 'semaine'
+                      ? m === 'grille'
+                      : m === 'liste'
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={actif}
+                      onClick={() => {
+                        setCarteActive(m === 'carte')
+                        if (m !== 'carte') setGrille(m === 'grille')
+                      }}
+                      className={`rounded-full px-3 py-1 text-sm ${
+                        actif
+                          ? 'btn-lagoon font-semibold'
+                          : 'font-medium text-[var(--forest)]'
+                      }`}
+                    >
+                      {m === 'liste'
+                        ? 'Liste'
+                        : m === 'grille'
+                          ? 'Grille'
+                          : 'Carte'}
+                    </button>
+                  )
+                })}
+              </div>
             )}
           </div>
           <LegendeFeux />
+          {/* G5 : une case « Qui ? » encore vide, sans recherche lancée →
+              proposer d'inviter des parents (au plus une fois par semaine). */}
+          {vue !== 'mois' &&
+            trips.some(
+              (t) =>
+                t.activity_id !== null &&
+                new Date(t.scheduled_at) > new Date() &&
+                conducteurDe(t) === 'Qui ?' &&
+                !besoins.get(t.id) &&
+                statutDe(t) !== 'vacances',
+            ) && (
+              <InviterRappel texte="Une case « Qui ? » reste vide. Personne du cercle ne fait ce trajet ? Inviter les parents du club ou de l’école ?" />
+            )}
           {vue === 'semaine' && userId && (
             <BoutonSemaineRemplie
               aOrganiser={
@@ -973,35 +1249,177 @@ function WeekScreen({
             />
           )}
 
-          {vue === 'semaine' && grille && (
-            <GrilleHoraire
-              jours={jours}
-              cases={[
-                ...trips.map((t) => ({
-                  id: t.id,
-                  scheduled_at: t.scheduled_at,
-                  titre: `${t.activities?.label ?? 'Trajet'} ${t.direction === 'aller' ? '→' : '←'}`,
-                  feu: feuTrajet(statutDe(t)),
-                  enfant: teinteDe(t.trip_children[0]?.child_id),
-                })),
-                ...reservations.map((r) => ({
-                  id: r.trip_id,
-                  scheduled_at: r.scheduled_at,
-                  titre: `${childName.get(r.child_id) ?? 'Enfant'} · ${r.driver_first_name ?? ''}`,
-                  feu: 'vert' as const,
-                  enfant: teinteDe(r.child_id),
-                })),
-              ]}
-              onOuvrir={(id) => {
-                if (trips.some((t) => t.id === id)) setSelectedTripId(id)
-                else window.location.assign(`/trajet/${id}`)
-              }}
-            />
+          {carteActive &&
+            vue !== 'mois' &&
+            (() => {
+              const idxAujourdhui = dayColumns.findIndex((c) =>
+                sameCalendarDay(c.day, aujourdhui),
+              )
+              const idx =
+                jourCarte != null && jourCarte < dayColumns.length
+                  ? jourCarte
+                  : idxAujourdhui >= 0
+                    ? idxAujourdhui
+                    : Math.max(
+                        0,
+                        dayColumns.findIndex((c) => c.dayTrips.length > 0),
+                      )
+              const col = dayColumns.at(idx)
+              if (!col) return null
+              const jsJour = new Date(
+                Date.UTC(col.day.y, col.day.m - 1, col.day.d),
+              ).getUTCDay()
+              return (
+                <section aria-label="Carte de la journée" className="space-y-3">
+                  {dayColumns.length > 1 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {dayColumns.map((c, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          aria-pressed={i === idx}
+                          onClick={() => setJourCarte(i)}
+                          className={`rounded-full px-3 py-1 text-xs first-letter:uppercase ${
+                            i === idx ? 'btn-lagoon font-semibold' : 'btn-ghost'
+                          }`}
+                        >
+                          {fromBrusselsWallClock({
+                            ...c.day,
+                            hh: 12,
+                            mm: 0,
+                          }).toLocaleDateString('fr-BE', {
+                            weekday: 'short',
+                            day: 'numeric',
+                            timeZone: 'Europe/Brussels',
+                          })}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <CarteJour
+                    householdId={householdId}
+                    isoJour={jsJour === 0 ? 7 : jsJour}
+                    trajets={col.dayTrips
+                      .filter((t) => t.status !== 'annule')
+                      .map((t) => ({
+                        id: t.id,
+                        ficheId: t.covered_by_trip_id ?? t.id,
+                        titre: `${t.activities?.label ?? 'Trajet'} · ${t.direction}`,
+                        heure: formatTime(
+                          toBrusselsWallClock(new Date(t.scheduled_at)),
+                        ),
+                        conducteur: conducteurDe(t),
+                        couleur: teinteDe(t.trip_children[0]?.child_id)?.fort,
+                      }))}
+                  />
+                </section>
+              )
+            })()}
+
+          {vue === 'semaine' && grille && !carteActive && (
+            <>
+              <div
+                role="group"
+                aria-label="Ce que montre la grille"
+                className="flex flex-wrap items-center gap-2 text-sm"
+              >
+                <button
+                  type="button"
+                  aria-pressed={voirEnfants}
+                  onClick={() => setVoirEnfants((v) => !v)}
+                  className={`rounded-full px-3.5 py-1.5 ${voirEnfants ? 'btn-lagoon font-semibold' : 'btn-ghost'}`}
+                >
+                  Enfants
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={voirMesTrajets}
+                  onClick={() => setVoirMesTrajets((v) => !v)}
+                  className={`rounded-full px-3.5 py-1.5 ${voirMesTrajets ? 'btn-lagoon font-semibold' : 'btn-ghost'}`}
+                >
+                  Mes trajets
+                </button>
+                <Link
+                  to="/foyer"
+                  hash="mes-trajets"
+                  className="text-sm font-semibold text-[var(--forest)] underline"
+                >
+                  {trajetsReguliers.length > 0
+                    ? 'Modifier mes trajets'
+                    : 'Ajouter mes trajets réguliers'}
+                </Link>
+              </div>
+              <GrilleHoraire
+                jours={jours}
+                cases={[
+                  ...(voirEnfants
+                    ? [
+                        ...trips.map((t) => ({
+                          id: t.id,
+                          scheduled_at: t.scheduled_at,
+                          titre: `${t.activities?.label ?? 'Trajet'} ${t.direction === 'aller' ? '→' : '←'}`,
+                          feu: feuTrajet(statutDe(t)),
+                          enfant: teinteDe(t.trip_children[0]?.child_id),
+                        })),
+                        ...reservations.map((r) => ({
+                          id: r.trip_id,
+                          scheduled_at: r.scheduled_at,
+                          titre: `${childName.get(r.child_id) ?? 'Enfant'} · ${r.driver_first_name ?? ''}`,
+                          feu: 'vert' as const,
+                          enfant: teinteDe(r.child_id),
+                        })),
+                      ]
+                    : []),
+                  ...(voirMesTrajets
+                    ? [...casesMesTrajets, ...casesDemandes]
+                    : []),
+                ]}
+                onOuvrir={(id) => {
+                  if (id.startsWith('regulier-')) {
+                    window.location.assign('/foyer#mes-trajets')
+                  } else if (id.startsWith('demande-')) {
+                    document
+                      .getElementById(
+                        `suggestion-${id.slice('demande-'.length)}`,
+                      )
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                  } else if (trips.some((t) => t.id === id))
+                    setSelectedTripId(id)
+                  else window.location.assign(`/trajet/${id}`)
+                }}
+              />
+            </>
+          )}
+
+          {vue === 'semaine' && voirMesTrajets && croisements.length > 0 && (
+            <section aria-label="Sur votre chemin cette semaine">
+              <p className="island-kicker">Sur votre chemin cette semaine</p>
+              <ul className="mt-2 space-y-2">
+                {croisements.map((c) => (
+                  <SuggestionChemin
+                    key={c.demande.need_id}
+                    c={c}
+                    onFait={() => undefined}
+                    onPasCetteFois={() => {
+                      const suivant = new Set(pasCetteFois)
+                      suivant.add(c.demande.need_id)
+                      setPasCetteFois(suivant)
+                      localStorage.setItem(
+                        CLE_PAS_CETTE_FOIS,
+                        JSON.stringify(Array.from(suivant)),
+                      )
+                    }}
+                  />
+                ))}
+              </ul>
+            </section>
           )}
 
           <div
             className="space-y-5"
-            hidden={vue === 'mois' || (vue === 'semaine' && grille)}
+            hidden={
+              vue === 'mois' || carteActive || (vue === 'semaine' && grille)
+            }
           >
             {dayColumns.map(({ day, dayTrips }, dayIdx) => {
               const resaDuJour = reservations.filter(
@@ -1021,153 +1439,189 @@ function WeekScreen({
                     {String(day.m).padStart(2, '0')}
                   </p>
                   <ul className="mt-2 space-y-3">
-                    {dayTrips.map((trip) => {
-                      const wall = toBrusselsWallClock(
-                        new Date(trip.scheduled_at),
-                      )
-                      const childId = trip.trip_children[0]?.child_id
+                    {/* Retour du 30/12 (B5) : une carte par activité et par
+                        jour, deux cases « Emmène / Ramène » avec le
+                        conducteur de chacune. (A7) Un seul indicateur
+                        d'état par case : la pastille, sans icône en double. */}
+                    {groupesDuJour(dayTrips).map((groupe) => {
+                      const premier = groupe[0]
+                      const childId = premier.trip_children[0]?.child_id
                       const teinte = teinteDe(childId)
-                      const cancelled = trip.status === 'annule'
-                      const driver = members.find(
-                        (m) => m.user_id === trip.driver_id,
-                      )
-                      const statut = statutDe(trip)
-                      const aOrganiser = !cancelled && statut === 'a_organiser'
-                      const besoinTrajet = besoins.get(trip.id)
-                      const montrerTrouver =
-                        !cancelled &&
-                        estAdulteDuFoyer &&
-                        (aOrganiser ||
-                          ((besoinTrajet === 'recherche' ||
-                            besoinTrajet === 'trouve') &&
-                            !trip.driver_id &&
-                            !trip.covered_by_trip_id &&
-                            statut !== 'passe'))
-                      const iconeStatut = STATUT_ICONE[statut]
                       const initiale = childId
                         ? (childName.get(childId)?.charAt(0).toUpperCase() ??
                           '·')
                         : '↺'
+                      const tousAnnules = groupe.every(
+                        (t) => t.status === 'annule',
+                      )
+                      const unSeul = groupe.length === 1
+                      const pireFeu = groupe
+                        .filter((t) => t.status !== 'annule')
+                        .map((t) => feuTrajet(statutDe(t)))
+                        .sort((a, b) => ORDRE_FEU[a] - ORDRE_FEU[b])[0]
                       return (
-                        <li key={trip.id}>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setSelectedTripId(
-                                selectedTripId === trip.id ? null : trip.id,
-                              )
-                            }
-                            style={
-                              cancelled ? undefined : bordFeu(feuTrajet(statut))
-                            }
-                            className={`flex w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3.5 text-left ${
-                              selectedTripId === trip.id
-                                ? 'border-[var(--turquoise)] bg-[var(--menthe)]'
-                                : aOrganiser
-                                  ? 'border-[#f0a58f] bg-[#fdeee9]'
-                                  : 'border-[var(--bordure)] bg-[var(--carte)]'
-                            } ${cancelled ? 'opacity-55' : ''}`}
+                        <li key={groupe.map((t) => t.id).join('-')}>
+                          <div
+                            style={pireFeu ? bordFeu(pireFeu) : undefined}
+                            className={`rounded-2xl border-[1.5px] border-[var(--bordure)] bg-[var(--carte)] px-4 py-3 ${
+                              tousAnnules ? 'opacity-55' : ''
+                            }`}
                           >
-                            {teinte ? (
-                              <PastilleEnfant
-                                initiale={initiale}
-                                teinte={teinte}
-                              />
-                            ) : (
-                              <Pastille initiale={initiale} teinte="creme" />
-                            )}
-
-                            <div className="min-w-0 flex-1">
-                              <p
-                                className={`font-bold leading-snug text-[var(--forest)] ${
-                                  cancelled ? 'line-through' : ''
-                                }`}
-                              >
-                                {majuscule(trip.activities?.label ?? 'Trajet')}
-                                {childId && childName.get(childId)
-                                  ? ` · ${childName.get(childId)}`
-                                  : ''}
-                                {', '}
-                                {trip.direction === 'aller'
-                                  ? 'aller'
-                                  : 'retour'}
-                              </p>
-                              <p className="mt-0.5 text-sm tabular-nums text-gray-600">
-                                {formatTime(wall)}
-                                {cancelled
-                                  ? ' · Annulé'
-                                  : driver
-                                    ? ` · ${driver.users?.first_name ?? 'Conducteur'}`
-                                    : trip.covered_by_trip_id
-                                      ? ` · ${resaParTrajet.get(trip.covered_by_trip_id)?.driver_first_name ?? 'Un parent'} conduit${
-                                          resaParTrajet.get(
-                                            trip.covered_by_trip_id,
-                                          )?.hub_name
-                                            ? ` · ${resaParTrajet.get(trip.covered_by_trip_id)?.hub_name}`
-                                            : ''
-                                        }`
-                                      : ''}
-                                {!trip.has_children && !childId
-                                  ? ' · passage sans enfant'
-                                  : ''}
-                              </p>
-                              <p className="mt-0.5 truncate text-xs text-gray-500">
-                                {lieuPourLeFoyer(trip.origin_label) || 'Départ'}{' '}
-                                →{' '}
-                                {lieuPourLeFoyer(trip.destination_label) ||
-                                  trip.activities?.label ||
-                                  'Arrivée'}
-                              </p>
-                              <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                                <StatutPastille statut={statut} />
-                                {trip.published_to_hub && !cancelled && (
-                                  <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
-                                    Publié au cercle
-                                  </span>
-                                )}
+                            <div className="flex items-center gap-3">
+                              {teinte ? (
+                                <PastilleEnfant
+                                  initiale={initiale}
+                                  teinte={teinte}
+                                />
+                              ) : (
+                                <Pastille initiale={initiale} teinte="creme" />
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <p className="font-bold leading-snug text-[var(--forest)]">
+                                  {majuscule(
+                                    premier.activities?.label ?? 'Trajet',
+                                  )}
+                                  {childId && childName.get(childId)
+                                    ? ` · ${childName.get(childId)}`
+                                    : ''}
+                                  {!premier.has_children && !childId
+                                    ? ' · passage sans enfant'
+                                    : ''}
+                                </p>
+                                <p className="mt-0.5 truncate text-xs text-gray-500">
+                                  {lieuPourLeFoyer(premier.destination_label) ||
+                                    lieuPourLeFoyer(premier.origin_label) ||
+                                    premier.activities?.label ||
+                                    ''}
+                                </p>
                               </div>
                             </div>
-
-                            {!cancelled && iconeStatut && (
-                              <IconeStatut
-                                statut={iconeStatut}
-                                libelle={LIBELLE_STATUT[statut]}
-                              />
-                            )}
-                          </button>
-                          {montrerTrouver && (
-                            <TrouverQuelquun
-                              tripId={trip.id}
-                              resume={[
-                                childId ? childName.get(childId) : null,
-                                `${jourLong(trip.scheduled_at)} ${formatTime(wall)}`,
-                                trip.activities?.label,
-                                trip.direction === 'aller' ? 'aller' : 'retour',
-                              ]
-                                .filter(Boolean)
-                                .join(' · ')}
-                              besoin={besoinTrajet}
-                              demandeFoyer={demandesFoyer.get(trip.id)}
-                              autresAdultes={members.length > 1}
-                              onChange={() => {
-                                setCleDemandes((c) => c + 1)
-                                onChanged()
-                              }}
-                            />
-                          )}
-                          {aOrganiser && estAdulteDuFoyer && userId && (
-                            <BoutonJeConduis
-                              tripId={trip.id}
-                              userId={userId}
-                              onFait={() => {
-                                onTripPatched(trip.id, {
-                                  driver_id: userId,
-                                  status: 'couvert',
-                                })
-                                onChanged()
-                              }}
-                            />
-                          )}
+                            <div
+                              className={`mt-2.5 grid gap-2 ${unSeul ? 'grid-cols-1' : 'grid-cols-2'}`}
+                            >
+                              {groupe.map((trip) => {
+                                const wall = toBrusselsWallClock(
+                                  new Date(trip.scheduled_at),
+                                )
+                                const cancelled = trip.status === 'annule'
+                                const statut = statutDe(trip)
+                                const aOrganiser =
+                                  !cancelled && statut === 'a_organiser'
+                                const choisi = selectedTripId === trip.id
+                                return (
+                                  <button
+                                    key={trip.id}
+                                    type="button"
+                                    onClick={() =>
+                                      setSelectedTripId(choisi ? null : trip.id)
+                                    }
+                                    aria-pressed={choisi}
+                                    className={`min-w-0 rounded-xl border-[1.5px] px-2.5 py-2 text-left ${
+                                      choisi
+                                        ? 'border-[var(--turquoise)] bg-[var(--menthe)]'
+                                        : aOrganiser
+                                          ? 'border-[#f0a58f] bg-[#fdeee9]'
+                                          : 'border-[var(--bordure)] bg-white/60'
+                                    }`}
+                                  >
+                                    <span className="block text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                                      {trip.direction === 'aller'
+                                        ? 'Emmène'
+                                        : 'Ramène'}
+                                    </span>
+                                    <span
+                                      className={`block text-sm font-bold tabular-nums text-[var(--forest)] ${cancelled ? 'line-through' : ''}`}
+                                    >
+                                      {formatTime(wall)}
+                                    </span>
+                                    <span className="block truncate text-xs text-gray-700">
+                                      {conducteurDe(trip)}
+                                    </span>
+                                    {!cancelled && (
+                                      <span className="mt-1 block">
+                                        <StatutPastille statut={statut} />
+                                      </span>
+                                    )}
+                                    {trip.published_to_hub && !cancelled && (
+                                      <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                                        Publié au cercle
+                                      </span>
+                                    )}
+                                  </button>
+                                )
+                              })}
+                            </div>
+                          </div>
+                          {groupe.map((trip) => {
+                            const wall = toBrusselsWallClock(
+                              new Date(trip.scheduled_at),
+                            )
+                            const cancelled = trip.status === 'annule'
+                            const statut = statutDe(trip)
+                            const aOrganiser =
+                              !cancelled && statut === 'a_organiser'
+                            const besoinTrajet = besoins.get(trip.id)
+                            const montrerTrouver =
+                              !cancelled &&
+                              estAdulteDuFoyer &&
+                              (aOrganiser ||
+                                ((besoinTrajet === 'recherche' ||
+                                  besoinTrajet === 'trouve') &&
+                                  !trip.driver_id &&
+                                  !trip.covered_by_trip_id &&
+                                  statut !== 'passe'))
+                            if (!montrerTrouver && !aOrganiser) return null
+                            return (
+                              <div
+                                key={`actions-${trip.id}`}
+                                className="mt-1.5"
+                              >
+                                {!unSeul && (
+                                  <p className="text-xs font-semibold text-gray-600">
+                                    {trip.direction === 'aller'
+                                      ? 'Emmène'
+                                      : 'Ramène'}{' '}
+                                    · {formatTime(wall)}
+                                  </p>
+                                )}
+                                {montrerTrouver && (
+                                  <TrouverQuelquun
+                                    tripId={trip.id}
+                                    resume={[
+                                      childId ? childName.get(childId) : null,
+                                      `${jourLong(trip.scheduled_at)} ${formatTime(wall)}`,
+                                      trip.activities?.label,
+                                      trip.direction === 'aller'
+                                        ? 'aller'
+                                        : 'retour',
+                                    ]
+                                      .filter(Boolean)
+                                      .join(' · ')}
+                                    besoin={besoinTrajet}
+                                    demandeFoyer={demandesFoyer.get(trip.id)}
+                                    autresAdultes={members.length > 1}
+                                    onChange={() => {
+                                      setCleDemandes((c) => c + 1)
+                                      onChanged()
+                                    }}
+                                  />
+                                )}
+                                {aOrganiser && estAdulteDuFoyer && userId && (
+                                  <BoutonJeConduis
+                                    tripId={trip.id}
+                                    userId={userId}
+                                    onFait={() => {
+                                      onTripPatched(trip.id, {
+                                        driver_id: userId,
+                                        status: 'couvert',
+                                      })
+                                      onChanged()
+                                    }}
+                                  />
+                                )}
+                              </div>
+                            )
+                          })}
                         </li>
                       )
                     })}

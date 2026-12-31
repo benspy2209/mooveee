@@ -78,38 +78,7 @@ export function AlertesTelephone() {
         </>
       )}
 
-      {etat === 'iphone_a_installer' && (
-        <>
-          <p className="mt-1 text-gray-700">
-            Sur iPhone, les alertes marchent une fois Mooveee ajouté à l’écran
-            d’accueil :
-          </p>
-          <ol className="mt-2 space-y-2 text-gray-700">
-            <li className="flex items-start gap-2">
-              <span className="font-bold">1.</span>
-              <span>
-                Dans Safari, touchez{' '}
-                <Share aria-label="Partager" className="inline h-4 w-4" /> en
-                bas de l’écran.
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="font-bold">2.</span>
-              <span>
-                Choisissez <SquarePlus aria-hidden className="inline h-4 w-4" />{' '}
-                « Sur l’écran d’accueil », puis « Ajouter ».
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="font-bold">3.</span>
-              <span>
-                Ouvrez Mooveee depuis sa nouvelle icône et revenez ici pour
-                activer les alertes.
-              </span>
-            </li>
-          </ol>
-        </>
-      )}
+      {etat === 'iphone_a_installer' && <EtapesIphone />}
 
       {etat === 'refuse' && (
         <p className="mt-1 text-gray-700">
@@ -121,8 +90,10 @@ export function AlertesTelephone() {
 
       {etat === 'non_supporte' && (
         <p className="mt-1 text-gray-700">
-          Ce navigateur ne reçoit pas d’alertes. Vos notifications restent
-          visibles ici, sous la cloche.
+          Ce navigateur ne reçoit pas d’alertes. Sur Android, ouvrez Mooveee
+          dans Chrome ; sur iPhone, ajoutez-le à l’écran d’accueil. En
+          attendant, cochez les alertes par e-mail ci-dessous : vos
+          notifications restent aussi visibles sous la cloche.
         </p>
       )}
 
@@ -192,5 +163,84 @@ export function AlertesEmail({ enCarte = false }: { enCarte?: boolean }) {
         {erreur && <span className="mt-1 block text-red-700">{erreur}</span>}
       </span>
     </label>
+  )
+}
+
+// Sur iPhone, Safari n'expose le Web Push qu'à l'application ajoutée à
+// l'écran d'accueil (iOS 16.4 et plus) : on le montre pas à pas.
+export function EtapesIphone() {
+  return (
+    <>
+      <p className="mt-1 text-gray-700">
+        Sur iPhone, les alertes marchent une fois Mooveee ajouté à l’écran
+        d’accueil :
+      </p>
+      <ol className="mt-2 space-y-2 text-gray-700">
+        <li className="flex items-start gap-2">
+          <span className="font-bold">1.</span>
+          <span>
+            Dans Safari, touchez{' '}
+            <Share aria-label="Partager" className="inline h-4 w-4" /> en bas de
+            l’écran.
+          </span>
+        </li>
+        <li className="flex items-start gap-2">
+          <span className="font-bold">2.</span>
+          <span>
+            Choisissez <SquarePlus aria-hidden className="inline h-4 w-4" /> «
+            Sur l’écran d’accueil », puis « Ajouter ».
+          </span>
+        </li>
+        <li className="flex items-start gap-2">
+          <span className="font-bold">3.</span>
+          <span>
+            Ouvrez Mooveee depuis sa nouvelle icône et activez les alertes.
+          </span>
+        </li>
+      </ol>
+    </>
+  )
+}
+
+// Retour du 30/12, A8 : une ligne d'état claire dans les réglages.
+export function EtatAlertes() {
+  const [etat, setEtat] = useState<EtatPush | null>(null)
+  const [email, setEmail] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    void lireEtatPush()
+      .then(setEtat)
+      .catch(() => setEtat('non_supporte'))
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return
+      const { data: profil } = await supabase
+        .from('users')
+        .select('alertes_email')
+        .eq('id', data.user.id)
+        .maybeSingle()
+      setEmail(profil?.alertes_email ?? false)
+    })
+  }, [])
+
+  if (etat === null) return null
+  const actif = etat === 'actif'
+  return (
+    <p className="flex items-center gap-2 text-sm">
+      <span
+        aria-hidden
+        className={`h-2.5 w-2.5 rounded-full ${actif ? 'bg-[#1d8a4c]' : 'bg-[#e08a1e]'}`}
+      />
+      <span>
+        <span className="font-semibold">
+          Alertes : {actif ? 'activées' : 'pas activées'} sur ce téléphone
+        </span>
+        {email !== null && (
+          <span className="text-gray-600">
+            {' '}
+            · e-mail {email ? 'activé' : 'pas activé'}
+          </span>
+        )}
+      </span>
+    </p>
   )
 }

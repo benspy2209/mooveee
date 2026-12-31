@@ -36,6 +36,15 @@ function Destination({ n }: { n: Notification }) {
       </Link>
     )
   }
+  // Retour du 30/12 : une famille du cercle cherche quelqu'un (ou relance)
+  // mène aux demandes sur mon chemin.
+  if (n.kind === 'besoin_cercle') {
+    return (
+      <Link to="/aider" className={classe}>
+        Voir les demandes
+      </Link>
+    )
+  }
   if (n.kind === 'conducteur_manquant') {
     return (
       <Link to="/semaine" className={classe}>
